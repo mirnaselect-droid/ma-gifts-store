@@ -19,7 +19,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
       { id: 'etisalat_cash', title: 'Etisalat Cash', numbers: wallets.etisalat_cash_numbers?.length ? wallets.etisalat_cash_numbers : [wallets.etisalat_cash].filter(Boolean) },
       { id: 'we_pay', title: 'WE Pay', numbers: wallets.we_pay_numbers?.length ? wallets.we_pay_numbers : [wallets.we_pay].filter(Boolean) },
     ]
-    return all.filter(x => x.numbers.length)
+    return all
   }, [wallets])
   const instapayReady = payments.instapay_enabled !== false && !!(payments.instapay_handle || payments.instapay_url || payments.instapay_handles?.length)
   const bankReady = !!payments.bank_account_number
@@ -57,11 +57,10 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
       <form className="ma-payment-form" onSubmit={handleSubmit}>
         <h2>اختاري طريقة الدفع</h2>
         <div className="ma-payment-options">
-          {instapayReady && <button type="button" className={method === 'instapay' ? 'selected' : ''} onClick={() => setMethod('instapay')}><Smartphone/><span><b>InstaPay</b><small>تحويل فوري</small></span><i>{method === 'instapay' ? '✓' : ''}</i></button>}
-          {walletMethods.map(w => <button type="button" key={w.id} className={method === w.id ? 'selected' : ''} onClick={() => setMethod(w.id)}><Wallet/><span><b>{w.title}</b><small>محفظة إلكترونية</small></span><i>{method === w.id ? '✓' : ''}</i></button>)}
-          {bankReady && <button type="button" className={method === 'bank_transfer' ? 'selected' : ''} onClick={() => setMethod('bank_transfer')}><Landmark/><span><b>تحويل بنكي</b><small>تحويل مباشر للحساب</small></span><i>{method === 'bank_transfer' ? '✓' : ''}</i></button>}
+          {instapayReady ? <button type="button" className={method === 'instapay' ? 'selected' : ''} onClick={() => setMethod('instapay')}><Smartphone/><span><b>InstaPay</b><small>تحويل فوري</small></span><i>{method === 'instapay' ? '✓' : ''}</i></button> : <div className="ma-payment-disabled"><Smartphone/><span><b>InstaPay</b><small>بيانات الاستلام غير مكتملة</small></span><i>غير متاح</i></div>}
+          {walletMethods.map(w => w.numbers.length ? <button type="button" key={w.id} className={method === w.id ? 'selected' : ''} onClick={() => setMethod(w.id)}><Wallet/><span><b>{w.title}</b><small>محفظة إلكترونية</small></span><i>{method === w.id ? '✓' : ''}</i></button> : <div className="ma-payment-disabled" key={w.id}><Wallet/><span><b>{w.title}</b><small>أضيفي رقم المحفظة من لوحة التحكم</small></span><i>غير مفعّل</i></div>)}
+          {bankReady ? <button type="button" className={method === 'bank_transfer' ? 'selected' : ''} onClick={() => setMethod('bank_transfer')}><Landmark/><span><b>تحويل بنكي</b><small>تحويل مباشر للحساب</small></span><i>{method === 'bank_transfer' ? '✓' : ''}</i></button> : <div className="ma-payment-disabled"><Landmark/><span><b>تحويل بنكي</b><small>أضيفي بيانات الحساب البنكي من لوحة التحكم</small></span><i>غير مفعّل</i></div>}
           <div className="ma-payment-disabled"><CreditCard/><span><b>بطاقة بنكية · Visa / Mastercard</b><small>قريبًا — بعد ربط بوابة دفع إلكتروني معتمدة</small></span><i>غير متاح حاليًا</i></div>
-          {!instapayReady && walletMethods.length === 0 && !bankReady && <p className="ma-payment-empty">طرق الدفع الإلكتروني لم تُضبط بعد. تواصلي مع خدمة العملاء.</p>}
         </div>
         {method && <section className="ma-payment-destination">
           <h3>بيانات التحويل</h3>
