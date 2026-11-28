@@ -984,3 +984,60 @@ footer#contact.compact-store-footer .db-indicator{
 .ma-account-order-lines>div{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#6f5a50}
 .ma-account-order-lines>small{color:#9a8172}
 @media(max-width:560px){.ma-account-order{gap:8px}.ma-account-order>div{flex-basis:calc(50% - 8px)}.ma-account-order>strong{margin-inline-start:auto}.ma-account-order>.ma-account-primary{margin-inline-start:auto}}
+
+
+.auth-gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#f7eee8,#fdfaf6 55%,#f3e8df)}
+.auth-welcome-card{width:min(100%,460px);padding:34px 28px;border:1px solid #eadbd0;border-radius:24px;background:#fffdf9;box-shadow:0 24px 70px #4b263b18;text-align:center}
+.auth-welcome-mark{font-family:Georgia,serif;font-size:28px;font-weight:700;letter-spacing:1px;color:#5a3047;margin-bottom:16px}
+.auth-welcome-mark span{color:#c49b75}
+.auth-welcome-card h1,.auth-welcome-card h2{font-size:23px;color:#59354a;margin:8px 0}
+.auth-welcome-card>p{font-size:13px;line-height:1.9;color:#8a766a;margin:0 0 22px}
+.auth-welcome-card form{display:grid;gap:13px;text-align:right}
+.auth-welcome-card label{display:grid;gap:6px;font-size:12px;color:#745e53}
+.auth-welcome-card input{width:100%;border:1px solid #eadbd0;border-radius:11px;padding:12px;background:#fff;font:inherit;color:#503849}
+.auth-welcome-card .auth-submit{width:100%;justify-content:center;margin-top:5px}
+.auth-welcome-card .auth-switch{border:0;background:transparent;color:#765064;padding:14px 8px 0;font:600 12px inherit;cursor:pointer}
+.auth-gate-note{display:block;color:#b39a88;font-size:10px;margin-top:20px}
+.ma-payment-page{min-height:100vh;background:linear-gradient(135deg,#f7f0e9,#fffdf9 55%,#f3e9e0);color:#51384a;padding:0 18px 28px}
+.ma-payment-header{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid #eadfd6}
+.ma-payment-header a{font:700 21px Georgia,serif;color:#5a3047;text-decoration:none}
+.ma-payment-header span{font-size:11px;color:#987d70}
+.ma-payment-content{width:min(100%,680px);margin:32px auto}
+.ma-payment-intro{text-align:center;margin-bottom:22px}
+.ma-payment-intro>span{font-size:10px;letter-spacing:2px;color:#b18a68;font-weight:700}
+.ma-payment-intro h1{font-size:30px;margin:8px 0;color:#59354a}
+.ma-payment-intro p{font-size:13px;line-height:1.9;color:#8a766a}
+.ma-payment-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#fff;border:1px solid #ecdfd5;border-radius:16px;padding:17px;margin-bottom:16px}
+.ma-payment-summary div{display:grid;gap:7px}
+.ma-payment-summary small{font-size:10px;color:#a18b7d}
+.ma-payment-summary strong{font-size:16px;color:#59354a}
+.ma-payment-form{background:#fff;border:1px solid #ecdfd5;border-radius:18px;padding:22px}
+.ma-payment-form h2{font-size:17px;margin:0 0 15px}
+.ma-payment-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ma-payment-options button,.ma-payment-disabled{display:flex;align-items:center;gap:10px;text-align:right;border:1px solid #eadfd6;background:#fffdfb;border-radius:12px;padding:13px;color:#694c5d;min-height:67px}
+.ma-payment-options button{cursor:pointer}
+.ma-payment-options button.selected{border-color:#80546e;background:#f8f0f4;box-shadow:0 0 0 1px #80546e inset}
+.ma-payment-options svg,.ma-payment-disabled svg{width:19px;flex:none;color:#a17b61}
+.ma-payment-options button span,.ma-payment-disabled span{display:grid;gap:4px;flex:1}
+.ma-payment-options b,.ma-payment-disabled b{font-size:12px}
+.ma-payment-options small,.ma-payment-disabled small{font-size:10px;color:#9b8579}
+.ma-payment-options i{font-style:normal;color:#9b6b83}
+.ma-payment-disabled{opacity:.55;cursor:not-allowed;grid-column:1/-1}
+.ma-payment-disabled i{font-size:9px;font-style:normal;white-space:nowrap}
+.ma-payment-empty{grid-column:1/-1;font-size:12px;color:#967f70}
+.ma-payment-destination{margin-top:18px;padding:16px;border-radius:13px;background:#fbf6f1;border:1px solid #eee1d7;display:grid;gap:10px}
+.ma-payment-destination h3{margin:0;font-size:15px}
+.ma-payment-destination p,.ma-payment-note{font-size:11px;line-height:1.8;color:#8b766a;margin:0}
+.ma-payment-destination>strong{font-size:14px;color:#57394c;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.ma-payment-destination>a{color:#80546e;font-size:12px;font-weight:700;text-decoration:underline}
+.ma-payment-destination label{display:grid;gap:7px;font-size:12px;color:#6f5a50;margin-top:6px}
+.ma-payment-destination input{border:1px solid #e3d4c9;border-radius:10px;padding:12px;font:inherit;background:#fff}
+.ma-payment-note{padding:10px;background:#fff;border-radius:8px}
+.ma-payment-message{background:#fff0ed;color:#9b3f38;border-radius:9px;padding:10px;font-size:12px}
+.ma-payment-submit{width:100%;margin-top:18px;border:0;border-radius:12px;background:#5a3047;color:white;padding:14px;font:700 13px inherit;cursor:pointer}
+.ma-payment-submit:disabled{opacity:.5;cursor:not-allowed}
+.ma-payment-footnote{display:flex;align-items:center;gap:8px;font-size:11px;line-height:1.8;color:#8b766a;margin:17px 4px}
+.ma-payment-footnote svg{color:#78947b;flex:none;width:17px}
+.ma-payment-back{display:flex;align-items:center;gap:7px;margin:16px auto;border:0;background:transparent;color:#80546e;font:600 12px inherit;cursor:pointer}
+.ma-payment-page footer{text-align:center;color:#b39a88;font-size:10px;padding:24px}
+@media(max-width:560px){.auth-welcome-card{padding:28px 20px}.ma-payment-page{padding:0 12px 20px}.ma-payment-content{margin:22px auto}.ma-payment-form{padding:16px}.ma-payment-options{grid-template-columns:1fr}.ma-payment-disabled{grid-column:auto}.ma-payment-summary strong{font-size:14px}}
