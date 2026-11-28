@@ -111,7 +111,7 @@ function App(){
   return()=>{alive=false}
  },[currentPath,session?.user?.id,paymentOrder])
  const displayProducts=products
- const filtered=useMemo(()=>(isHomeRoute?displayProducts.filter(p=>p.translations?.show_on_home!==false && (p.slug!=='luxury-pink-self-care-box' || p.translations?.show_on_home===true)):displayProducts).filter(p=>(!selectedCategoryId||p.category_id===selectedCategoryId)&&(p.name_ar+' '+p.name_en).toLowerCase().includes(search.toLowerCase())),[displayProducts,search,selectedCategoryId,isHomeRoute])
+ const filtered=useMemo(()=>(currentPath==='/'||currentPath==='/index.html'?displayProducts.filter(p=>p.translations?.show_on_home!==false && (p.slug!=='luxury-pink-self-care-box' || p.translations?.show_on_home===true)):displayProducts).filter(p=>(!selectedCategoryId||p.category_id===selectedCategoryId)&&(p.name_ar+' '+p.name_en).toLowerCase().includes(search.toLowerCase())),[displayProducts,search,selectedCategoryId,currentPath])
  const navigate=(path:string)=>{if(path!==window.location.pathname){window.history.pushState({},'',path);setCurrentPath(path)}setMenuOpen(false);window.scrollTo({top:0,behavior:'smooth'})}
  useEffect(()=>{const onPop=()=>setCurrentPath(window.location.pathname);window.addEventListener('popstate',onPop);return()=>window.removeEventListener('popstate',onPop)},[])
  const routeSlug=decodeURIComponent(currentPath.split('/').filter(Boolean).pop()||'')
