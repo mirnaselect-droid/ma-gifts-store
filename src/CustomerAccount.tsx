@@ -31,7 +31,7 @@ export default function CustomerAccount({user,onClose,onSignOut}:Props){
  const fullName=[profile.first_name,profile.last_name].filter(Boolean).join(' ')||user.email?.split('@')[0]
  const status=(s:string)=>({pending:'قيد المراجعة',confirmed:'تم التأكيد',processing:'قيد التجهيز',shipped:'تم الشحن',delivered:'تم التسليم',cancelled:'ملغي'} as any)[s]||s
  const paymentStatus=(s:string)=>({unpaid:'غير مدفوع',pending:'بانتظار تأكيد الدفع',paid:'تم تأكيد الدفع',refunded:'تم رد المبلغ'} as any)[s]||s
- const paymentMethod=(s?:string)=>({instapay:'InstaPay',vodafone_cash:'Vodafone Cash',orange_cash:'Orange Cash',etisalat_cash:'Etisalat Cash',card:'بطاقة بنكية'} as any)[s||'']||s||'غير محدد
+ const paymentMethod=(s?:string)=>({instapay:'InstaPay',vodafone_cash:'Vodafone Cash',orange_cash:'Orange Cash',etisalat_cash:'Etisalat Cash',card:'بطاقة بنكية'} as any)[s||'']||s||'غير محدد'
  return <div className="ma-account-backdrop" onClick={onClose}><section className="ma-account" dir="rtl" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}>
   <header className="ma-account-head"><div className="ma-account-identity"><span className="ma-account-avatar"><UserRound/></span><span><b>{fullName}</b><small>{user.email}</small></span></div><button onClick={onClose} aria-label="إغلاق"><X/></button></header>
   <nav className="ma-account-tabs"><button className={tab==='profile'?'active':''} onClick={()=>setTab('profile')}><UserRound/>بياناتك</button><button className={tab==='orders'?'active':''} onClick={()=>setTab('orders')}><PackageCheck/>طلباتي</button><button className={tab==='addresses'?'active':''} onClick={()=>setTab('addresses')}><MapPin/>عناويني</button></nav>
