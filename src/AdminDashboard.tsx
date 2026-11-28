@@ -98,7 +98,7 @@ function ShippingFeesEditor({value,onSave}:{value:Record<string,any>;onSave:(v:R
  const [rows,setRows]=useState<[string,string][]>([])
  const [expanded,setExpanded]=useState(true)
  const [error,setError]=useState('')
- useEffect(()=>{setRows(Object.entries(value?.fees||{}).map(([name,fee])=>[name,String(fee)]))},[value])
+ useEffect(()=>{setRows(Object.entries(value?.fees||{}).map(([name,fee])=>[name,String(fee)] as [string,string]))},[value])
  const save=()=>{
   const cleaned=rows.map(([name,fee])=>[name.trim(),Number(fee)] as [string,number]).filter(([name])=>name)
   if(!cleaned.length){setError('أضيفي رسوم الشحن للمحافظات أولًا.');return}
