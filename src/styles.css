@@ -973,3 +973,14 @@ footer#contact.compact-store-footer .db-indicator{
 .ma-store-quality-options button span{font-size:12px;color:#866d78}
 .ma-store-quality>small{color:#806d76;line-height:1.7}
 @media(max-width:480px){.ma-store-quality-options{grid-template-columns:1fr}}
+
+
+.ma-account-order{flex-wrap:wrap;align-items:center}
+.ma-account-order>.ma-account-primary{border:1px solid #eadbd0;border-radius:9px;background:#f8f1ea;color:#70465a;padding:8px 10px;font:600 10px 'Cairo',sans-serif;white-space:nowrap}
+.ma-account-order-details{display:flex;flex:0 0 100%;flex-direction:column;gap:9px;padding:12px;margin-top:3px;border-top:1px solid #f0e6de;background:#fffaf6;border-radius:10px}
+.ma-account-order-details>div:not(.ma-account-order-lines){display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#806a60}
+.ma-account-order-details b{color:#59354a}
+.ma-account-order-lines{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px dashed #e8d8ca}
+.ma-account-order-lines>div{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#6f5a50}
+.ma-account-order-lines>small{color:#9a8172}
+@media(max-width:560px){.ma-account-order{gap:8px}.ma-account-order>div{flex-basis:calc(50% - 8px)}.ma-account-order>strong{margin-inline-start:auto}.ma-account-order>.ma-account-primary{margin-inline-start:auto}}
