@@ -306,7 +306,7 @@ function App(){
   {accountOpen&&session?.user&&<CustomerAccount user={session.user} onClose={()=>setAccountOpen(false)} onSignOut={()=>{setAccountOpen(false);signOut()}}/>}
   {isOwnerRoute&&ownerAccessMessage&&<div className="owner-access-message" role="alert"><h2>تعذر فتح لوحة المالكة</h2><p>{ownerAccessMessage}</p><a href="/">العودة إلى المتجر</a></div>}
   {adminOpen&&isAdmin&&<AdminDashboard email={session?.user?.email} onClose={()=>{setAdminOpen(false);if(isOwnerRoute)window.location.href='/'}}/>}
-  <a className="support-float" href={'https://wa.me/'+String(storeConfig.contact?.whatsapp||'201288089942').replace(/\\D/g,'')} target="_blank" rel="noreferrer" aria-label="Customer support"><Headphones/></a>
+  <a className="support-float" href={'https://wa.me/'+String(storeConfig.contact?.whatsapp||'201288089942').replace(/\D/g,'')} target="_blank" rel="noreferrer" aria-label="Customer support"><Headphones/></a>
  </div>
 }
 export default App
