@@ -1,5 +1,5 @@
-import { useMemo, useState, type FormEvent } from 'react'
-import { ArrowLeft, CheckCircle2, CreditCard, Landmark, Smartphone, Wallet } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ArrowLeft, CheckCircle2, Copy, ExternalLink, Landmark, Smartphone, Wallet } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type Props = { order: any; settings: any; onComplete: () => void; onBack: () => void }
@@ -7,9 +7,9 @@ type Method = 'instapay' | 'orange_cash' | 'vodafone_cash' | 'etisalat_cash' | '
 
 export default function PaymentPage({ order, settings, onComplete, onBack }: Props) {
   const [method, setMethod] = useState<Method | ''>('')
-  const [reference, setReference] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [copied, setCopied] = useState('')
   const payments = settings?.payments || {}
   const wallets = settings?.wallets || {}
   const walletMethods = useMemo(() => {
@@ -24,56 +24,64 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
   const instapayReady = payments.instapay_enabled !== false && !!(payments.instapay_handle || payments.instapay_url || payments.instapay_handles?.length)
   const bankReady = !!payments.bank_account_number
   const selectedWallet = walletMethods.find(x => x.id === method)
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
+  const amount = Number(order?.total || 0).toLocaleString('en-US')
+  const copyValue = async (value: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied(key)
+      window.setTimeout(() => setCopied(''), 1800)
+    } catch {
+      setMessage('تعذر النسخ تلقائيًا. اضغطي مطولًا على الرقم لنسخه.')
+    }
+  }
+  const handleComplete = async () => {
     setMessage('')
     if (!supabase || !order?.id) { setMessage('تعذر الاتصال بالمتجر. حاولي مرة أخرى.'); return }
     if (!method) { setMessage('اختاري طريقة الدفع أولًا.'); return }
-    if (reference.trim().length < 3) { setMessage('اكتبي الرقم المرجعي للتحويل أو رقم العملية.'); return }
     setBusy(true)
     try {
-      const { error } = await supabase.functions.invoke('submit-payment', { body: { order_id: order.id, payment_method: method, payment_reference: reference.trim() } })
+      const { error } = await supabase.functions.invoke('submit-payment', { body: { order_id: order.id, payment_method: method } })
       if (error) {
         let detail = ''
         try { const response = (error as any).context as Response | undefined; if (response) detail = String((await response.clone().json())?.error || '') } catch {}
         const messages: Record<string, string> = {
           PAYMENT_METHOD_UNAVAILABLE: 'طريقة الدفع دي لسه بيانات الاستلام الخاصة بيها مش مكتملة.',
           ORDER_NOT_FOUND: 'مش قادرين نربط الطلب بحسابك. سجّلي الدخول بالحساب اللي عملتي منه الطلب.',
-          INVALID_REFERENCE: 'اكتبي الرقم المرجعي للتحويل بشكل صحيح.',
           PAYMENT_ALREADY_CLOSED: 'حالة الدفع للطلب ده اتقفلت بالفعل.',
+          ORDER_CANCELLED: 'الطلب ده ملغي بالفعل. تواصلي مع المتجر للمساعدة.',
         }
-        throw new Error(messages[detail] || 'تعذر تسجيل بيانات الدفع. راجعي البيانات وحاولي مرة أخرى.')
+        throw new Error(messages[detail] || 'تعذر تسجيل تأكيدك. حاولي مرة أخرى.')
       }
       onComplete()
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'حصل خطأ أثناء إرسال بيانات الدفع.')
+      setMessage(err instanceof Error ? err.message : 'حصل خطأ أثناء تسجيل التأكيد.')
     } finally { setBusy(false) }
   }
   return <div className="ma-payment-page" dir="rtl">
-    <header className="ma-payment-header"><a href="/" onClick={e => { e.preventDefault(); onBack() }}>M&amp;A Gifts ♡</a><span>دفع آمن · Made with Love</span></header>
+    <header className="ma-payment-header"><a href="/" onClick={e => { e.preventDefault(); onBack() }}>M&amp;A Gifts ♡</a><span>Made with Love</span></header>
     <main className="ma-payment-content">
-      <div className="ma-payment-intro"><span>STEP 2 · PAYMENT</span><h1>إتمام الدفع</h1><p>طلبك اتسجل. اختاري طريقة التحويل المناسبة، واتبعي بيانات الاستلام الخاصة بالمتجر.</p></div>
-      <section className="ma-payment-summary"><div><small>رقم الطلب</small><strong>{order?.order_number || '—'}</strong></div><div><small>إجمالي الطلب</small><strong>{Number(order?.total || 0).toLocaleString('en-US')} {order?.currency || 'EGP'}</strong></div></section>
-      <form className="ma-payment-form" onSubmit={handleSubmit}>
-        <h2>اختاري طريقة الدفع</h2>
+      <div className="ma-payment-intro"><span>STEP 2 · PAYMENT</span><h1>اختاري طريقة الدفع</h1><p>حوّلي المبلغ مباشرة إلى حساب أو محفظة المتجر. مش مطلوب منك إدخال رقم العملية أو رفع إيصال.</p></div>
+      <section className="ma-payment-summary"><div><small>رقم الطلب</small><strong>{order?.order_number || '—'}</strong></div><div><small>المبلغ المطلوب تحويله</small><strong>{amount} {order?.currency || 'EGP'}</strong></div></section>
+      <section className="ma-payment-form">
+        <h2>طريقة التحويل</h2>
         <div className="ma-payment-options">
-          {instapayReady ? <button type="button" className={method === 'instapay' ? 'selected' : ''} onClick={() => setMethod('instapay')}><Smartphone/><span><b>InstaPay</b><small>تحويل فوري</small></span><i>{method === 'instapay' ? '✓' : ''}</i></button> : <div className="ma-payment-disabled"><Smartphone/><span><b>InstaPay</b><small>بيانات الاستلام غير مكتملة</small></span><i>غير متاح</i></div>}
-          {walletMethods.map(w => w.numbers.length ? <button type="button" key={w.id} className={method === w.id ? 'selected' : ''} onClick={() => setMethod(w.id)}><Wallet/><span><b>{w.title}</b><small>محفظة إلكترونية</small></span><i>{method === w.id ? '✓' : ''}</i></button> : <div className="ma-payment-disabled" key={w.id}><Wallet/><span><b>{w.title}</b><small>أضيفي رقم المحفظة من لوحة التحكم</small></span><i>غير مفعّل</i></div>)}
-          {bankReady ? <button type="button" className={method === 'bank_transfer' ? 'selected' : ''} onClick={() => setMethod('bank_transfer')}><Landmark/><span><b>تحويل بنكي</b><small>تحويل مباشر للحساب</small></span><i>{method === 'bank_transfer' ? '✓' : ''}</i></button> : <div className="ma-payment-disabled"><Landmark/><span><b>تحويل بنكي</b><small>أضيفي بيانات الحساب البنكي من لوحة التحكم</small></span><i>غير مفعّل</i></div>}
-          <div className="ma-payment-disabled"><CreditCard/><span><b>بطاقة بنكية · Visa / Mastercard</b><small>قريبًا — بعد ربط بوابة دفع إلكتروني معتمدة</small></span><i>غير متاح حاليًا</i></div>
+          {instapayReady ? <button type="button" className={method === 'instapay' ? 'selected' : ''} onClick={() => setMethod('instapay')}><Smartphone/><span><b>InstaPay</b><small>رابط مباشر لحساب المتجر</small></span><i>{method === 'instapay' ? '✓' : ''}</i></button> : <div className="ma-payment-disabled"><Smartphone/><span><b>InstaPay</b><small>بيانات الاستلام غير مكتملة</small></span><i>غير متاح</i></div>}
+          {walletMethods.map(w => w.numbers.length ? <button type="button" key={w.id} className={method === w.id ? 'selected' : ''} onClick={() => setMethod(w.id)}><Wallet/><span><b>{w.title}</b><small>تحويل مباشر لأي محفظة مصرية</small></span><i>{method === w.id ? '✓' : ''}</i></button> : <div className="ma-payment-disabled" key={w.id}><Wallet/><span><b>{w.title}</b><small>أضيفي رقم المحفظة من لوحة التحكم</small></span><i>غير مفعّل</i></div>)}
+          {bankReady ? <button type="button" className={method === 'bank_transfer' ? 'selected' : ''} onClick={() => setMethod('bank_transfer')}><Landmark/><span><b>تحويل بنكي</b><small>تحويل مباشر للحساب</small></span><i>{method === 'bank_transfer' ? '✓' : ''}</i></button> : <div className="ma-payment-disabled"><Landmark/><span><b>تحويل بنكي</b><small>بيانات الحساب البنكي لم تكتمل بعد</small></span><i>غير مفعّل</i></div>}
         </div>
         {method && <section className="ma-payment-destination">
-          <h3>بيانات التحويل</h3>
-          {method === 'instapay' && <><p>حوّلي إجمالي الطلب إلى حساب InstaPay الخاص بالمتجر:</p><strong>{(payments.instapay_handles || [payments.instapay_handle]).filter(Boolean).join(' · ')}</strong>{payments.instapay_url && <a href={payments.instapay_url} target="_blank" rel="noreferrer">فتح رابط InstaPay</a>}</>}
-          {selectedWallet && <><p>حوّلي إجمالي الطلب إلى أحد أرقام {selectedWallet.title} التالية:</p>{selectedWallet.numbers.map((n, i) => <strong key={i}>{n}</strong>)}</>}
+          <h3>حوّلي المبلغ ده</h3>
+          <strong className="ma-payment-amount">{amount} {order?.currency || 'EGP'}</strong>
+          {method === 'instapay' && <><p>اضغطي على الرابط لفتح InstaPay واتبعي خطوات التحويل. هتراجعي المبلغ قبل التأكيد داخل تطبيقك.</p>{payments.instapay_url && <a className="ma-payment-open-link" href={payments.instapay_url} target="_blank" rel="noreferrer"><ExternalLink size={16}/> فتح رابط InstaPay</a>}{(payments.instapay_handles || [payments.instapay_handle]).filter(Boolean).map((handle: string, i: number) => <div className="ma-payment-copy-row" key={i}><strong>{handle}</strong><button type="button" onClick={() => copyValue(handle,'ipa'+i)}><Copy size={14}/>{copied==='ipa'+i?'تم النسخ':'نسخ المعرّف'}</button></div>)}</>}
+          {selectedWallet && <><p>انسخي رقم المحفظة، وبعدها افتحي تطبيق المحفظة اللي بتستخدميه واختاري تحويل أموال. تقدري تحولي من أي محفظة مصرية إلى الرقم ده.</p>{selectedWallet.numbers.map((n, i) => <div className="ma-payment-copy-row" key={i}><strong>{n}</strong><button type="button" onClick={() => copyValue(n,'wallet'+i)}><Copy size={14}/>{copied==='wallet'+i?'تم النسخ':'نسخ الرقم'}</button></div>)}</>}
           {method === 'bank_transfer' && <><p>بيانات الحساب البنكي:</p>{payments.bank_account_name && <strong>اسم صاحب الحساب: {payments.bank_account_name}</strong>}<strong>رقم الحساب: {payments.bank_account_number}</strong>{payments.bank_name && <strong>البنك: {payments.bank_name}</strong>}{payments.iban && <strong>IBAN: {payments.iban}</strong>}</>}
-          <label>الرقم المرجعي للتحويل / رقم العملية<input required minLength={3} maxLength={120} value={reference} onChange={e => setReference(e.target.value)} placeholder="اكتبي رقم العملية الموجود في إيصال التحويل"/></label>
-          <p className="ma-payment-note">اكتبي الرقم المرجعي فقط. لا تدخلي الرقم السري أو رمز OTP أو بيانات البطاقة الكاملة. تأكيد الدفع النهائي يتم بعد مراجعة التحويل.</p>
+          <div className="ma-payment-steps"><b>بعد ما تحوّلي:</b><ol><li>راجعي إن المبلغ هو نفس إجمالي الطلب.</li><li>ارجعي للمتجر واضغطي «تم التحويل».</li><li>هنراجع وصول المبلغ عندنا ونأكد الدفع.</li></ol></div>
         </section>}
         {message && <p className="ma-payment-message" role="alert">{message}</p>}
-        <button className="ma-payment-submit" disabled={busy || !method}>{busy ? 'جاري إرسال البيانات…' : 'إرسال بيانات الدفع وتأكيد الطلب'}</button>
-      </form>
-      <p className="ma-payment-footnote"><CheckCircle2/> بعد إرسال بيانات التحويل هتظهر حالة الدفع «بانتظار المراجعة» لحد ما نتحقق من وصول المبلغ.</p>
+        <button className="ma-payment-submit" disabled={busy || !method} onClick={handleComplete}>{busy ? 'جاري تسجيل التأكيد…' : 'تم التحويل — إرسال تأكيد للمتجر'}</button>
+        <p className="ma-payment-note">الضغط على «تم التحويل» بيسجل إنك أفدتي بإتمام التحويل فقط، ومش بيخصم أي مبلغ من حسابك. تأكيد الدفع النهائي بيتم بعد مراجعة وصول المبلغ للمتجر.</p>
+      </section>
+      <p className="ma-payment-footnote"><CheckCircle2/> مش مطلوب رقم العملية أو صورة إيصال. احتفظي بإشعار التحويل لحد ما نأكد الدفع.</p>
       <button className="ma-payment-back" onClick={onBack}><ArrowLeft/> الرجوع للمتجر</button>
     </main>
     <footer>M&amp;A Gifts · Made with Love, Just for You ♡</footer>
