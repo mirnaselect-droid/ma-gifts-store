@@ -117,7 +117,7 @@ function App(){
  const money=(n:number,c:string)=>new Intl.NumberFormat(locale,{style:'currency',currency:c||currency,maximumFractionDigits:0}).format(n)
  const cartSubtotal=cartItems.reduce((sum,item)=>sum+Number(item.product.price||0)*item.quantity,0)
  const isOriginalMirrorOrder=cartItems.length>0&&cartItems.every(item=>['original','mirror'].includes(String(item.product.selected_quality||'').trim().toLowerCase()))
- const isThresholdFreeShipping=String(cartItems[0]?.product.currency||currency).toUpperCase()==='EGP'&&cartSubtotal>5500
+ const isThresholdFreeShipping=String(cartItems[0]?.product.currency||currency).toUpperCase()==='EGP'&&cartSubtotal>=5500
  const isFreeShippingOrder=isOriginalMirrorOrder||isThresholdFreeShipping
  const currentShippingFee=isFreeShippingOrder?0:Number(shippingConfig.fees?.[shipping.governorate]||0)
  const cartCount=cartItems.reduce((sum,item)=>sum+item.quantity,0)
