@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, CheckCircle2, Copy, ExternalLink, Landmark, Smartphone, Wallet } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Copy, ExternalLink, Landmark, MessageCircle, Smartphone, Wallet } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type Props = { order: any; settings: any; onComplete: () => void; onBack: () => void }
@@ -76,6 +76,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
           {selectedWallet && <><p>انسخي رقم المحفظة، وبعدها افتحي تطبيق المحفظة اللي بتستخدميه واختاري تحويل أموال. تقدري تحولي من أي محفظة مصرية إلى الرقم ده.</p>{selectedWallet.numbers.map((n, i) => <div className="ma-payment-copy-row" key={i}><strong>{n}</strong><button type="button" onClick={() => copyValue(n,'wallet'+i)}><Copy size={14}/>{copied==='wallet'+i?'تم النسخ':'نسخ الرقم'}</button></div>)}</>}
           {method === 'bank_transfer' && <><p>بيانات الحساب البنكي:</p>{payments.bank_account_name && <strong>اسم صاحب الحساب: {payments.bank_account_name}</strong>}<strong>رقم الحساب: {payments.bank_account_number}</strong>{payments.bank_name && <strong>البنك: {payments.bank_name}</strong>}{payments.iban && <strong>IBAN: {payments.iban}</strong>}</>}
           <div className="ma-payment-steps"><b>بعد ما تحوّلي:</b><ol><li>راجعي إن المبلغ هو نفس إجمالي الطلب.</li><li>ارجعي للمتجر واضغطي «تم التحويل».</li><li>هنراجع وصول المبلغ عندنا ونأكد الدفع.</li></ol></div>
+          <a className="ma-payment-open-link" href={'https://wa.me/201288089942?text='+encodeURIComponent('مرحبًا M&A Gifts، تم تحويل مبلغ '+amount+' '+(order?.currency||'EGP')+' للطلب رقم '+(order?.order_number||'')+' عبر '+({instapay:'InstaPay',orange_cash:'Orange Cash',vodafone_cash:'Vodafone Cash',etisalat_cash:'Etisalat Cash',we_pay:'WE Pay',bank_transfer:'تحويل بنكي'} as Record<string,string>)[method]+' . أرفق صورة إثبات التحويل للمراجعة.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> إرسال صورة التحويل وتفاصيل الطلب على واتساب</a>
         </section>}
         {message && <p className="ma-payment-message" role="alert">{message}</p>}
         <button className="ma-payment-submit" disabled={busy || !method} onClick={handleComplete}>{busy ? 'جاري تسجيل التأكيد…' : 'تم التحويل — إرسال تأكيد للمتجر'}</button>
