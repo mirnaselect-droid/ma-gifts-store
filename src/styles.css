@@ -1045,3 +1045,8 @@ footer#contact.compact-store-footer .db-indicator{
 
 .ma-admin-payment-reference{display:block;padding:7px 9px;margin-top:5px;border-radius:8px;background:#f8f1ea;color:#70465a;overflow-wrap:anywhere}
 .ma-admin-payment-reference b{direction:ltr;unicode-bidi:plaintext;color:#4b263b}
+
+.ma-admin-order-items{margin-top:9px;padding:9px 11px;border:1px solid #eee2d9;border-radius:9px;background:#fffaf6;font-size:11px;color:#735c51}
+.ma-admin-order-items summary{cursor:pointer;font-weight:700;color:#70465a}
+.ma-admin-order-items>div{display:flex;justify-content:space-between;gap:12px;padding-top:7px;margin-top:7px;border-top:1px solid #f0e6df}
+.ma-admin-order-items b{white-space:nowrap;color:#57394c}
