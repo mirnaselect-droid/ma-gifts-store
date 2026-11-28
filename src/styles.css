@@ -1060,3 +1060,16 @@ footer#contact.compact-store-footer .db-indicator{
 .ma-payment-steps ol{margin:7px 0 0;padding-right:20px}
 .ma-payment-note{margin-top:12px!important}
 @media(max-width:420px){.ma-payment-copy-row{align-items:flex-start;flex-direction:column}.ma-payment-copy-row button{width:100%;justify-content:center}}
+
+/* Owner-controlled home gallery, visible shopping bag shortcut and menu typography */
+.home-cart-shortcut{display:flex;justify-content:center;padding:10px 14px 2px;background:#fff8f0}
+.home-cart-button{display:inline-flex;align-items:center;gap:10px;border:1px solid #d8bb9b;border-radius:999px;padding:10px 22px;background:#fffdf9;color:#5a3047;font-weight:700;box-shadow:0 4px 14px #4c142018;cursor:pointer}
+.home-cart-button svg{width:19px;height:19px}
+.home-cart-button b{display:grid;place-items:center;min-width:23px;height:23px;padding:0 6px;border-radius:50%;background:#5a3047;color:#fff;font-size:11px}
+.home-gallery{padding:18px clamp(14px,3vw,44px) 12px;background:#fff8f0}
+.home-gallery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;max-width:1280px;margin:auto}
+.home-gallery-item{aspect-ratio:4/3;border-radius:15px;overflow:hidden;background:#f0e0d2;border:1px solid #ead6c5;box-shadow:0 5px 16px #47132812}
+.home-gallery-item img{width:100%;height:100%;object-fit:cover;display:block}
+.drawer-links a{font-size:var(--ma-drawer-font-size,14px)}
+.ma-payment-disabled[aria-disabled="true"]{opacity:.7;cursor:not-allowed}
+@media(max-width:760px){.home-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.home-gallery-item{border-radius:10px}.home-cart-shortcut{padding:9px 12px 0}}
