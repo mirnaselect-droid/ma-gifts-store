@@ -103,7 +103,7 @@ function App(){
  useEffect(()=>{let alive=true;(async()=>{if(!supabase){setDbStatus('offline');return}const [c,p]=await Promise.all([supabase.from('categories').select('id,slug,name_ar,name_en,image_url,parent_id').eq('is_active',true).order('sort_order'),supabase.from('products').select('id,category_id,slug,name_ar,name_en,description_ar,description_en,images,price,currency,is_featured,translations').eq('is_active',true).order('sort_order')]);if(!alive)return;if(!c.error&&c.data?.length)setCategories(c.data);if(!p.error)setProducts(p.data??[]);setDbStatus(c.error||p.error?'offline':'connected')})();return()=>{alive=false}},[])
  useEffect(()=>{if(!supabase)return;let alive=true;Promise.all([supabase.from('store_settings').select('value').eq('key','storefront').maybeSingle(),supabase.from('store_settings').select('value').eq('key','shipping').maybeSingle()]).then(([store,delivery])=>{if(!alive)return;if(store.data?.value)setStoreConfig(store.data.value);if(delivery.data?.value)setShippingConfig(delivery.data.value)});return()=>{alive=false}},[])
  useEffect(()=>{
-  if(currentPath.replace(/\\/+$/,'')!=='/payment'||!session?.user||paymentOrder||!supabase)return
+  if(currentPath.replace(/\/+$/,'')!=='/payment'||!session?.user||paymentOrder||!supabase)return
   const savedId=localStorage.getItem('ma-current-payment-order')
   if(!savedId)return
   let alive=true
