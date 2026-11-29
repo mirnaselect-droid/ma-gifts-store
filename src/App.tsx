@@ -238,11 +238,11 @@ function App(){
   <main id="home">
    {isHomeRoute ? <>
 
-   <section className="hero hero-image-only" aria-label="M&A Gifts banner" style={(storeConfig.branding?.home_gallery?.[0]||storeConfig.branding?.hero_image_url)?{backgroundImage:"url("+(storeConfig.branding?.home_gallery?.[0]||storeConfig.branding?.hero_image_url)+")",backgroundSize:"cover",backgroundPosition:"center"}:{}}/>
+   <section className="hero hero-image-only" aria-label="M&A Gifts banner" style={storeConfig.branding?.hero_image_url?{backgroundImage:"url("+storeConfig.branding.hero_image_url+")",backgroundSize:"cover",backgroundPosition:"center"}:{}}/>
    <div className="home-cart-shortcut"><button className="home-cart-button" onClick={()=>setCartOpen(true)}><ShoppingBag/><span>{isArabic?'سلة المشتريات':'Shopping bag'}</span><b>{cartCount}</b></button></div>
 
    <section className="category-section" id="categories"><div className="section-heading"><span></span><h2>♡ {t.categories} ♡</h2><span></span></div><div className="category-row">{categories.filter(c=>!c.parent_id&&c.slug!=='create-your-gift').map((c,i)=><a className="category-card" href={'/category/'+c.slug} onClick={e=>{e.preventDefault();navigate('/category/'+c.slug)}} key={c.id}>{c.image_url?<img src={c.image_url} alt=""/>:<div className={'category-art art-'+i}><Gift/></div>}<strong>{categoryLabel(isArabic?c.name_ar:c.name_en)}</strong></a>)}</div></section>
-   {(storeConfig.branding?.home_gallery||[]).length>1&&<section className="home-gallery" aria-label="M&A Gifts gallery"><div className="section-heading"><span></span><h2>♡ {isArabic?'تفاصيل من عالم M&A Gifts':'A glimpse of M&A Gifts'} ♡</h2><span></span></div><div className="home-gallery-stack">{(storeConfig.branding.home_gallery as string[]).slice(1).map((url:string,i:number)=><figure className="home-gallery-story" key={url}><img src={url} alt={'M&A Gifts collection '+(i+2)}/></figure>)}</div></section>}
+   {(storeConfig.branding?.home_gallery||[]).length>0&&<section className="home-gallery" aria-label="M&A Gifts gallery"><div className="section-heading"><span></span><h2>♡ {isArabic?'تفاصيل من عالم M&A Gifts':'A glimpse of M&A Gifts'} ♡</h2><span></span></div><div className="home-gallery-stack">{(storeConfig.branding.home_gallery as string[]).map((url:string,i:number)=><figure className="home-gallery-story" key={url}><img src={url} alt={'M&A Gifts collection '+(i+1)}/></figure>)}</div></section>}
    <section className="benefits-promo" aria-label={isArabic?'مميزات المتجر':'Store benefits'}>
     <div className="benefit-item"><Gift/><span>{t.benefit1}</span></div>
     <div className="benefit-item"><ShieldCheck/><span>{t.benefit2}</span></div>
