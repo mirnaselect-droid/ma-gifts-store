@@ -168,7 +168,7 @@ function App(){
   {session?.user&&<div className="account-chip"><span>{session.user.email}</span>{isAdmin&&<><span>{isArabic?'صلاحية المالكة مؤكدة':'Owner access verified'}</span><button onClick={()=>setAdminOpen(true)}>{isArabic?'لوحة تحكم المالكة':'Owner dashboard'}</button></>}<button onClick={signOut}>{isArabic?'تسجيل الخروج':'Sign out'}</button></div>}
   {isOwnerRoute&&ownerAccessMessage&&<div className="owner-access-message" role="alert"><h2>تعذر فتح لوحة المالكة</h2><p>{ownerAccessMessage}</p><a href="/">العودة إلى المتجر</a></div>}
   {adminOpen&&isAdmin&&<AdminDashboard email={session?.user?.email} adminId={session.user.id} onClose={()=>{setAdminOpen(false);if(isOwnerRoute)window.location.href='/'}}/>}
-  <SupportWidget userId={session?.user?.id}/>
+  <SupportWidget userId={session?.user?.id} onRequireLogin={()=>setAuthOpen(true)}/>
  </div>
 }
 export default App
