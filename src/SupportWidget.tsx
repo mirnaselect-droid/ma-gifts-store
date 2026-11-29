@@ -42,10 +42,10 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
    if(!id){const c=await supabase.from('support_conversations').insert({user_id:user.id,subject:body.slice(0,150)}).select('id').single();if(c.error)throw c.error;id=c.data.id;setConversationId(id)}
    const saved=await supabase.from('support_messages').insert({conversation_id:id,sender_id:user.id,sender_role:'customer',body}).select('id,sender_role,body,created_at').single()
    if(saved.error)throw saved.error
-   const next=[...messages.filter(x=>x.sender_role!=='ai'),saved.data as ChatMessage]
+   const next=[...messages,saved.data as ChatMessage]
    setMessages(old=>[...old.filter(x=>x.sender_role!=='ai'),saved.data as ChatMessage])
    try{
-    const response=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[...next.slice(-7).map(x=>({role:x.sender_role==='customer'?'user':'assistant',content:x.body})),{role:'user',content:body}]})})
+    const response=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:next.slice(-8).map(x=>({role:x.sender_role==='customer'?'user':'assistant',content:x.body}))})})
     const payload=await response.json()
     if(!response.ok||!payload.answer)throw new Error(payload.error||'AI unavailable')
     setMessages(old=>[...old,{id:'ai-'+Date.now(),sender_role:'ai',body:payload.answer,created_at:new Date().toISOString()}])
