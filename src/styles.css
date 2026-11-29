@@ -366,7 +366,7 @@ footer{background:linear-gradient(125deg,#4b263b,#382033)}
 .drawer-account-copy span{font-size:10px;color:#9a765f}
 .drawer-signout,.drawer-signin{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #eadbd0;background:#f8f1ea;color:#653b50;border-radius:12px;padding:10px 12px;font:600 12px 'Cairo',sans-serif;cursor:pointer}
 .drawer-signin{margin-top:10px;background:#5a3047;color:#fff8ef;border-color:#5a3047}
-.drawer-links{display:flex;flex-direction:column;padding-top:8px;overflow-y:auto;min-height:0}
+.drawer-links{display:flex;flex:1;min-height:0;flex-direction:column;padding-top:8px;overflow-y:auto}
 .drawer-link-group{display:flex;flex-direction:column}
 .drawer-links a{display:flex;align-items:center;justify-content:space-between;padding:13px 4px;border-bottom:1px solid #f0e8e0;font-size:var(--ma-drawer-font-size,14px);font-weight:600;color:#513348}
 .drawer-links a.drawer-sub-link{padding-inline-start:22px;font-size:calc(var(--ma-drawer-font-size,14px) - 1px);font-weight:500;color:#876a78;background:#fbf7f2}
