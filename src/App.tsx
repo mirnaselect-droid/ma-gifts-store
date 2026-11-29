@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Search, ShoppingBag, UserRound, Truck, Heart, Headphones, Menu, X, ChevronDown, Instagram, Facebook, Music2, MessageCircle, Sparkles, Gift, ShieldCheck, PackageCheck } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import AdminDashboard from './AdminDashboard'
+import SupportWidget from './SupportWidget'
 
 type Category = { id:string; slug:string; name_ar:string; name_en:string; image_url:string|null }
 type Product = { id:string; slug:string; name_ar:string; name_en:string; description_ar:string|null; description_en:string|null; images:string[]; price:number; currency:string; is_featured:boolean }
@@ -166,8 +167,8 @@ function App(){
   </section></div>}
   {session?.user&&<div className="account-chip"><span>{session.user.email}</span>{isAdmin&&<><span>{isArabic?'صلاحية المالكة مؤكدة':'Owner access verified'}</span><button onClick={()=>setAdminOpen(true)}>{isArabic?'لوحة تحكم المالكة':'Owner dashboard'}</button></>}<button onClick={signOut}>{isArabic?'تسجيل الخروج':'Sign out'}</button></div>}
   {isOwnerRoute&&ownerAccessMessage&&<div className="owner-access-message" role="alert"><h2>تعذر فتح لوحة المالكة</h2><p>{ownerAccessMessage}</p><a href="/">العودة إلى المتجر</a></div>}
-  {adminOpen&&isAdmin&&<AdminDashboard email={session?.user?.email} onClose={()=>{setAdminOpen(false);if(isOwnerRoute)window.location.href='/'}}/>}
-  <a className="support-float" href="#contact" aria-label="Customer support"><Headphones/></a>
+  {adminOpen&&isAdmin&&<AdminDashboard email={session?.user?.email} adminId={session.user.id} onClose={()=>{setAdminOpen(false);if(isOwnerRoute)window.location.href='/'}}/>}
+  <SupportWidget userId={session?.user?.id}/>
  </div>
 }
 export default App
