@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Search, ShoppingBag, UserRound, Truck, Heart, Headphones, Menu, X, ChevronDown, Instagram, Facebook, Music2, MessageCircle, Sparkles, Gift, ShieldCheck, PackageCheck, LogOut } from 'lucide-react'
-import { isSupabaseConfigured, supabase } from './lib/supabase'
+import { isSupabaseConfigured, supabase, ownerSupabase } from './lib/supabase'
 import AdminDashboard from './AdminDashboard'
 import CustomerAccount from './CustomerAccount'
 import PaymentPage from './PaymentPage'
@@ -98,12 +98,39 @@ function App(){
   return()=>{alive=false}
  },[session])
  useEffect(()=>{
-  if(!isOwnerRoute)return
-  if(!session?.user){setAdminOpen(false);setAuthOpen(true);return}
-  if(!adminCheckDone)return
-  if(isAdmin){setOwnerAccessMessage('');setAuthOpen(false);setAdminOpen(true)}
-  else{setAdminOpen(false);setAuthOpen(false);setOwnerAccessMessage('الحساب الحالي غير مسجل كحساب مالكة. سجّلي الدخول بالحساب المصرح له بإدارة المتجر.')}
- },[isOwnerRoute,session,isAdmin,adminCheckDone])
+  if(!ownerSupabase)return
+  let alive=true
+  ownerSupabase.auth.getSession().then(({data})=>{if(alive)setOwnerSession(data.session)})
+  const {data:{subscription}}=ownerSupabase.auth.onAuthStateChange((_event,next)=>{if(alive)setOwnerSession(next)})
+  return()=>{alive=false;subscription.unsubscribe()}
+ },[])
+ useEffect(()=>{
+  if(!isOwnerRoute||!ownerSession?.user||!ownerSupabase){setOwnerAuthorized(false);return}
+  let alive=true
+  ownerSupabase.from('store_admins').select('user_id').eq('user_id',ownerSession.user.id).maybeSingle().then(({data,error})=>{
+   if(!alive)return
+   setOwnerAuthorized(!error&&!!data)
+   setOwnerAccessMessage(error||!data?'الحساب ده مش مصرح له بإدارة المتجر.':'')
+  })
+  return()=>{alive=false}
+ },[isOwnerRoute,ownerSession])
+ const submitOwnerLogin=async(e:FormEvent)=>{
+  e.preventDefault();if(!ownerSupabase)return
+  setOwnerLoginBusy(true);setOwnerLoginMessage('')
+  try{
+   const {data,error}=await ownerSupabase.auth.signInWithPassword({email:ownerEmail.trim(),password:ownerPassword})
+   if(error)throw error
+   const {data:allowed,error:checkError}=await ownerSupabase.from('store_admins').select('user_id').eq('user_id',data.user.id).maybeSingle()
+   if(checkError||!allowed){await ownerSupabase.auth.signOut();throw new Error('هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة.')}
+   setOwnerPassword('');setOwnerSession(data.session);setOwnerAuthorized(true)
+  }catch(err){setOwnerLoginMessage(err instanceof Error?err.message:'تعذر تسجيل الدخول. راجعي البيانات وحاولي مرة أخرى.')}
+  finally{setOwnerLoginBusy(false)}
+ }
+ const closeOwnerDashboard=async()=>{
+  if(ownerSupabase)await ownerSupabase.auth.signOut()
+  setOwnerSession(null);setOwnerAuthorized(false);setOwnerPassword('')
+  window.location.href='/'
+ }
  useEffect(()=>{let alive=true;(async()=>{if(!supabase){setDbStatus('offline');return}const [c,p]=await Promise.all([supabase.from('categories').select('id,slug,name_ar,name_en,image_url,parent_id').eq('is_active',true).order('sort_order'),supabase.from('products').select('id,category_id,slug,name_ar,name_en,description_ar,description_en,images,price,currency,is_featured,translations').eq('is_active',true).order('sort_order')]);if(!alive)return;if(!c.error&&c.data?.length)setCategories(c.data);if(!p.error)setProducts(p.data??[]);setDbStatus(c.error||p.error?'offline':'connected')})();return()=>{alive=false}},[])
  useEffect(()=>{if(!supabase)return;let alive=true;Promise.all([supabase.from('store_settings').select('value').eq('key','storefront').maybeSingle(),supabase.from('store_settings').select('value').eq('key','shipping').maybeSingle(),supabase.from('store_settings').select('value').eq('key','storefront_navigation').maybeSingle()]).then(([store,delivery,navigation])=>{if(!alive)return;if(store.data?.value)setStoreConfig(store.data.value);if(delivery.data?.value)setShippingConfig(delivery.data.value);if(navigation.data?.value&&Array.isArray(navigation.data.value.items))setMenuConfig({font_size:Number(navigation.data.value.font_size)||14,items:navigation.data.value.items})});return()=>{alive=false}},[])
  useEffect(()=>{
@@ -227,6 +254,11 @@ function App(){
  }
 
 
+ if(isOwnerRoute){
+  if(!ownerSupabase)return <div className="auth-gate" dir="rtl"><section className="auth-welcome-card"><h1>لوحة إدارة M&amp;A Gifts</h1><p>خدمة تسجيل دخول المالكة غير متاحة حاليًا.</p></section></div>
+  if(ownerSession&&ownerAuthorized)return <AdminDashboard email={ownerSession.user.email} onClose={closeOwnerDashboard}/>
+  return <div className="auth-gate owner-auth-gate" dir="rtl"><section className="auth-welcome-card"><div className="auth-welcome-mark">M&amp;A <span>♡</span></div><h1>دخول المالكة</h1><p>تسجيل دخول مستقل وآمن للوحة إدارة M&amp;A Gifts.</p><form onSubmit={submitOwnerLogin}><label>البريد الإلكتروني<input required type="email" value={ownerEmail} onChange={e=>setOwnerEmail(e.target.value)} autoComplete="username"/></label><label>كلمة المرور<input required type="password" value={ownerPassword} onChange={e=>setOwnerPassword(e.target.value)} autoComplete="current-password"/></label>{(ownerLoginMessage||ownerAccessMessage)&&<p className="auth-message" role="alert">{ownerLoginMessage||ownerAccessMessage}</p>}<button className="add-btn auth-submit" disabled={ownerLoginBusy}>{ownerLoginBusy?'جارٍ التحقق…':'دخول لوحة الإدارة'}</button></form><a className="auth-switch" href="/">العودة إلى المتجر</a><small className="auth-gate-note">دخول خاص بالمالكة فقط · M&amp;A Gifts</small></section></div>
+ }
  if(!sessionReady)return <div className="auth-gate" dir="rtl"><div className="auth-welcome-card auth-loading"><div className="auth-welcome-mark">M&amp;A <span>♡</span></div><p>لحظات ونفتح لك عالم الهدايا...</p></div></div>
   if(!session?.user&&!isOwnerRoute)return <div className="auth-gate" dir={isArabic?'rtl':'ltr'}><section className="auth-welcome-card"><div className="auth-welcome-mark">M&amp;A <span>♡</span></div><h1>{authMode==='signin'?(isArabic?'أهلاً بيك في M&amp;A Gifts':'Welcome to M&amp;A Gifts'):(isArabic?'إنشاء حساب جديد':'Create your account')}</h1><p>{isArabic?'سجّلي الدخول أو أنشئي حسابك لمشاهدة المتجر وإتمام طلباتك.':'Sign in or create an account to enter the store and place orders.'}</p><form onSubmit={submitAuth}>{authMode==='signup'&&<label>{isArabic?'الاسم':'Name'}<input required value={authName} onChange={e=>setAuthName(e.target.value)} autoComplete="name"/></label>}<label>{isArabic?'البريد الإلكتروني':'Email'}<input required type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} autoComplete="email"/></label><label>{isArabic?'كلمة المرور':'Password'}<input required minLength={6} type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} autoComplete={authMode==='signin'?'current-password':'new-password'}/></label>{authMessage&&<p className="auth-message" role="status">{authMessage}</p>}<button className="add-btn auth-submit" disabled={authBusy}>{authBusy?(isArabic?'جاري التنفيذ…':'Please wait…'):(authMode==='signin'?(isArabic?'تسجيل الدخول':'Sign in'):(isArabic?'إنشاء الحساب':'Create account'))}</button></form><button className="auth-switch" onClick={()=>{setAuthMode(authMode==='signin'?'signup':'signin');setAuthMessage('')}}>{authMode==='signin'?(isArabic?'مفيش حساب؟ أنشئي حساب جديد':'New here? Create an account'):(isArabic?'عندك حساب؟ سجلي الدخول':'Already registered? Sign in')}</button><small className="auth-gate-note">M&amp;A Gifts · Made with Love, Just for You</small></section></div>
  if(isWalletRoute)return <div className="wallets-page" dir={isArabic?'rtl':'ltr'}><header><a href="/">M&amp;A Gifts 🎀</a><a href="/">الرئيسية</a></header><main><div className="wallets-hero"><span className="wallets-kicker">M&amp;A GIFTS · PAYMENT OPTIONS</span><div className="wallets-hero-icon">♡</div><h1>طرق الدفع والتحويل</h1><p>كل طرق الدفع المتاحة وبيانات التحويل الرسمية في مكان واحد. اختار الطريقة الأنسب لك، واحتفظ بإيصال التحويل.</p></div><div className="wallets-methods"><section className="wallet-card wallets-instapay"><div className="wallet-icon">↗</div><div className="wallet-card-copy"><small>INSTANT TRANSFER</small><h2>الدفع عبر InstaPay</h2><p>معرّف التحويل</p><strong className="wallet-account-value">{(storeConfig.payments?.instapay_handles||[storeConfig.payments?.instapay_handle||'merna.mamdouh2696@instapay']).filter(Boolean).join(' · ')}</strong><p className="wallet-detail-note">تأكد من كتابة معرّف التحويل بشكل صحيح قبل إتمام العملية.</p><a className="wallet-action" href={storeConfig.payments?.instapay_url||'https://ipn.eg/S/merna.mamdouh2696/instapay/1me6lo'} target="_blank" rel="noreferrer">فتح InstaPay <span>↗</span></a></div></section><section className="wallets-group"><div className="wallets-section-heading"><span>01</span><div><h2>المحافظ الإلكترونية</h2><p>حوّل مباشرة إلى رقم المحفظة المناسب.</p></div></div>{Object.entries({orange_cash:storeConfig.wallets?.orange_cash_numbers?.length?storeConfig.wallets.orange_cash_numbers:storeConfig.wallets?.orange_cash||'01288089942',vodafone_cash:storeConfig.wallets?.vodafone_cash_numbers?.length?storeConfig.wallets.vodafone_cash_numbers:storeConfig.wallets?.vodafone_cash,etisalat_cash:storeConfig.wallets?.etisalat_cash_numbers?.length?storeConfig.wallets.etisalat_cash_numbers:storeConfig.wallets?.etisalat_cash,we_pay:storeConfig.wallets?.we_pay_numbers?.length?storeConfig.wallets.we_pay_numbers:storeConfig.wallets?.we_pay}).filter(([,number])=>!!number).map(([key,number])=><article className="wallet-card wallet-method-card" key={key}><div className="wallet-icon">▣</div><div className="wallet-card-copy"><small>E-WALLET</small><h3>{{orange_cash:'Orange Cash',vodafone_cash:'Vodafone Cash',etisalat_cash:'Etisalat Cash',we_pay:'WE Pay'}[key]}</h3><p>رقم المحفظة الإلكترونية</p><strong className="wallet-account-value">{(Array.isArray(number)?number:[number]).filter(Boolean).map((n:any,i:number)=><span key={i} style={{display:'block'}}>{String(n)} <a href={'tel:'+String(n).replace(/\s/g,'')}>اتصال</a></span>)}</strong></div></article>)}</section>{(storeConfig.payments?.bank_account_name||storeConfig.payments?.bank_account_number)&&<section className="wallet-card wallet-bank-card"><div className="wallet-icon">▤</div><div className="wallet-card-copy"><small>BANK TRANSFER</small><h2>التحويل البنكي</h2>{storeConfig.payments?.bank_account_name&&<p>اسم صاحب الحساب</p>}{storeConfig.payments?.bank_account_name&&<strong>{storeConfig.payments.bank_account_name}</strong>}{storeConfig.payments?.bank_account_number&&<><p>رقم الحساب البنكي</p><strong className="wallet-account-value">{storeConfig.payments.bank_account_number}</strong></>}</div></section>}{storeConfig.payments?.card_payment_url&&storeConfig.payments?.bank_cards_enabled!==false&&<section className="wallet-card wallet-bank-card"><div className="wallet-icon">▣</div><div className="wallet-card-copy"><small>SECURE CHECKOUT</small><h2>البطاقات البنكية</h2><p>الدفع باستخدام البطاقة البنكية من خلال رابط الدفع الآمن.</p><a className="wallet-action" href={storeConfig.payments.card_payment_url} target="_blank" rel="noreferrer">الانتقال لصفحة الدفع <span>↗</span></a></div></section>}<aside className="wallets-instructions"><div className="wallet-instructions-icon">♡</div><div><h3>بعد إتمام التحويل</h3><p>احتفظ بإيصال الدفع، ثم أرسل صورة الإيصال مع رقم الطلب حتى نتمكن من مراجعة التحويل وتأكيده.</p><a href={'https://wa.me/'+String(storeConfig.contact?.whatsapp||'01288089942').replace(/\D/g,'').replace(/^0/,'20')} target="_blank" rel="noreferrer">إرسال إثبات الدفع عبر واتساب <span>↗</span></a></div></aside></div></main><footer>M&amp;A Gifts · Made with Love, Just for You ♡</footer></div>
@@ -323,8 +355,6 @@ function App(){
   </section></div>}
   
   {accountOpen&&session?.user&&<CustomerAccount user={session.user} onClose={()=>setAccountOpen(false)} onSignOut={()=>{setAccountOpen(false);signOut()}}/>}
-  {isOwnerRoute&&ownerAccessMessage&&<div className="owner-access-message" role="alert"><h2>تعذر فتح لوحة المالكة</h2><p>{ownerAccessMessage}</p><a href="/">العودة إلى المتجر</a></div>}
-  {adminOpen&&isAdmin&&<AdminDashboard email={session?.user?.email} onClose={()=>{setAdminOpen(false);if(isOwnerRoute)window.location.href='/'}}/>}
   {!isOwnerRoute&&<SupportWidget user={session?.user} isArabic={isArabic} onSignIn={()=>{setAuthMode('signin');setAuthOpen(true)}} whatsapp={storeConfig.contact?.whatsapp||'201288089942'}/>}
  </div>
 }
