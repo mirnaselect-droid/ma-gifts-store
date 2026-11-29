@@ -1,3 +1,4 @@
+// Independent storefront support chat; AI inference is served by a protected Cloudflare Worker binding.
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Headphones, X, Send, Sparkles, UserRound, MessageCircle, ExternalLink, LoaderCircle } from 'lucide-react'
 import { supabase } from './lib/supabase'
