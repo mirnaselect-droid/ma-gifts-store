@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { LayoutDashboard, Package, ShoppingCart, Users, ChartNoAxesCombined, Warehouse, CreditCard, Megaphone, Star, MessageSquare, Settings, Palette, Menu, X, Search, Bell, ChevronDown, ArrowUpRight, Gift, Truck, ShieldCheck, Plus, Pencil, Trash2, Save, RefreshCw } from 'lucide-react'
-import { supabase } from './lib/supabase'
+import { ownerSupabase as supabase } from './lib/supabase'
 import AdminSupportInbox from './AdminSupportInbox'
 import type { ChangeEvent } from 'react'
 
