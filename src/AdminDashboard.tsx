@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import AdminSupportInbox from './AdminSupportInbox'
 import { LayoutDashboard, Package, ShoppingCart, Users, ChartNoAxesCombined, Warehouse, CreditCard, Percent, Megaphone, Star, MessageSquare, Settings, Palette, Menu, X, Search, Bell, ChevronDown, ArrowUpRight, Gift, Truck, ShieldCheck, CircleHelp } from 'lucide-react'
 
-type Props={onClose:()=>void;email?:string}
+type Props={onClose:()=>void;email?:string;adminId:string}
 const items=[
  ['dashboard','لوحة المعلومات',LayoutDashboard],['products','المنتجات',Package],['orders','الطلبات',ShoppingCart],['customers','العملاء',Users],['analytics','التحليلات',ChartNoAxesCombined],['inventory','المخزون',Warehouse],['payments','المدفوعات',CreditCard],['marketing','التسويق والعروض',Megaphone],['reviews','التقييمات',Star],['messages','الرسائل والدعم',MessageSquare],['appearance','المظهر والهوية',Palette],['settings','إعدادات المتجر',Settings]
 ] as const
-export default function AdminDashboard({onClose,email}:Props){
+export default function AdminDashboard({onClose,email,adminId}:Props){
  const [active,setActive]=useState<string>('dashboard')
  const [mobileNav,setMobileNav]=useState(false)
  const [period,setPeriod]=useState('الشهر')
@@ -34,7 +35,7 @@ export default function AdminDashboard({onClose,email}:Props){
       <article className="ma-admin-panel ma-admin-shortcuts"><div className="ma-admin-panel-head"><div><h2>وصول سريع</h2><p>أهم المهام اليومية</p></div></div>{[['إضافة منتج جديد',Package,'products'],['مراجعة الطلبات',ShoppingCart,'orders'],['تعديل شكل المتجر',Palette,'appearance'],['إعدادات التوصيل والدفع',Truck,'settings']].map(([label,QuickIcon,id]:any)=><button className="ma-admin-shortcut" key={id} onClick={()=>setActive(id)}><QuickIcon size={18}/><span>{label}</span><ArrowUpRight size={15}/></button>)}</article>
      </div>
      <article className="ma-admin-panel ma-admin-recent"><div className="ma-admin-panel-head"><div><h2>أحدث الطلبات</h2><p>متابعة الطلبات الجديدة وحالاتها</p></div><button onClick={()=>setActive('orders')}>عرض كل الطلبات</button></div><div className="ma-admin-empty-table"><ShoppingCart/><span>لا توجد بيانات طلبات معروضة حاليًا</span><small>سيظهر سجل الطلبات هنا بعد توصيله بقاعدة البيانات.</small></div></article>
-    </>:<article className="ma-admin-panel ma-admin-module"><div className="ma-admin-module-icon"><Icon size={26}/></div><h2>{titles[active]}</h2><p>{active==='appearance'?'تخصيص شعار المتجر والبانر والألوان والخطوط وترتيب أقسام الصفحة الرئيسية.':active==='products'?'إضافة المنتجات وتعديل الصور والأسعار والوصف والتصنيفات والمخزون.':active==='orders'?'عرض الطلبات وتحديث حالتها ومراجعة بيانات الشحن والدفع.':active==='settings'?'إدارة بيانات المتجر واللغات والعملات ومناطق التوصيل وطرق الدفع.':'سيتم تفعيل أدوات هذا القسم وربطها بقاعدة البيانات قبل اعتباره جاهزًا للاستخدام.'}</p><div className="ma-admin-module-note"><ShieldCheck size={18}/> واجهة الإدارة قيد التجهيز — لم يتم تفعيل حفظ التعديلات أو عمليات البيانات في هذا القسم بعد.</div></article>}
+    </>:active==='messages'?<AdminSupportInbox adminId={adminId}/>:<article className="ma-admin-panel ma-admin-module"><div className="ma-admin-module-icon"><Icon size={26}/></div><h2>{titles[active]}</h2><p>{active==='appearance'?'تخصيص شعار المتجر والبانر والألوان والخطوط وترتيب أقسام الصفحة الرئيسية.':active==='products'?'إضافة المنتجات وتعديل الصور والأسعار والوصف والتصنيفات والمخزون.':active==='orders'?'عرض الطلبات وتحديث حالتها ومراجعة بيانات الشحن والدفع.':active==='settings'?'إدارة بيانات المتجر واللغات والعملات ومناطق التوصيل وطرق الدفع.':'سيتم تفعيل أدوات هذا القسم وربطها بقاعدة البيانات قبل اعتباره جاهزًا للاستخدام.'}</p><div className="ma-admin-module-note"><ShieldCheck size={18}/> واجهة الإدارة قيد التجهيز — لم يتم تفعيل حفظ التعديلات أو عمليات البيانات في هذا القسم بعد.</div></article>}
     <footer className="ma-admin-footer">M&A Gifts · لوحة تحكم المالكة <span>© {new Date().getFullYear()}</span></footer>
    </div>
   </section>
