@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { MessageCircle, Send, RefreshCw, UserRound, CheckCircle2, Clock3 } from 'lucide-react'
-import { supabase } from './lib/supabase'
+import { ownerSupabase as supabase } from './lib/supabase'
 
 type Conversation={id:string;user_id:string;subject:string;status:'open'|'closed';created_at:string;updated_at:string}
 type Message={id:string;conversation_id:string;sender_id:string;sender_role:'customer'|'admin';body:string;created_at:string}
