@@ -65,7 +65,8 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
  return <div className="ma-support-widget" dir={isArabic?'rtl':'ltr'}>
   {open&&<section className="ma-support-panel" aria-label={t('محادثة الدعم','Support chat')}>
    <header className="ma-support-head"><div className="ma-support-avatar"><Sparkles size={19}/></div><div><b>{t('مساعد M&A Gifts','M&A Gifts Assistant')}</b><small>{t('مساعد ذكي · الدعم داخل المتجر','AI assistant · Store support')}</small></div><button type="button" onClick={()=>setOpen(false)} aria-label={t('إغلاق','Close')}><X/></button></header>
-   <>\n    <div className="ma-support-messages">
+   <>
+    <div className="ma-support-messages">
      <div className="ma-support-welcome"><Sparkles size={16}/><span>{t('أهلًا بيك! أنا المساعد الذكي لـ M&A Gifts. اسأليني عن الهدايا والطلبات والدفع والشحن.','Hi! I’m the M&A Gifts AI assistant. Ask me about gifts, orders, payment, and delivery.')}</span></div>
      {loading&&<div className="ma-support-loading"><LoaderCircle size={16}/> {t('جاري تحميل المحادثة...','Loading conversation...')}</div>}
      {messages.map(m=><div className={'ma-support-message '+(m.sender_role==='customer'?'mine':m.sender_role==='ai'?'ai':'team')} key={m.id}><small>{m.sender_role==='customer'?t('أنت','You'):m.sender_role==='ai'?t('المساعد الذكي','AI assistant'):t('فريق الدعم','Support team')}</small><p>{m.body}</p></div>)}
