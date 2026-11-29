@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Search, ShoppingBag, UserRound, Truck, Heart, Menu, X, ChevronDown, Instagram, Facebook, Music2, MessageCircle, Sparkles, Gift, ShieldCheck, PackageCheck, LogOut } from 'lucide-react'
+import { Search, ShoppingBag, UserRound, Truck, Heart, Headphones, Menu, X, ChevronDown, Instagram, Facebook, Music2, MessageCircle, Sparkles, Gift, ShieldCheck, PackageCheck, LogOut } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import AdminDashboard from './AdminDashboard'
 import CustomerAccount from './CustomerAccount'
 import PaymentPage from './PaymentPage'
-import SupportChat from './SupportChat'
 
 type Category = { id:string; slug:string; name_ar:string; name_en:string; image_url:string|null; parent_id?:string|null }
 type Product = { id:string; category_id:string|null; slug:string; name_ar:string; name_en:string; description_ar:string|null; description_en:string|null; images:string[]; price:number; currency:string; is_featured:boolean; translations?:any; selected_quality?:string; display_min?:number; display_max?:number }
@@ -307,7 +306,7 @@ function App(){
   {accountOpen&&session?.user&&<CustomerAccount user={session.user} onClose={()=>setAccountOpen(false)} onSignOut={()=>{setAccountOpen(false);signOut()}}/>}
   {isOwnerRoute&&ownerAccessMessage&&<div className="owner-access-message" role="alert"><h2>تعذر فتح لوحة المالكة</h2><p>{ownerAccessMessage}</p><a href="/">العودة إلى المتجر</a></div>}
   {adminOpen&&isAdmin&&<AdminDashboard email={session?.user?.email} onClose={()=>{setAdminOpen(false);if(isOwnerRoute)window.location.href='/'}}/>}
-  <SupportChat whatsapp={storeConfig.contact?.whatsapp||'01288089942'}/>
+  <a className="support-float" href={'https://wa.me/'+String(storeConfig.contact?.whatsapp||'201288089942').replace(/\D/g,'')} target="_blank" rel="noreferrer" aria-label="Customer support"><Headphones/></a>
  </div>
 }
 export default App
