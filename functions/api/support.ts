@@ -17,7 +17,7 @@ const policy = `أنت مساعد خدمة عملاء متجر M&A Gifts الم�
 - لا تعد بخصم أو استثناء أو استرجاع غير مؤكد.
 أعد JSON فقط بالشكل: {"answer":"رد مصري مختصر","handoff":false}. اجعل handoff=true إذا لم تكن متأكدًا أو يحتاج الأمر تدخل موظف.`;
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
   const origin = request.headers.get("Origin");
   const url = new URL(request.url);
   if (origin && origin !== url.origin) {
