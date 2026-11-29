@@ -28,7 +28,7 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
   if(!open||!conversationId||!supabase)return
   const timer=window.setInterval(async()=>{
    const r=await supabase!.from('support_messages').select('id,sender_role,body,created_at').eq('conversation_id',conversationId).order('created_at')
-   if(!r.error)setMessages(old=>{const transient=old.filter(x=>x.sender_role==='ai');const ids=new Set((r.data||[]).map((x:any)=>x.id));return [...(r.data as ChatMessage[]||[]),...transient.filter(x=>!ids.has(x.id))]})
+   if(!r.error)setMessages(old=>{const transient=old.filter(x=>x.sender_role==='ai');const ids=new Set((r.data||[]).map((x:any)=>x.id));return [...(r.data as ChatMessage[]||[]),...transient.filter(x=>!ids.has(x.id))].sort((a,b)=>new Date(a.created_at).getTime()-new Date(b.created_at).getTime())})
   },4500)
   return()=>window.clearInterval(timer)
  },[open,conversationId])
@@ -44,7 +44,7 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
    const saved=await supabase.from('support_messages').insert({conversation_id:id,sender_id:user.id,sender_role:'customer',body}).select('id,sender_role,body,created_at').single()
    if(saved.error)throw saved.error
    const next=[...messages,saved.data as ChatMessage]
-   setMessages(old=>[...old.filter(x=>x.sender_role!=='ai'),saved.data as ChatMessage])
+   setMessages(old=>[...old,saved.data as ChatMessage])
    try{
     const response=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:next.slice(-8).map(x=>({role:x.sender_role==='customer'?'user':'assistant',content:x.body}))})})
     const payload=await response.json()
