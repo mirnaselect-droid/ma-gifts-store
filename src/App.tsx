@@ -164,6 +164,12 @@ function App(){
   e.preventDefault();setCheckoutMessage('')
   if(!supabase||!session?.user){setCheckoutMessage(isArabic?'سجّلي الدخول أولًا لإتمام الطلب.':'Please sign in before placing an order.');return}
   if(!cartItems.length){setCheckoutMessage(isArabic?'السلة فارغة. أضيفي منتجًا أولًا.':'Your cart is empty.');return}
+  const fullCity=[shipping.governorate,shipping.city].filter(Boolean).join(' - ').trim()
+  if(shipping.name.trim().length<2){setCheckoutMessage(isArabic?'اكتبي الاسم بالكامل بشكل صحيح.':'Please enter your full name.');return}
+  if((shipping.whatsapp||shipping.phone).trim().length<6){setCheckoutMessage(isArabic?'راجعي رقم الهاتف؛ لازم يكون 6 أرقام على الأقل.':'Please enter a valid phone number.');return}
+  if(shipping.country.trim().length<2){setCheckoutMessage(isArabic?'اكتبي اسم الدولة بشكل صحيح.':'Please enter a valid country.');return}
+  if(!shipping.governorate.trim()||shipping.city.trim().length<2||fullCity.length>120){setCheckoutMessage(isArabic?'راجعي اختيار المحافظة واكتبي المدينة أو المركز بشكل صحيح (حرفين على الأقل).':'Please choose a governorate and enter a valid city or district.');return}
+  if(shipping.address.trim().length<5){setCheckoutMessage(isArabic?'اكتبي العنوان بالتفصيل، 5 أحرف على الأقل.':'Please enter a more detailed address.');return}
   setCheckoutBusy(true)
   try{
    const {data,error}=await supabase.functions.invoke('create-order',{body:{
@@ -174,7 +180,15 @@ function App(){
    }})
    if(error){
     let code='',detail=''
-    try{const response=(error as any).context as Response|undefined;if(response){const payload=await response.clone().json();code=String(payload?.error||'');detail=String(payload?.detail||'')}}catch{}
+    try{
+     const response=(error as any).context as Response|undefined
+     if(response){
+      const payload=await response.clone().json().catch(()=>null)
+      code=String(payload?.error||'')
+      detail=String(payload?.detail||'')
+     }
+    }catch{}
+    if(!code&&typeof (error as any)?.message==='string')detail=String((error as any).message).slice(0,160)
     if(code==='INVALID_ORDER'){
      const messages:Record<string,string>={INVALID_CUSTOMER_NAME:'اكتبي الاسم بالكامل بشكل صحيح.',INVALID_PHONE:'راجعي رقم الهاتف؛ لازم يكون 6 أرقام على الأقل.',INVALID_COUNTRY:'اكتبي اسم الدولة بشكل صحيح.',INVALID_CITY:'اكتبي المحافظة والمدينة بشكل صحيح.',INVALID_ADDRESS:'اكتبي العنوان بالتفصيل.',INVALID_PAYMENT_METHOD:'اختاري طريقة دفع صحيحة.',INVALID_PRODUCT_QUALITY:'اختاري درجة جودة متاحة لهذا المنتج.',INVALID_SHIPPING_GOVERNORATE:'اختاري محافظة من القائمة لحساب رسوم الشحن.',SHIPPING_NOT_CONFIGURED:'رسوم الشحن غير متاحة حاليًا؛ تواصلي مع خدمة العملاء.',INVALID_CART:'السلة غير صالحة. حدّثي الصفحة وحاولي مرة أخرى.',INVALID_CART_ITEM:'فيه منتج أو كمية غير صالحة في السلة.',INVALID_QUANTITY:'راجعي كمية المنتج المطلوبة.',MIXED_CURRENCIES_NOT_SUPPORTED:'لا يمكن جمع منتجات بعملات مختلفة في طلب واحد.'}
      throw new Error(messages[detail]||'بيانات الطلب غير مكتملة أو غير صحيحة ('+detail+'). راجعي بيانات الشحن وحاولي مرة أخرى.')
