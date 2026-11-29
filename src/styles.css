@@ -1073,3 +1073,25 @@ footer#contact.compact-store-footer .db-indicator{
 .drawer-links a{font-size:var(--ma-drawer-font-size,14px)}
 .ma-payment-disabled[aria-disabled="true"]{opacity:.7;cursor:not-allowed}
 @media(max-width:760px){.home-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.home-gallery-item{border-radius:10px}.home-cart-shortcut{padding:9px 12px 0}}
+
+
+/* Customer AI support chat */
+.ma-support-widget{position:fixed;z-index:120;right:22px;bottom:22px;display:flex;align-items:flex-end;flex-direction:column;gap:12px}
+.ma-support-widget .support-float{position:static;width:58px;height:58px;border:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#704158,#4c263d);color:#fff;box-shadow:0 8px 24px #32152535;cursor:pointer}
+.ma-support-widget .support-float svg{width:25px;height:25px}
+.ma-support-panel{width:min(370px,calc(100vw - 28px));height:min(520px,calc(100dvh - 115px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #eadbd0;border-radius:18px;background:#fffdf9;box-shadow:0 18px 55px #32152530;color:#51384a}
+.ma-support-panel>header{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;background:#54283e;color:#fff}
+.ma-support-panel>header span{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
+.ma-support-panel>header button{display:grid;place-items:center;border:0;background:transparent;color:white;cursor:pointer}
+.ma-support-messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px;background:#fbf6f1}
+.ma-support-message{max-width:88%;padding:11px 12px;border-radius:13px;font-size:12px;line-height:1.85;white-space:pre-wrap}
+.ma-support-message.assistant{align-self:flex-start;background:#fff;border:1px solid #eddfd4}
+.ma-support-message.user{align-self:flex-end;background:#5a3047;color:#fff}
+.ma-support-message a{display:flex;align-items:center;gap:6px;margin-top:9px;color:#7a3e57;font-weight:800;text-decoration:none}
+.ma-support-message.user a{color:#fff}
+.ma-support-panel form{display:flex;gap:8px;padding:11px;border-top:1px solid #eee1d8}
+.ma-support-panel form input{flex:1;min-width:0;border:1px solid #e7d8ce;border-radius:10px;padding:10px 12px;font:inherit;font-size:12px;outline:none}
+.ma-support-panel form button{width:40px;border:0;border-radius:10px;background:#5a3047;color:white;display:grid;place-items:center;cursor:pointer}
+.ma-support-panel form button:disabled{opacity:.45}
+.ma-support-whatsapp{display:flex;justify-content:center;align-items:center;gap:7px;padding:9px;color:#6e4358;font-size:11px;font-weight:800;text-decoration:none;border-top:1px solid #f1e7df}
+@media(max-width:560px){.ma-support-widget{right:14px;bottom:14px}.ma-support-widget .support-float{width:53px;height:53px}.ma-support-panel{height:min(500px,calc(100dvh - 95px))}}
