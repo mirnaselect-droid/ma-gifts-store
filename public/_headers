@@ -1,0 +1,13 @@
+/*
+  Cloudflare Pages response headers for the storefront and owner dashboard.
+  Keep the policy conservative so Supabase Auth, hosted fonts, product images,
+  and support links continue to work.
+*/
+ /*
+  /*
+    X-Content-Type-Options: nosniff
+    Referrer-Policy: strict-origin-when-cross-origin
+    X-Frame-Options: DENY
+    Permissions-Policy: camera=(), microphone=(), geolocation=()
+    Strict-Transport-Security: max-age=31536000
+  */
