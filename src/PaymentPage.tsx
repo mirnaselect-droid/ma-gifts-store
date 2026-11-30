@@ -1,0 +1,91 @@
+import { useMemo, useState } from 'react'
+import { ArrowLeft, CheckCircle2, Copy, ExternalLink, Landmark, CreditCard, MessageCircle, Smartphone, Wallet } from 'lucide-react'
+import { supabase } from './lib/supabase'
+
+type Props = { order: any; settings: any; onComplete: () => void; onBack: () => void }
+type Method = 'instapay' | 'orange_cash' | 'vodafone_cash' | 'etisalat_cash' | 'we_pay' | 'bank_transfer'
+
+export default function PaymentPage({ order, settings, onComplete, onBack }: Props) {
+  const [method, setMethod] = useState<Method | ''>('')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [copied, setCopied] = useState('')
+  const payments = settings?.payments || {}
+  const wallets = settings?.wallets || {}
+  const walletMethods = useMemo(() => {
+    const all: { id: Method; title: string; numbers: string[] }[] = [
+      { id: 'orange_cash', title: 'Orange Cash', numbers: wallets.orange_cash_numbers?.length ? wallets.orange_cash_numbers : [wallets.orange_cash].filter(Boolean) },
+      { id: 'vodafone_cash', title: 'Vodafone Cash', numbers: wallets.vodafone_cash_numbers?.length ? wallets.vodafone_cash_numbers : [wallets.vodafone_cash].filter(Boolean) },
+      { id: 'etisalat_cash', title: 'Etisalat Cash', numbers: wallets.etisalat_cash_numbers?.length ? wallets.etisalat_cash_numbers : [wallets.etisalat_cash].filter(Boolean) },
+      { id: 'we_pay', title: 'WE Pay', numbers: wallets.we_pay_numbers?.length ? wallets.we_pay_numbers : [wallets.we_pay].filter(Boolean) },
+    ]
+    return all
+  }, [wallets])
+  const instapayReady = payments.instapay_enabled !== false && !!(payments.instapay_handle || payments.instapay_url || payments.instapay_handles?.length)
+  const bankReady = !!payments.bank_account_number
+  const selectedWallet = walletMethods.find(x => x.id === method)
+  const amount = Number(order?.total || 0).toLocaleString('en-US')
+  const copyValue = async (value: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied(key)
+      window.setTimeout(() => setCopied(''), 1800)
+    } catch {
+      setMessage('تعذر النسخ تلقائيًا. اضغطي مطولًا على الرقم لنسخه.')
+    }
+  }
+  const handleComplete = async () => {
+    setMessage('')
+    if (!supabase || !order?.id) { setMessage('تعذر الاتصال بالمتجر. حاولي مرة أخرى.'); return }
+    if (!method) { setMessage('اختاري طريقة الدفع أولًا.'); return }
+    setBusy(true)
+    try {
+      const { error } = await supabase.functions.invoke('submit-payment', { body: { order_id: order.id, payment_method: method } })
+      if (error) {
+        let detail = ''
+        try { const response = (error as any).context as Response | undefined; if (response) detail = String((await response.clone().json())?.error || '') } catch {}
+        const messages: Record<string, string> = {
+          PAYMENT_METHOD_UNAVAILABLE: 'طريقة الدفع دي لسه بيانات الاستلام الخاصة بيها مش مكتملة.',
+          ORDER_NOT_FOUND: 'مش قادرين نربط الطلب بحسابك. سجّلي الدخول بالحساب اللي عملتي منه الطلب.',
+          PAYMENT_ALREADY_CLOSED: 'حالة الدفع للطلب ده اتقفلت بالفعل.',
+          ORDER_CANCELLED: 'الطلب ده ملغي بالفعل. تواصلي مع المتجر للمساعدة.',
+        }
+        throw new Error(messages[detail] || 'تعذر تسجيل تأكيدك. حاولي مرة أخرى.')
+      }
+      onComplete()
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'حصل خطأ أثناء تسجيل التأكيد.')
+    } finally { setBusy(false) }
+  }
+  return <div className="ma-payment-page" dir="rtl">
+    <header className="ma-payment-header"><a href="/" onClick={e => { e.preventDefault(); onBack() }}>M&amp;A Gifts ♡</a><span>Made with Love</span></header>
+    <main className="ma-payment-content">
+      <div className="ma-payment-intro"><span>STEP 2 · PAYMENT</span><h1>اختاري طريقة الدفع</h1><p>حوّلي المبلغ مباشرة إلى حساب أو محفظة المتجر. بعد التحويل، تقدري تبعتي لنا تفاصيل الطلب ورقم الطلب على واتساب كخطوة إضافية للاطمئنان، وترفقي صورة الإيصال. متابعة الطلب الأساسية هتفضل من المتجر.</p></div>
+      <section className="ma-payment-summary"><div><small>رقم الطلب</small><strong>{order?.order_number || '—'}</strong></div><div><small>المبلغ المطلوب تحويله</small><strong>{amount} {order?.currency || 'EGP'}</strong></div></section>
+      <section className="ma-payment-form">
+        <h2>طريقة التحويل</h2>
+        <div className="ma-payment-options">
+          {instapayReady ? <button type="button" className={method === 'instapay' ? 'selected' : ''} onClick={() => setMethod('instapay')}><Smartphone/><span><b>InstaPay</b><small>رابط مباشر لحساب المتجر</small></span><i>{method === 'instapay' ? '✓' : ''}</i></button> : <div className="ma-payment-disabled"><Smartphone/><span><b>InstaPay</b><small>بيانات الاستلام غير مكتملة</small></span><i>غير متاح</i></div>}
+          {walletMethods.map(w => w.numbers.length ? <button type="button" key={w.id} className={method === w.id ? 'selected' : ''} onClick={() => setMethod(w.id)}><Wallet/><span><b>{w.title}</b><small>تحويل مباشر لأي محفظة مصرية</small></span><i>{method === w.id ? '✓' : ''}</i></button> : <div className="ma-payment-disabled" key={w.id}><Wallet/><span><b>{w.title}</b><small>أضيفي رقم المحفظة من لوحة التحكم</small></span><i>غير مفعّل</i></div>)}
+          {bankReady ? <button type="button" className={method === 'bank_transfer' ? 'selected' : ''} onClick={() => setMethod('bank_transfer')}><Landmark/><span><b>تحويل بنكي</b><small>تحويل مباشر للحساب</small></span><i>{method === 'bank_transfer' ? '✓' : ''}</i></button> : <div className="ma-payment-disabled"><Landmark/><span><b>تحويل بنكي</b><small>بيانات الحساب البنكي لم تكتمل بعد</small></span><i>غير مفعّل</i></div>}
+          <div className="ma-payment-disabled" aria-disabled="true"><CreditCard/><span><b>بطاقة بنكية</b><small>قريبًا — قيد التفعيل من خلال وسيلة دفع آمنة</small></span><i>قريبًا</i></div>
+        </div>
+        {method && <section className="ma-payment-destination">
+          <h3>حوّلي المبلغ ده</h3>
+          <strong className="ma-payment-amount">{amount} {order?.currency || 'EGP'}</strong>
+          {method === 'instapay' && <><p>اضغطي على الرابط لفتح InstaPay واتبعي خطوات التحويل. هتراجعي المبلغ قبل التأكيد داخل تطبيقك.</p>{payments.instapay_url && <a className="ma-payment-open-link" href={payments.instapay_url} target="_blank" rel="noreferrer"><ExternalLink size={16}/> فتح رابط InstaPay</a>}{(payments.instapay_handles || [payments.instapay_handle]).filter(Boolean).map((handle: string, i: number) => <div className="ma-payment-copy-row" key={i}><strong>{handle}</strong><button type="button" onClick={() => copyValue(handle,'ipa'+i)}><Copy size={14}/>{copied==='ipa'+i?'تم النسخ':'نسخ المعرّف'}</button></div>)}</>}
+          {selectedWallet && <><p>انسخي رقم المحفظة، وبعدها افتحي تطبيق المحفظة اللي بتستخدميه واختاري تحويل أموال. تقدري تحولي من أي محفظة مصرية إلى الرقم ده.</p>{selectedWallet.numbers.map((n, i) => <div className="ma-payment-copy-row" key={i}><strong>{n}</strong><button type="button" onClick={() => copyValue(n,'wallet'+i)}><Copy size={14}/>{copied==='wallet'+i?'تم النسخ':'نسخ الرقم'}</button></div>)}</>}
+          {method === 'bank_transfer' && <><p>بيانات الحساب البنكي:</p>{payments.bank_account_name && <strong>اسم صاحب الحساب: {payments.bank_account_name}</strong>}<strong>رقم الحساب: {payments.bank_account_number}</strong>{payments.bank_name && <strong>البنك: {payments.bank_name}</strong>}{payments.iban && <strong>IBAN: {payments.iban}</strong>}</>}
+          <div className="ma-payment-steps"><b>بعد ما تحوّلي:</b><ol><li>راجعي إن المبلغ هو نفس إجمالي الطلب.</li><li>لو حبيتي، ابعتي تفاصيل الطلب والإيصال على واتساب كخطوة إضافية.</li><li>ارجعي للمتجر واضغطي «سجّلت إرسال إثبات التحويل» بعد التحويل. واتساب اختياري لإرسال تفاصيل الطلب والإيصال كإجراء إضافي.</li><li>هنراجع وصول المبلغ عندنا ونأكد الدفع.</li></ol></div>
+          <a className="ma-payment-open-link" href={'https://wa.me/201288089942?text='+encodeURIComponent('مرحبًا فريق M&A Gifts ❤️، تم إنشاء طلب جديد وأرغب في إرسال إثبات التحويل.\nرقم الطلب: '+(order?.order_number||'')+'\nالاسم: '+(order?.customer_name||'')+'\nرقم العميل: '+(order?.customer_phone||'')+'\nالمحافظة/المدينة: '+(order?.city||'')+'\nالعنوان: '+(order?.shipping_address||'')+'\nالمبلغ: '+amount+' '+(order?.currency||'EGP')+'\nطريقة التحويل: '+({instapay:'InstaPay',orange_cash:'Orange Cash',vodafone_cash:'Vodafone Cash',etisalat_cash:'Etisalat Cash',we_pay:'WE Pay',bank_transfer:'تحويل بنكي'} as Record<string,string>)[method]+'. سأرفق صورة الإيصال هنا للمراجعة.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> إرسال تفاصيل الطلب وإثبات التحويل إلى واتساب</a>
+        </section>}
+        {message && <p className="ma-payment-message" role="alert">{message}</p>}
+        <button className="ma-payment-submit" disabled={busy || !method} onClick={handleComplete}>{busy ? 'جاري تسجيل التأكيد…' : 'سجّلت إرسال إثبات التحويل'}</button>
+        <p className="ma-payment-note">الضغط على «تم التحويل» بيسجل إنك أفدتي بإتمام التحويل فقط، ومش بيخصم أي مبلغ من حسابك. تأكيد الدفع النهائي بيتم بعد مراجعة وصول المبلغ للمتجر.</p>
+      </section>
+      <p className="ma-payment-footnote"><CheckCircle2/> واتساب وسيلة إضافية اختيارية لإرسال تفاصيل الطلب والإيصال. تسجيل الإفادة هنا لا يعني اعتماد الدفع؛ هنراجع وصول المبلغ أولًا.</p>
+      <button className="ma-payment-back" onClick={onBack}><ArrowLeft/> الرجوع للمتجر</button>
+    </main>
+    <footer>M&amp;A Gifts · Made with Love, Just for You ♡</footer>
+  </div>
+}
