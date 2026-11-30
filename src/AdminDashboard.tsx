@@ -148,21 +148,51 @@ function ImageGalleryEditor({value,onSave,onUpload}:{value:string[];onSave:(imag
 
 
 function CountryShippingEditor({value,onSave}:{value:Record<string,any>;onSave:(v:Record<string,any>)=>void}){
- const [raw,setRaw]=useState(JSON.stringify(value||{},null,2))
+ const [draft,setDraft]=useState<Record<string,any>>(value||{})
  const [error,setError]=useState('')
- useEffect(()=>setRaw(JSON.stringify(value||{},null,2)),[value])
+ const [saved,setSaved]=useState(false)
+ useEffect(()=>{setDraft(value||{});setError('');setSaved(false)},[value])
+ const countryNames:Record<string,string>={EG:'مصر',SA:'السعودية',AE:'الإمارات',KW:'الكويت',LY:'ليبيا'}
+ const currencies:Record<string,string>={EG:'EGP',SA:'SAR',AE:'AED',KW:'KWD',LY:'LYD'}
+ const updateCountry=(code:string,patch:Record<string,any>)=>setDraft(old=>({...old,[code]:{...(old[code]||{}),...patch}}))
+ const updateArea=(code:string,key:string,patch:Record<string,any>)=>setDraft(old=>({...old,[code]:{...old[code],areas:{...(old[code]?.areas||{}),[key]:{...(old[code]?.areas?.[key]||{}),...patch}}}}))
+ const renameArea=(code:string,oldKey:string,newKey:string)=>setDraft(old=>{const country=old[code]||{},areas={...(country.areas||{})},area=areas[oldKey];delete areas[oldKey];areas[newKey]=area;return {...old,[code]:{...country,areas}}})
+ const removeArea=(code:string,key:string)=>setDraft(old=>{const areas={...(old[code]?.areas||{})};delete areas[key];return {...old,[code]:{...old[code],areas}}})
+ const addArea=(code:string)=>{const areas=draft[code]?.areas||{};let n=1,name='منطقة جديدة';while(areas[name])name='منطقة جديدة '+(++n);updateArea(code,name,{fee:0,cities:[],enabled:false,currency:draft[code]?.currency||currencies[code]||'EGP',min_days:1,max_days:3})}
+ const addCountry=(code:string)=>{if(draft[code])return;setDraft(old=>({...old,[code]:{enabled:false,name_ar:countryNames[code],name_en:({EG:'Egypt',SA:'Saudi Arabia',AE:'United Arab Emirates',KW:'Kuwait',LY:'Libya'} as Record<string,string>)[code],currency:currencies[code],areas:{}}}))}
  const save=()=>{
-  try{
-   const parsed=JSON.parse(raw)
-   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('لازم تكون البيانات كائن JSON للدول.')
-   for(const [code,country] of Object.entries(parsed) as [string,any][]){
-    if(!country||typeof country!=='object'||!country.currency||!country.areas||typeof country.areas!=='object')throw new Error('راجعي الدولة '+code+': لازم تضيفي العملة ومناطق الشحن.')
-    for(const [area,config] of Object.entries(country.areas) as [string,any][]){
-     if(!config||!Number.isFinite(Number(config.fee))||Number(config.fee)<0||!Number.isInteger(Number(config.min_days))||!Number.isInteger(Number(config.max_days))||Number(config.min_days)<0||Number(config.max_days)<Number(config.min_days))throw new Error('راجعي رسوم ومدة التوصيل للمنطقة '+area+'.')
-    }
+  for(const [code,country] of Object.entries(draft) as [string,any][]){
+   if(!country||!String(country.name_ar||'').trim()||!String(country.currency||'').trim()||!country.areas||typeof country.areas!=='object'){setError('راجعي بيانات الدولة '+code+': الاسم والعملة مطلوبان.');return}
+   for(const [area,config] of Object.entries(country.areas) as [string,any][]){
+    if(!String(area).trim()||!Number.isFinite(Number(config.fee))||Number(config.fee)<0||!Array.isArray(config.cities)||!config.cities.length||!Number.isInteger(Number(config.min_days))||!Number.isInteger(Number(config.max_days))||Number(config.min_days)<0||Number(config.max_days)<Number(config.min_days)){setError('راجعي بيانات منطقة '+area+' في '+country.name_ar+': الرسوم والمدن ومدة التوصيل مطلوبة.');return}
    }
-   setError('');onSave(parsed)
-  }catch(e){setError(e instanceof Error?e.message:'صيغة JSON غير صحيحة.')}
+  }
+  setError('');onSave(draft);setSaved(true)
  }
- return <section className="ma-admin-config"><div className="ma-admin-config-head"><span><b>الدول والمناطق ورسوم ومدد التوصيل</b><small>إدارة الدول الخمس، تفعيل المناطق، العملة، رسوم الشحن، المدن، والحد الأدنى والأقصى لأيام التوصيل. الأسعار والمدد خارج مصر تقديرية لحين الاتفاق النهائي مع شركة الشحن.</small></span></div><div className="ma-admin-config-body"><textarea rows={18} spellCheck={false} value={raw} onChange={e=>setRaw(e.target.value)} style={{fontFamily:'monospace',direction:'ltr',textAlign:'left',width:'100%'}}/><div className="ma-admin-form-actions"><button type="button" className="ma-admin-primary" onClick={save}><Save size={15}/> حفظ إعدادات الدول والمناطق</button></div>{error&&<p className="ma-admin-alert" role="alert">{error}</p>}</div></section>
+ return <section className="ma-admin-config"><div className="ma-admin-config-head"><span><b>الدول والمناطق ورسوم ومدد التوصيل</b><small>تحكمي في الدول الخمس والمدن والعملة ورسوم الشحن ومدة التوصيل من حقول واضحة، من غير تعديل أكواد JSON. الأسعار والمدد خارج مصر تقديرية لحين الاتفاق النهائي مع شركة الشحن.</small></span></div><div className="ma-admin-config-body">
+  <div style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:16}}>{Object.entries(countryNames).map(([code,name])=><button type="button" key={code} className="ma-admin-secondary" disabled={!!draft[code]} onClick={()=>addCountry(code)}>+ إضافة {name}</button>)}</div>
+  {Object.entries(draft).map(([code,country]:[string,any])=><section key={code} style={{border:'1px solid #e8dfd8',borderRadius:14,padding:14,marginBottom:14,background:'#fffdfb'}}>
+   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:12}}><b>{country.name_ar||countryNames[code]||code} · {code}</b><label style={{display:'flex',alignItems:'center',gap:7}}><input type="checkbox" checked={!!country.enabled} onChange={e=>updateCountry(code,{enabled:e.target.checked})}/> تفعيل الشحن لهذه الدولة</label></div>
+   <div className="ma-admin-form-grid">
+    <label>اسم الدولة بالعربي<input value={country.name_ar||''} onChange={e=>updateCountry(code,{name_ar:e.target.value})}/></label>
+    <label>اسم الدولة بالإنجليزي<input value={country.name_en||''} onChange={e=>updateCountry(code,{name_en:e.target.value})}/></label>
+    <label>العملة (رمز ISO)<input value={country.currency||''} maxLength={3} onChange={e=>updateCountry(code,{currency:e.target.value.toUpperCase()})}/></label>
+   </div>
+   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,margin:'16px 0 10px',flexWrap:'wrap'}}><b>مناطق التوصيل</b><button type="button" className="ma-admin-secondary" onClick={()=>addArea(code)}>+ إضافة منطقة</button></div>
+   {Object.entries(country.areas||{}).map(([key,area]:[string,any])=><div key={code+':'+key} style={{border:'1px solid #eee5df',borderRadius:11,padding:12,marginBottom:10}}>
+    <div className="ma-admin-form-grid">
+     <label>اسم المنطقة<input value={key} onChange={e=>renameArea(code,key,e.target.value)}/></label>
+     <label>المدن (افصلي بينها بفاصلة)<input value={(area.cities||[]).join('، ')} onChange={e=>updateArea(code,key,{cities:e.target.value.split(/[،,]/).map((x:string)=>x.trim()).filter(Boolean)})}/></label>
+     <label>رسوم الشحن ({country.currency||'العملة'})<input type="number" min="0" step="0.01" value={area.fee??0} onChange={e=>updateArea(code,key,{fee:e.target.value===''?'':Number(e.target.value)})}/></label>
+     <label>أقل مدة (يوم)<input type="number" min="0" step="1" value={area.min_days??0} onChange={e=>updateArea(code,key,{min_days:e.target.value===''?'':Number(e.target.value)})}/></label>
+     <label>أقصى مدة (يوم)<input type="number" min="0" step="1" value={area.max_days??0} onChange={e=>updateArea(code,key,{max_days:e.target.value===''?'':Number(e.target.value)})}/></label>
+     <label style={{display:'flex',alignItems:'center',gap:7}}><input type="checkbox" checked={area.enabled!==false} onChange={e=>updateArea(code,key,{enabled:e.target.checked})}/> تفعيل المنطقة</label>
+    </div>
+    <button type="button" className="ma-admin-secondary" style={{marginTop:8}} onClick={()=>removeArea(code,key)}>حذف المنطقة</button>
+   </div>)}
+   {!Object.keys(country.areas||{}).length&&<p className="ma-admin-muted">لا توجد مناطق مضافة لهذه الدولة بعد.</p>}
+  </section>)}
+  {error&&<p className="ma-admin-alert" role="alert">{error}</p>}{saved&&<p style={{color:'#28764b',fontWeight:600}}>تم حفظ إعدادات الشحن. ستظهر التغييرات في المتجر بعد تحديث الإعدادات.</p>}
+  <button type="button" className="ma-admin-primary" onClick={save}><Save size={15}/> حفظ إعدادات الدول والمناطق</button>
+ </div></section>
 }
