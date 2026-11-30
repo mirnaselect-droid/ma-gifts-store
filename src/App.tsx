@@ -83,7 +83,7 @@ function App(){
  const [authBusy,setAuthBusy]=useState(false)
  const isArabic=locale.startsWith('ar')
  const t=copy[locale as keyof typeof copy] ?? (isArabic?copy['ar-EG']:copy.en)
- const currency = locale==='ar-EG'?'EGP':locale==='ar-SA'?'SAR':locale==='ar-AE'?'AED':locale==='ar-KW'?'KWD':'EGP'
+ const currency = locale==='ar-EG'?'EGP':locale==='ar-SA'?'SAR':locale==='ar-AE'?'AED':locale==='ar-KW'?'KWD':locale==='ar-LY'?'LYD':'EGP'
  useEffect(()=>{document.documentElement.lang=isArabic?'ar':locale;document.documentElement.dir=isArabic?'rtl':'ltr'},[locale,isArabic])
  useEffect(()=>{try{const saved=localStorage.getItem('ma-gifts-cart');if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))setCartItems(parsed)}}catch{}},[])
  useEffect(()=>{try{localStorage.setItem('ma-gifts-cart',JSON.stringify(cartItems))}catch{}},[cartItems])
