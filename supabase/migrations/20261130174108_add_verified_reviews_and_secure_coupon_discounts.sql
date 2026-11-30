@@ -36,8 +36,8 @@ create policy "Store admins read all reviews" on public.product_reviews for sele
 create policy "Store admins read all reviews" on public.product_reviews for select to authenticated using (exists(select 1 from public.store_admins a where a.user_id=(select auth.uid())));
 create policy "Verified delivered customers can review" on public.product_reviews for insert to authenticated
  with check (user_id=(select auth.uid()) and status='pending'
-  and exists(select 1 from public.orders o where o.id=order_id and o.user_id=(select auth.uid()) and o.status='delivered')
-  and exists(select 1 from public.order_items oi where oi.order_id=order_id and oi.product_id=product_id));
+  and exists(select 1 from public.orders o where o.id=product_reviews.order_id and o.user_id=(select auth.uid()) and o.status='delivered')
+  and exists(select 1 from public.order_items oi where oi.order_id=product_reviews.order_id and oi.product_id=product_reviews.product_id));
 create policy "Store admins moderate reviews" on public.product_reviews for update to authenticated
  using (exists(select 1 from public.store_admins a where a.user_id=(select auth.uid())))
  with check (exists(select 1 from public.store_admins a where a.user_id=(select auth.uid())));
