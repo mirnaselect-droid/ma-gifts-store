@@ -1145,3 +1145,23 @@ footer#contact.compact-store-footer .db-indicator{
 .gender-subcategory-icon svg{width:22px;height:22px}
 .gender-subcategory-card strong{font-size:13px}
 @media(max-width:760px){.home-gender-row{gap:28px;padding:0 8px}.home-gender-card{width:128px;gap:8px}.home-gender-card>img,.home-gender-card .category-art{width:116px}.home-gender-card strong{font-size:12px;padding:6px 10px}.home-custom-banner{width:calc(100% - 28px);min-height:86px;margin:16px auto 22px;padding:13px 15px;gap:12px;border-radius:14px}.home-custom-icon{width:43px;height:43px}.home-custom-icon svg{width:22px}.home-custom-copy strong{font-size:15px}.home-custom-copy small{font-size:11px}.home-custom-arrow{font-size:30px}.gender-category-intro>p{font-size:12px;line-height:1.8}.gender-subcategory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.gender-subcategory-card{min-height:100px;padding:12px 8px}.gender-subcategory-card strong{font-size:11px}}
+
+
+/* Mobile-first customer authentication card: keep the brand mark inside the card. */
+.auth-welcome-card{position:relative;display:flex;flex-direction:column;justify-content:center;width:min(100%,520px);min-height:0;padding:76px 38px 38px;box-sizing:border-box;gap:12px}
+.auth-welcome-card h1{margin:0 0 4px;text-align:center;font-size:clamp(25px,5vw,34px);line-height:1.35;color:#51243a}
+.auth-welcome-card>p:not(.auth-message){margin:0 0 18px;text-align:center;line-height:1.9;color:#826d72}
+.auth-welcome-card form{display:grid;gap:16px}
+.auth-welcome-card form label{display:grid;gap:8px;color:#654b57;font-size:14px}
+.auth-welcome-card form input{width:100%;min-height:54px;box-sizing:border-box;border:1px solid #e7d9ce;border-radius:14px;background:#fff;color:#49283a;padding:0 15px}
+.auth-welcome-card .auth-submit{min-height:56px;margin-top:4px;border-radius:28px}
+.auth-welcome-card .auth-switch{margin-top:18px;font-size:14px}
+.auth-welcome-card .auth-gate-note{display:block;margin-top:18px;text-align:center;color:#a18a8b}
+.auth-welcome-card .auth-welcome-mark{top:22px;left:24px}
+@media(max-width:700px){
+ .auth-gate{padding:22px 14px}
+ .auth-welcome-card{width:min(100%,520px);padding:76px 22px 34px;border-radius:26px}
+ .auth-welcome-card .auth-welcome-mark{top:20px;left:22px}
+ .auth-welcome-card h1{font-size:28px}
+ .auth-welcome-card form input{min-height:56px}
+}
