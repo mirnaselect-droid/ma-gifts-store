@@ -174,6 +174,7 @@ function App(){
  const selectedCountryConfig=shippingConfig.countries?.[shipping.country]||null
  const selectedAreaConfig=selectedCountryConfig?.areas?.[shipping.governorate]||null
  // Shipping fees and delivery windows are loaded from owner-managed Supabase settings; country currency must match every cart item before checkout.
+ // Preview branch mirrors main for review; production deployments remain disabled.
  const currentShippingFee=isFreeShippingOrder?0:Number(selectedAreaConfig?.fee??shippingConfig.fees?.[shipping.governorate]??0)
  const currentShippingCurrency=selectedAreaConfig?.currency||selectedCountryConfig?.currency||'EGP'
  const cartCurrencyMatchesCountry=cartItems.length>0&&cartItems.every(item=>String(item.product.currency||'EGP').toUpperCase()===String(currentShippingCurrency).toUpperCase())
