@@ -191,6 +191,7 @@ function App(){
  }
  const getProductPrice=(product:Product,quality:string|null=null)=>getPriceRange(product,quality)?.min??0
  const cartSubtotal=cartItems.reduce((sum,item)=>sum+getProductPrice(item.product,item.product.selected_quality)*item.quantity,0)
+ useEffect(()=>{setCouponDiscount(0);setCouponMessage('')},[cartSubtotal,currentStoreCurrency])
  const isOriginalMirrorOrder=cartItems.length>0&&cartItems.every(item=>['original','mirror'].includes(String(item.product.selected_quality||'').trim().toLowerCase()))
  const isThresholdFreeShipping=currentStoreCurrency==='EGP'&&cartSubtotal>=5500
  const isFreeShippingOrder=isOriginalMirrorOrder||isThresholdFreeShipping
