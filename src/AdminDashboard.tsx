@@ -29,7 +29,9 @@ export default function AdminDashboard({onClose,email}:Props){
     supabase.from('products').select('*').order('created_at',{ascending:false}),
     supabase.from('categories').select('*').order('sort_order'),
     supabase.from('orders').select('*').order('created_at',{ascending:false}),
-    supabase.from('store_settings').select('key,value')
+    supabase.from('store_settings').select('key,value'),
+    supabase.from('store_coupons').select('*').order('created_at',{ascending:false}),
+    supabase.from('product_reviews').select('*,products(name_ar,name_en)').order('created_at',{ascending:false})
    ])
    const failed:string[]=[]
    if(p.error)failed.push('المنتجات');else setProducts(p.data||[])
