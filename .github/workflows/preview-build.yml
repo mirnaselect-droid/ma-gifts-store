@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - support-inbox-wow-preview
+      - main-showcase-20261130
     paths:
       - "src/**"
       - "package.json"
