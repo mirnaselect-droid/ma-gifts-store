@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(url, secretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data, error } = await admin.rpc("create_customer_order_secure", {
+    const { data, error } = await admin.rpc("create_customer_order_with_coupon_secure", {
       p_user_id: userData.user.id,
       p_customer_name: body.customer_name,
       p_customer_email: userData.user.email ?? null,
@@ -65,6 +65,7 @@ Deno.serve(async (req: Request) => {
       p_notes: body.notes ?? "",
       p_payment_method: body.payment_method,
       p_items: items,
+      p_coupon_code: typeof body.coupon_code === "string" ? body.coupon_code.trim() : null,
     });
 
     if (error) {
@@ -72,7 +73,7 @@ Deno.serve(async (req: Request) => {
       console.error("Order creation rejected:", message);
       if (message.includes("OUT_OF_STOCK")) return json({ error: "OUT_OF_STOCK" }, 409);
       if (message.includes("PRODUCT_UNAVAILABLE")) return json({ error: "PRODUCT_UNAVAILABLE" }, 409);
-      if (message.includes("INVALID_") || message.includes("MIXED_CURRENCIES") || message.includes("COUNTRY_CURRENCY_MISMATCH") || message.includes("COUNTRY_UNAVAILABLE")) return json({ error: "INVALID_ORDER", detail: message }, 400);
+      if (message.includes("INVALID_") || message.includes("MIXED_CURRENCIES") || message.includes("COUNTRY_CURRENCY_MISMATCH") || message.includes("COUNTRY_UNAVAILABLE") || message.includes("COUPON_")) return json({ error: "INVALID_ORDER", detail: message }, 400);
       return json({ error: "ORDER_CREATION_FAILED" }, 500);
     }
     return json({ order: data });
