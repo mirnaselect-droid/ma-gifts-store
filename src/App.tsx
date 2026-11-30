@@ -247,7 +247,7 @@ function App(){
    const {data,error}=await supabase.functions.invoke('create-order',{body:{
     customer_name:shipping.name.trim(),customer_phone:(shipping.whatsapp||shipping.phone).trim(),
     country:shipping.country.trim(),city:[shipping.governorate,shipping.city].filter(Boolean).join(' - '),
-    shipping_address:shipping.address.trim(),notes:shipping.notes.trim(),payment_method:'pending_selection',
+    shipping_address:shipping.address.trim(),notes:shipping.notes.trim(),payment_method:'pending_selection',coupon_code:couponDiscount>0?couponCode.trim():null,
     items:cartItems.map(item=>{const selected=item.product.selected_quality;const option=selected?item.product.translations?.quality_options?.[selected]:null;return {product_id:String(item.product.id),quantity:Number(item.quantity),quality:selected&&option?.enabled?selected:null}})
    }})
    if(error){
