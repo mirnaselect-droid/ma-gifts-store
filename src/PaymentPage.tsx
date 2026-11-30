@@ -83,7 +83,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
         <button className="ma-payment-submit" disabled={busy || !method} onClick={handleComplete}>{busy ? 'جاري تسجيل التأكيد…' : 'سجّلت إرسال إثبات التحويل'}</button>
         <p className="ma-payment-note">الضغط على «تم التحويل» بيسجل إنك أفدتي بإتمام التحويل فقط، ومش بيخصم أي مبلغ من حسابك. تأكيد الدفع النهائي بيتم بعد مراجعة وصول المبلغ للمتجر.</p>
       </section>
-      <p className="ma-payment-footnote"><CheckCircle2/> واتساب وسيلة إضافية اختيارية لإرسال تفاصيل الطلب والإيصال. تسجيل الإفادة هنا لا يعني اعتماد الدفع؛ هنراجع وصول المبلغ أولًا.</p>
+      <p className="ma-payment-footnote"><CheckCircle2/> واتساب وسيلة إضافية اختيارية لإرسال تفاصيل الطلب والإيصال. تسجيل الإفادة هنا لا يعني اعتماد الدفع؛ هنراجع وصول المبلغ أولًا.</p><p className="ma-payment-footnote" role="note">سياسة الطلبات: لا يتوفر الاستبدال أو الاسترجاع الاختياري بعد تأكيد وتجهيز الطلب، مع الحفاظ الكامل على أي حقوق قانونية إلزامية لا يجوز التنازل عنها. راجعي <a href="/policies">السياسات والأسئلة الشائعة</a> قبل إتمام الدفع.</p>
       <button className="ma-payment-back" onClick={onBack}><ArrowLeft/> الرجوع للمتجر</button>
     </main>
     <footer>M&amp;A Gifts · Made with Love, Just for You ♡</footer>
