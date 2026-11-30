@@ -167,7 +167,7 @@ function App(){
  const categoryLabel=(name:string)=>name.replace(/بوكسات|بوكس/gi,'هدايا').replace(/Gift Boxes|Gift Box/gi,'Gifts').replace(/Boxes|Box/gi,'Gifts')
  const productLabel=(name:string)=>name.replace(/بوكسات|بوكس/gi,'هدية').replace(/Gift Boxes|Gift Box/gi,'Gift').replace(/Boxes|Box/gi,'Gift')
  const money=(n:number,c:string)=>new Intl.NumberFormat(locale,{style:'currency',currency:c||currency,maximumFractionDigits:0}).format(n)
- const currentStoreCurrency=String(shippingConfig.countries?.[shipping.country]?.currency||'EGP').toUpperCase()
+ const currentStoreCurrency=String(shippingConfig.countries?.[shipping.country]?.areas?.[shipping.governorate]?.currency||shippingConfig.countries?.[shipping.country]?.currency||'EGP').toUpperCase()
  const getPriceRange=(product:Product,quality:string|null=null,targetCurrency=currentStoreCurrency):{min:number;max:number}|null=>{
   const options=product.translations?.quality_options||{}
   const selected=quality?options[quality]:null
