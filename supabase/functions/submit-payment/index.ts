@@ -1,0 +1,87 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: corsHeaders });
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
+  try {
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    if (!token) return json({ error: "AUTH_REQUIRED" }, 401);
+    const url = Deno.env.get("SUPABASE_URL");
+    const publishableKeys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
+    const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    const publishableKey = publishableKeys.default;
+    const secretKey = secretKeys.default;
+    if (!url || !publishableKey || !secretKey) return json({ error: "SERVER_CONFIGURATION_ERROR" }, 500);
+    const userClient = createClient(url, publishableKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { data: userData, error: authError } = await userClient.auth.getUser(token);
+    if (authError || !userData.user) return json({ error: "AUTH_REQUIRED" }, 401);
+    const body = await req.json();
+    const orderId = String(body.order_id ?? "");
+    const method = String(body.payment_method ?? "");
+    const reference = String(body.payment_reference ?? "").trim();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
+      return json({ error: "INVALID_ORDER" }, 400);
+    }
+    if (reference.length > 120 || (reference.length > 0 && reference.length < 3)) {
+      return json({ error: "INVALID_REFERENCE" }, 400);
+    }
+    const allowed = ["instapay", "orange_cash", "vodafone_cash", "etisalat_cash", "we_pay", "bank_transfer"];
+    if (!allowed.includes(method)) return json({ error: "INVALID_PAYMENT_METHOD" }, 400);
+    const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: order, error: orderError } = await admin.from("orders")
+      .select("id,user_id,payment_status,status")
+      .eq("id", orderId).eq("user_id", userData.user.id).maybeSingle();
+    if (orderError || !order) return json({ error: "ORDER_NOT_FOUND" }, 404);
+    if (["paid", "refunded"].includes(order.payment_status)) return json({ error: "PAYMENT_ALREADY_CLOSED" }, 409);
+    if (order.status === "cancelled") return json({ error: "ORDER_CANCELLED" }, 409);
+    const { data: setting, error: settingError } = await admin.from("store_settings")
+      .select("value").eq("key", "storefront").maybeSingle();
+    if (settingError) return json({ error: "PAYMENT_SETTINGS_UNAVAILABLE" }, 500);
+    const storefront = setting?.value ?? {};
+    const payments = storefront.payments ?? {};
+    const wallets = storefront.wallets ?? {};
+    const configuredWallets: Record<string, string[]> = {
+      orange_cash: wallets.orange_cash_numbers?.length ? wallets.orange_cash_numbers : [wallets.orange_cash].filter(Boolean),
+      vodafone_cash: wallets.vodafone_cash_numbers?.length ? wallets.vodafone_cash_numbers : [wallets.vodafone_cash].filter(Boolean),
+      etisalat_cash: wallets.etisalat_cash_numbers?.length ? wallets.etisalat_cash_numbers : [wallets.etisalat_cash].filter(Boolean),
+      we_pay: wallets.we_pay_numbers?.length ? wallets.we_pay_numbers : [wallets.we_pay].filter(Boolean),
+    };
+    if (method === "instapay" && (payments.instapay_enabled === false || !(payments.instapay_handle || payments.instapay_url || payments.instapay_handles?.length))) {
+      return json({ error: "PAYMENT_METHOD_UNAVAILABLE" }, 400);
+    }
+    if (method in configuredWallets && configuredWallets[method].length === 0) {
+      return json({ error: "PAYMENT_METHOD_UNAVAILABLE" }, 400);
+    }
+    if (method === "bank_transfer" && !payments.bank_account_number) {
+      return json({ error: "PAYMENT_METHOD_UNAVAILABLE" }, 400);
+    }
+    const { error: updateError } = await admin.from("orders").update({
+      payment_method: method,
+      payment_reference: reference || null,
+      payment_submitted_at: new Date().toISOString(),
+      payment_status: "pending",
+      updated_at: new Date().toISOString(),
+    }).eq("id", orderId).eq("user_id", userData.user.id);
+    if (updateError) {
+      console.error("Payment confirmation update failed:", updateError.message);
+      return json({ error: "PAYMENT_SUBMISSION_FAILED" }, 500);
+    }
+    return json({ success: true, payment_status: "pending", reference_required: false });
+  } catch (error) {
+    console.error("Payment confirmation error:", error);
+    return json({ error: "INVALID_REQUEST" }, 400);
+  }
+});
