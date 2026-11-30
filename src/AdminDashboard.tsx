@@ -122,7 +122,7 @@ function ShippingFeesEditor({value,onSave}:{value:Record<string,any>;onSave:(v:R
   if(cleaned.some(([,fee])=>!Number.isFinite(fee)||fee<65||fee>200)){setError('رسوم كل محافظة لازم تكون من 65 إلى 200 جنيه.');return}
   if(new Set(cleaned.map(([name])=>name)).size!==cleaned.length){setError('فيه اسم محافظة مكرر. راجعي الأسماء قبل الحفظ.');return}
   setError('')
-  onSave({configured:true,method:'governorate_fixed',min_fee:65,max_fee:200,currency:'EGP',message:'رسوم الشحن حسب المحافظة وتظهر قبل تأكيد الطلب.',fees:Object.fromEntries(cleaned),countries:value.countries||{}})
+  onSave({configured:true,method:'governorate_fixed',min_fee:65,max_fee:200,currency:'EGP',message:value.message||'رسوم الشحن حسب المحافظة وتظهر قبل تأكيد الطلب.',message_en:value.message_en||'Shipping fees are shown by destination before checkout.',fees:Object.fromEntries(cleaned),countries:value.countries||{}})
  }
  return <section className="ma-admin-config">
   <button className="ma-admin-config-head" type="button" onClick={()=>setExpanded(v=>!v)}><span><b>رسوم الشحن حسب المحافظة</b><small>عدّلي تكلفة التوصيل لكل محافظة بالجنيه المصري، من 65 إلى 200 جنيه.</small></span><ChevronDown className={expanded?'rotated':''}/></button>
