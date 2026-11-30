@@ -72,7 +72,7 @@ Deno.serve(async (req: Request) => {
       console.error("Order creation rejected:", message);
       if (message.includes("OUT_OF_STOCK")) return json({ error: "OUT_OF_STOCK" }, 409);
       if (message.includes("PRODUCT_UNAVAILABLE")) return json({ error: "PRODUCT_UNAVAILABLE" }, 409);
-      if (message.includes("INVALID_") || message.includes("MIXED_CURRENCIES")) return json({ error: "INVALID_ORDER", detail: message }, 400);
+      if (message.includes("INVALID_") || message.includes("MIXED_CURRENCIES") || message.includes("COUNTRY_CURRENCY_MISMATCH") || message.includes("COUNTRY_UNAVAILABLE")) return json({ error: "INVALID_ORDER", detail: message }, 400);
       return json({ error: "ORDER_CREATION_FAILED" }, 500);
     }
     return json({ order: data });
