@@ -33,6 +33,7 @@ create policy "Store admins manage coupons" on public.store_coupons for all to a
 create policy "Approved reviews are public" on public.product_reviews for select to anon,authenticated using (status='approved');
 create policy "Customers see their own reviews" on public.product_reviews for select to authenticated using (user_id=(select auth.uid()));
 create policy "Store admins read all reviews" on public.product_reviews for select to authenticated using (exists(select 1 from public.store_admins a where a.user_id=(select auth.uid())));
+create policy "Store admins read all reviews" on public.product_reviews for select to authenticated using (exists(select 1 from public.store_admins a where a.user_id=(select auth.uid())));
 create policy "Verified delivered customers can review" on public.product_reviews for insert to authenticated
  with check (user_id=(select auth.uid()) and status='pending'
   and exists(select 1 from public.orders o where o.id=order_id and o.user_id=(select auth.uid()) and o.status='delivered')
