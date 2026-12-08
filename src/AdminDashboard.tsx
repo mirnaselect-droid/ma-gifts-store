@@ -46,7 +46,7 @@ export default function AdminDashboard({onClose,email}:Props){
    const requiredCountries=['مصر','السعودية','الإمارات','الكويت','ليبيا','egypt','saudi','uae','kuwait','libya','eg','sa','ae','kw','ly']
    const countryCount=['مصر|egypt|eg','السعودية|saudi|sa','الإمارات|uae|emirates|ae','الكويت|kuwait|kw','ليبيا|libya|ly'].filter(group=>group.split('|').some(v=>countryText.includes(v))).length
    const shippingConfigured=Boolean(delivery.supported_countries&&delivery.default_currency)
-   rows.push({key:'shipping',title:'الدول والشحن والعملات',status:!shippingConfigured?'warn':countryCount===5?'pass':'warn',detail:!shippingConfigured?'إعدادات الدول أو العملة الافتراضية غير مكتملة.':('تم العثور على '+countryCount+' من 5 دول مستهدفة في قائمة الدول. الإعداد الظاهر حاليًا يتضمن رسومًا افتراضية؛ لم يتم اختبار رسوم كل مدينة أو منطقة.')})
+   rows.push({key:'shipping',title:'الدول والشحن والعملات',status:'warn',detail:!shippingConfigured?'إعدادات الدول أو العملة الافتراضية غير مكتملة.':('تم العثور على '+countryCount+' من 5 دول مستهدفة في قائمة الدول. يلزم مراجعة ربط المدن/المناطق وأسعارها؛ الإعداد المقروء لا يثبت وجود تسعير تفصيلي لكل منطقة.')})
    rows.push({key:'coupons',title:'وحدة الكوبونات',status:cp.error?'fail':(cp.data?.length?'pass':'warn'),detail:cp.error?cp.error.message:'جدول الكوبونات قابل للقراءة، وعدد الأكواد المسجلة '+(cp.data?.length||0)+'. لم يتم تجربة كود ولم يتغير عداد الاستخدام.'})
    rows.push({key:'reviews',title:'وحدة التقييمات',status:rv.error?'fail':(rv.data?.length?'pass':'warn'),detail:rv.error?rv.error.message:'جدول التقييمات قابل للقراءة، وعدد التقييمات '+(rv.data?.length||0)+'. لم يتم إرسال أو تعديل أي تقييم.'})
    const payments=settingsMap.storefront?.payments||{},wallets=settingsMap.storefront?.wallets||{}
