@@ -103,7 +103,7 @@ begin
   );
  end loop;
  if v_currency is null then raise exception 'INVALID_CART'; end if;
- if v_subtotal>=5500 and v_currency='EGP' and v_country_code='EG' then v_free_shipping:=true; end if;
+ if v_subtotal>5500 and v_currency='EGP' and v_country_code='EG' then v_free_shipping:=true; end if;
  if v_free_shipping then v_shipping_fee:=0; end if;
  update public.orders set subtotal=v_subtotal,shipping_fee=v_shipping_fee,total=v_subtotal+v_shipping_fee,currency=v_currency,updated_at=now() where id=v_order_id;
  return jsonb_build_object('id',v_order_id,'order_number',v_order_number,'subtotal',v_subtotal,'shipping_fee',v_shipping_fee,'total',v_subtotal+v_shipping_fee,'currency',v_currency,'status','pending','payment_status','unpaid','delivery_min_days',v_min_days,'delivery_max_days',v_max_days);
