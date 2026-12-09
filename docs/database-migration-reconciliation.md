@@ -2,6 +2,17 @@
 
 ## Current verified status — supersedes older rollout notes below (2026-12-09)
 
+## Owner-approved phone and notification routing — 2026-12-09
+
+The owner clarified the final routing and this section supersedes earlier interpretations:
+
+- Business number `012188089942`: receive wallet transfers; receive the complete order notification/details; receive payment-proof submissions; remain the sole customer-contact / WhatsApp business channel; handle business operations.
+- Personal number `01210597683`: receive wallet transfers and a complete internal order notification including customer name, amount, and full order/item/quality details. It must not be used to contact customers, send customer messages, or receive/send customer payment-proof communications.
+- Both numbers are currently configured in the public `Orange Cash` wallet list (`wallets.orange_cash_numbers`). The legacy scalar `wallets.orange_cash` remains the business number. No Vodafone Cash, Etisalat Cash, or WE Pay numbers are configured in the live storefront settings.
+- The current order-creation Edge Function only creates the order; it does not deliver automated phone notifications. The WhatsApp Cloud API setup remains deferred until the store's core checks are complete. Do not claim either phone is receiving automatic order notifications yet.
+- When notification delivery is implemented, send two distinct internal notifications with the above routing. The personal number must never be included in customer-facing contact links, checkout instructions, public business profile, or customer payment-proof workflows. The business number remains the only customer-facing contact number.
+
+
 A fresh read-only inspection after the earlier review found that the previously pending rollout has since been applied to the live Supabase project:
 
 - Remote migration ledger now includes `20261209012345 preserve_order_snapshots_and_realtime`. This is the applied remote record; the repository still contains a separately named forward-only review file `20261209030000_preserve_order_snapshots_and_realtime.sql`. Do not apply the latter again or repair the ledger until the exact relationship between these two files has been reconciled.
