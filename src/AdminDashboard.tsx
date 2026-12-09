@@ -115,7 +115,23 @@ export default function AdminDashboard({onClose,email}:Props){
    setMessage('حدث خطأ أثناء الاتصال. احتفظنا بالبيانات التي كانت معروضة.')
   }finally{setBusy(false)}
  }
- useEffect(()=>{load()},[])
+ useEffect(()=>{
+  load()
+  if(!supabase)return
+  const channel=supabase.channel('ma-owner-order-alerts')
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},(payload:any)=>{
+    const order=payload.new||{}
+    void load().then(()=>setMessage('وصل طلب جديد'+(order.order_number?' رقم '+order.order_number:'')+' من '+(order.customer_name||'عميل جديد')+'.'))
+   })
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders'},(payload:any)=>{
+    const order=payload.new||{},previous=payload.old||{}
+    if(order.payment_submitted_at&&order.payment_submitted_at!==previous.payment_submitted_at){
+     void load().then(()=>setMessage('تم استلام إثبات تحويل للطلب '+(order.order_number||'')+' — الدفع ما زال قيد المراجعة.'))
+    }
+   })
+   .subscribe()
+  return()=>{void supabase.removeChannel(channel)}
+ },[])
  const saveProduct=async(e:FormEvent)=>{
   e.preventDefault();if(!supabase||!productForm)return;if(!String(productForm.name_ar||'').trim()&&!String(productForm.name_en||'').trim()){setMessage('اكتبي اسم المنتج بالعربي أو بالإنجليزي، أي لغة واحدة تكفي.');return}const configured=Object.entries(productForm.translations?.quality_options||{}).filter(([,v]:any)=>v?.enabled);if(!configured.length||configured.some(([,v]:any)=>!(Number(v?.min)>0)||Number(v?.max)<Number(v?.min)||Object.values(v?.currency_prices||{}).some((p:any)=>(String(p?.min??'').trim()!==''||String(p?.max??'').trim()!=='')&&(!(Number(p?.min)>0)||Number(p?.max)<Number(p?.min))))){setMessage('راجعي أسعار كل درجة جودة: السعر الأساسي وأي عملة إضافية تم إدخالها لازم يكون لها سعر بداية ونهاية صحيحان.');return}setBusy(true);setMessage('')
   const qualityOptions=productForm.translations?.quality_options||{};const enabledOptions=Object.entries(qualityOptions).filter(([,v]:any)=>v?.enabled&&Number(v?.min)>0&&Number(v?.max)>=Number(v?.min));const basePrice=enabledOptions.length?Math.min(...enabledOptions.map(([,v]:any)=>Number(v.min))):Number(productForm.price||0);const payload={name_ar:String(productForm.name_ar||'').trim()||String(productForm.name_en||'').trim(),name_en:String(productForm.name_en||'').trim()||String(productForm.name_ar||'').trim(),slug:productForm.slug||slugify(productForm.name_en||productForm.name_ar||''),price:basePrice,currency:productForm.currency||'EGP',stock_quantity:Number(productForm.stock_quantity||0),track_inventory:!!productForm.track_inventory,category_id:productForm.category_id||null,images:typeof productForm.images==='string'?(productForm.images as any).split('\n').map((x:string)=>x.trim()).filter(Boolean):productForm.images||[],description_ar:productForm.description_ar||null,description_en:productForm.description_en||null,is_active:!!productForm.is_active,is_featured:!!productForm.is_featured,translations:{...(productForm.translations||{}),show_on_home:productForm.translations?.show_on_home??(productForm.slug!=='luxury-pink-self-care-box'),quality_options:qualityOptions,quality:enabledOptions[0]?.[0]||productForm.translations?.quality||'Original'}}
