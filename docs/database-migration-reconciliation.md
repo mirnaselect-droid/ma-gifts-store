@@ -15,6 +15,9 @@ A fresh read-only inspection after the earlier review found that the previously 
 - The deployed `submit-payment` validates the authenticated user's receipt path and verifies the object exists in the private `payment-receipts` bucket before marking the payment submission pending. It also checks that the selected payment method is configured.
 - The current `storefront` settings expose only the configured public payment details and customer-facing configuration. No bank-card or bank-transfer account details have been added by this review.
 
+- A privacy re-check found that the personal notification number had also been included in the public `storefront.wallets.orange_cash_numbers` array. Removed that personal number from the public array while preserving the configured business Orange Cash number. Post-update verification confirmed one public wallet entry and no occurrence of the personal number in that array. The private notification destination still needs to be configured and verified separately; do not assume personal-number notifications are active.
+- The current Supabase `get_issues` scan reports leaked-password protection disabled. It also flags `validate_store_coupon` as SECURITY DEFINER callable by authenticated users; this is currently intentional because coupon rows are admin-only under RLS while signed-in customers need to validate coupons. Its body requires `auth.uid()` and returns only validity/discount information. Keep this grant unless the coupon flow is redesigned.
+
 This current status supersedes older statements below that describe migration `20261209030000` as pending, or `create-order` v7 / `submit-payment` v3 as deployed. Those statements are retained only as historical notes from the earlier inspection and must not be used as the current deployment state.
 
 
