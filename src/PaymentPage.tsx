@@ -10,6 +10,9 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [copied, setCopied] = useState('')
+  const [receiptPath, setReceiptPath] = useState('')
+  const [receiptName, setReceiptName] = useState('')
+  const [receiptBusy, setReceiptBusy] = useState(false)
   const payments = settings?.payments || {}
   const wallets = settings?.wallets || {}
   const walletMethods = useMemo(() => {
@@ -34,13 +37,37 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
       setMessage('تعذر النسخ تلقائيًا. اضغطي مطولًا على الرقم لنسخه.')
     }
   }
+  const handleReceiptChange = async (file?: File) => {
+    setMessage('')
+    setReceiptPath('')
+    setReceiptName('')
+    if (!file) return
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { setMessage('ارفعي صورة بصيغة JPG أو PNG أو WEBP.'); return }
+    if (file.size > 5 * 1024 * 1024) { setMessage('حجم صورة الإيصال لازم يكون 5 ميجابايت أو أقل.'); return }
+    if (!supabase || !order?.id) { setMessage('تعذر الاتصال بالمتجر.'); return }
+    setReceiptBusy(true)
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+      const user = sessionData.session?.user
+      if (sessionError || !user) throw new Error('سجّلي الدخول بحسابك قبل رفع إيصال التحويل.')
+      const extension = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp'
+      const path = user.id + '/' + order.id + '/' + crypto.randomUUID() + '.' + extension
+      const { error } = await supabase.storage.from('payment-receipts').upload(path, file, { contentType: file.type, upsert: false })
+      if (error) throw error
+      setReceiptPath(path)
+      setReceiptName(file.name)
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'تعذر رفع صورة الإيصال. حاولي مرة أخرى.')
+    } finally { setReceiptBusy(false) }
+  }
   const handleComplete = async () => {
     setMessage('')
     if (!supabase || !order?.id) { setMessage('تعذر الاتصال بالمتجر. حاولي مرة أخرى.'); return }
     if (!method) { setMessage('اختاري طريقة الدفع أولًا.'); return }
+    if (!receiptPath) { setMessage('ارفعي صورة إيصال التحويل قبل إرسال تأكيد الدفع.'); return }
     setBusy(true)
     try {
-      const { error } = await supabase.functions.invoke('submit-payment', { body: { order_id: order.id, payment_method: method } })
+      const { error } = await supabase.functions.invoke('submit-payment', { body: { order_id: order.id, payment_method: method, payment_receipt_path: receiptPath } })
       if (error) {
         let detail = ''
         try { const response = (error as any).context as Response | undefined; if (response) detail = String((await response.clone().json())?.error || '') } catch {}
@@ -49,6 +76,8 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
           ORDER_NOT_FOUND: 'مش قادرين نربط الطلب بحسابك. سجّلي الدخول بالحساب اللي عملتي منه الطلب.',
           PAYMENT_ALREADY_CLOSED: 'حالة الدفع للطلب ده اتقفلت بالفعل.',
           ORDER_CANCELLED: 'الطلب ده ملغي بالفعل. تواصلي مع المتجر للمساعدة.',
+          RECEIPT_NOT_FOUND: 'صورة الإيصال مش موجودة. ارفعيها مرة تانية.',
+          INVALID_RECEIPT: 'بيانات صورة الإيصال غير صحيحة. ارفعي الصورة مرة تانية.',
         }
         throw new Error(messages[detail] || 'تعذر تسجيل تأكيدك. حاولي مرة أخرى.')
       }
@@ -60,7 +89,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
   return <div className="ma-payment-page" dir="rtl">
     <header className="ma-payment-header"><a href="/" onClick={e => { e.preventDefault(); onBack() }}>M&amp;A Gifts ♡</a><span>Made with Love</span></header>
     <main className="ma-payment-content">
-      <div className="ma-payment-intro"><span>STEP 2 · PAYMENT</span><h1>اختاري طريقة الدفع</h1><p>حوّلي المبلغ مباشرة إلى حساب أو محفظة المتجر. بعد التحويل، تقدري تبعتي لنا تفاصيل الطلب ورقم الطلب على واتساب كخطوة إضافية للاطمئنان، وترفقي صورة الإيصال. متابعة الطلب الأساسية هتفضل من المتجر.</p></div>
+      <div className="ma-payment-intro"><span>STEP 2 · PAYMENT</span><h1>اختاري طريقة الدفع</h1><p>حوّلي المبلغ مباشرة إلى حساب أو محفظة المتجر. بعد التحويل، ارفعي صورة الإيصال هنا. هيتسجل الإيصال مع رقم الطلب وتفاصيله في لوحة الإدارة لمراجعته قبل اعتماد الدفع.</p></div>
       <section className="ma-payment-summary"><div><small>رقم الطلب</small><strong>{order?.order_number || '—'}</strong></div><div><small>المبلغ المطلوب تحويله</small><strong>{amount} {order?.currency || 'EGP'}</strong></div></section>
       <section className="ma-payment-form">
         <h2>طريقة التحويل</h2>
@@ -76,14 +105,21 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
           {method === 'instapay' && <><p>اضغطي على الرابط لفتح InstaPay واتبعي خطوات التحويل. هتراجعي المبلغ قبل التأكيد داخل تطبيقك.</p>{payments.instapay_url && <a className="ma-payment-open-link" href={payments.instapay_url} target="_blank" rel="noreferrer"><ExternalLink size={16}/> فتح رابط InstaPay</a>}{(payments.instapay_handles || [payments.instapay_handle]).filter(Boolean).map((handle: string, i: number) => <div className="ma-payment-copy-row" key={i}><strong>{handle}</strong><button type="button" onClick={() => copyValue(handle,'ipa'+i)}><Copy size={14}/>{copied==='ipa'+i?'تم النسخ':'نسخ المعرّف'}</button></div>)}</>}
           {selectedWallet && <><p>انسخي رقم المحفظة، وبعدها افتحي تطبيق المحفظة اللي بتستخدميه واختاري تحويل أموال. تقدري تحولي من أي محفظة مصرية إلى الرقم ده.</p>{selectedWallet.numbers.map((n, i) => <div className="ma-payment-copy-row" key={i}><strong>{n}</strong><button type="button" onClick={() => copyValue(n,'wallet'+i)}><Copy size={14}/>{copied==='wallet'+i?'تم النسخ':'نسخ الرقم'}</button></div>)}</>}
           {method === 'bank_transfer' && <><p>بيانات الحساب البنكي:</p>{payments.bank_account_name && <strong>اسم صاحب الحساب: {payments.bank_account_name}</strong>}<strong>رقم الحساب: {payments.bank_account_number}</strong>{payments.bank_name && <strong>البنك: {payments.bank_name}</strong>}{payments.iban && <strong>IBAN: {payments.iban}</strong>}</>}
-          <div className="ma-payment-steps"><b>بعد ما تحوّلي:</b><ol><li>راجعي إن المبلغ هو نفس إجمالي الطلب.</li><li>لو حبيتي، ابعتي تفاصيل الطلب والإيصال على واتساب كخطوة إضافية.</li><li>ارجعي للمتجر واضغطي «سجّلت إرسال إثبات التحويل» بعد التحويل. واتساب اختياري لإرسال تفاصيل الطلب والإيصال كإجراء إضافي.</li><li>هنراجع وصول المبلغ عندنا ونأكد الدفع.</li></ol></div>
-          <a className="ma-payment-open-link" href={'https://wa.me/201288089942?text='+encodeURIComponent('مرحبًا فريق M&A Gifts ❤️، تم إنشاء طلب جديد وأرغب في إرسال إثبات التحويل.\nرقم الطلب: '+(order?.order_number||'')+'\nالاسم: '+(order?.customer_name||'')+'\nرقم العميل: '+(order?.customer_phone||'')+'\nالمحافظة/المدينة: '+(order?.city||'')+'\nالعنوان: '+(order?.shipping_address||'')+'\nالمبلغ: '+amount+' '+(order?.currency||'EGP')+'\nطريقة التحويل: '+({instapay:'InstaPay',orange_cash:'Orange Cash',vodafone_cash:'Vodafone Cash',etisalat_cash:'Etisalat Cash',we_pay:'WE Pay',bank_transfer:'تحويل بنكي'} as Record<string,string>)[method]+'. سأرفق صورة الإيصال هنا للمراجعة.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> إرسال تفاصيل الطلب وإثبات التحويل إلى واتساب</a>
+          <div className="ma-payment-receipt" style={{margin:'18px 0',padding:16,border:'1px solid #d8c7ce',borderRadius:14,background:'#fffafc'}}>
+            <h3 style={{marginTop:0}}>إرفاق صورة إيصال التحويل <span style={{color:'#a33'}}>*</span></h3>
+            <p>ارفعي صورة واضحة للتحويل حتى نقدر نراجع الدفع. الصورة هتظهر بشكل خاص في لوحة إدارة المتجر.</p>
+            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={receiptBusy || busy} onChange={e=>handleReceiptChange(e.target.files?.[0])} />
+            {receiptBusy && <p role="status">جاري رفع صورة الإيصال…</p>}
+            {receiptPath && <p role="status" style={{color:'#28734b'}}>✓ تم رفع الإيصال: {receiptName}</p>}
+          </div>
+          <div className="ma-payment-steps"><b>بعد ما تحوّلي:</b><ol><li>راجعي إن المبلغ هو نفس إجمالي الطلب.</li><li>ارفعي صورة إيصال التحويل في الخانة المخصصة أعلاه.</li><li>اضغطي «إرسال إثبات التحويل» بعد رفع الإيصال.</li><li>هنراجع وصول المبلغ عندنا ونأكد الدفع.</li></ol></div>
+          <a className="ma-payment-open-link" href={'https://wa.me/201288089942?text='+encodeURIComponent('مرحبًا فريق M&A Gifts ❤️، تم إنشاء طلب جديد وأرغب في إرسال إثبات التحويل.\nرقم الطلب: '+(order?.order_number||'')+'\nالاسم: '+(order?.customer_name||'')+'\nرقم العميل: '+(order?.customer_phone||'')+'\nالمحافظة/المدينة: '+(order?.city||'')+'\nالعنوان: '+(order?.shipping_address||'')+'\nالمبلغ: '+amount+' '+(order?.currency||'EGP')+'\nطريقة التحويل: '+({instapay:'InstaPay',orange_cash:'Orange Cash',vodafone_cash:'Vodafone Cash',etisalat_cash:'Etisalat Cash',we_pay:'WE Pay',bank_transfer:'تحويل بنكي'} as Record<string,string>)[method]+'. سأرفق صورة الإيصال هنا للمراجعة.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> إرسال تفاصيل الطلب إلى واتساب</a>
         </section>}
         {message && <p className="ma-payment-message" role="alert">{message}</p>}
-        <button className="ma-payment-submit" disabled={busy || !method} onClick={handleComplete}>{busy ? 'جاري تسجيل التأكيد…' : 'سجّلت إرسال إثبات التحويل'}</button>
-        <p className="ma-payment-note">الضغط على «تم التحويل» بيسجل إنك أفدتي بإتمام التحويل فقط، ومش بيخصم أي مبلغ من حسابك. تأكيد الدفع النهائي بيتم بعد مراجعة وصول المبلغ للمتجر.</p>
+        <button className="ma-payment-submit" disabled={busy || receiptBusy || !method || !receiptPath} onClick={handleComplete}>{busy ? 'جاري تسجيل التأكيد…' : 'إرسال إثبات التحويل'}</button>
+        <p className="ma-payment-note">إرسال الإيصال بيسجل طلب مراجعة التحويل فقط، ومش معناه اعتماد الدفع أو خصم أي مبلغ من حسابك. تأكيد الدفع النهائي بيتم بعد مراجعة وصول المبلغ للمتجر.</p>
       </section>
-      <p className="ma-payment-footnote"><CheckCircle2/> واتساب وسيلة إضافية اختيارية لإرسال تفاصيل الطلب والإيصال. تسجيل الإفادة هنا لا يعني اعتماد الدفع؛ هنراجع وصول المبلغ أولًا.</p><p className="ma-payment-footnote" role="note">سياسة الطلبات: لا يتوفر الاستبدال أو الاسترجاع الاختياري بعد تأكيد وتجهيز الطلب، مع الحفاظ الكامل على أي حقوق قانونية إلزامية لا يجوز التنازل عنها. راجعي <a href="/policies">السياسات والأسئلة الشائعة</a> قبل إتمام الدفع.</p>
+      <p className="ma-payment-footnote"><CheckCircle2/> تم رفع صورة الإيصال وربطها برقم الطلب. الدفع يظل قيد المراجعة لحد ما نتأكد من وصول المبلغ.</p><p className="ma-payment-footnote" role="note">سياسة الطلبات: لا يتوفر الاستبدال أو الاسترجاع الاختياري بعد تأكيد وتجهيز الطلب، مع الحفاظ الكامل على أي حقوق قانونية إلزامية لا يجوز التنازل عنها. راجعي <a href="/policies">السياسات والأسئلة الشائعة</a> قبل إتمام الدفع.</p>
       <button className="ma-payment-back" onClick={onBack}><ArrowLeft/> الرجوع للمتجر</button>
     </main>
     <footer>M&amp;A Gifts · Made with Love, Just for You ♡</footer>
