@@ -1,5 +1,23 @@
 # Supabase migration reconciliation — M&A Gifts
 
+## Current verified status — supersedes older rollout notes below (2026-12-09)
+
+A fresh read-only inspection after the earlier review found that the previously pending rollout has since been applied to the live Supabase project:
+
+- Remote migration ledger now includes `20261209012345 preserve_order_snapshots_and_realtime`. This is the applied remote record; the repository still contains a separately named forward-only review file `20261209030000_preserve_order_snapshots_and_realtime.sql`. Do not apply the latter again or repair the ledger until the exact relationship between these two files has been reconciled.
+- Live `orders.payment_method` default is now `pending_selection`.
+- Live `public.order_items` is now included in `supabase_realtime`.
+- Live secure RPCs remain service-role-only for order creation.
+- Deployed Edge Functions are now `create-order` version 9 and `submit-payment` version 4. Their deployed source contents were compared byte-for-byte with the corresponding files on GitHub `main`; both match.
+- `create-order` no longer performs the redundant post-RPC snapshot update. The order RPC remains responsible for atomic product and quality snapshots.
+- The latest GitHub `main` commit inspected was `2cee4db9d019bd54e0df0bbfd2a43b5a66775963`; its three build checks completed successfully.
+- Current Supabase advisories: leaked-password protection is disabled; `validate_store_coupon` is SECURITY DEFINER and executable by authenticated users. Its body requires a signed-in user and returns coupon validation/discount information. The coupon table itself is admin-only under RLS, so SECURITY DEFINER is currently the mechanism allowing customers to validate a coupon. Do not revoke this grant or change it to SECURITY INVOKER without redesigning the customer coupon flow.
+- The deployed `submit-payment` validates the authenticated user's receipt path and verifies the object exists in the private `payment-receipts` bucket before marking the payment submission pending. It also checks that the selected payment method is configured.
+- The current `storefront` settings expose only the configured public payment details and customer-facing configuration. No bank-card or bank-transfer account details have been added by this review.
+
+This current status supersedes older statements below that describe migration `20261209030000` as pending, or `create-order` v7 / `submit-payment` v3 as deployed. Those statements are retained only as historical notes from the earlier inspection and must not be used as the current deployment state.
+
+
 Status checked against Supabase project `bxaksbstuwzfuzbtdwsw` and GitHub `main` on 2026-12-09.
 
 ## Safety status
