@@ -53,6 +53,15 @@ GitHub path history returned no commits for the 14 missing remote migration file
 - `store-media` is public for storefront images. `payment-receipts` is private, limited to 5 MiB and JPEG/PNG/WebP.
 - The secure order-creation function currently validates payment methods against `pending_selection`, `wallets`, `instapay`, `bank_cards`, and `bank_transfer`; it does not accept cash on delivery. Its current INSERT does not write the snapshot columns.
 
+
+## Additional findings from the follow-up review
+
+- The live shipping settings are configured for Egypt, Saudi Arabia, UAE, Kuwait, and Libya, with country-specific currencies and area fees/delivery estimates. The live secure order function already reads this country/area structure; the pending migration preserves that flow while adding order snapshots.
+- The live secure order function currently supports quality options and country currency pricing, but does not yet write `quality_snapshot` or `product_snapshot` during the order-item INSERT.
+- The repository file named `20261124060000_product_quality_pricing.sql` is not a trustworthy reconstruction of the remote `20261124042918 product_quality_pricing` migration: its SQL largely repeats the made-to-order inventory/order-creation migration rather than clearly representing a standalone product-quality schema change. The exact remote SQL was not found in the checked branches or repository code search. Keep this as an unresolved historical gap.
+- The pending snapshot migration's free-shipping threshold was corrected on `main` from `>= 5500` to `> 5500` EGP so an order totaling exactly 5,500 EGP does not receive threshold-based free shipping. The separate Original/Mirror-only rule remains unchanged.
+- No exact source for the missing remote migration files was found in the checked branches. This is not proof that no backup exists; continue searching trusted deployment/export artifacts before considering any ledger repair.
+
 ## Safe reconciliation plan
 
 1. Preserve the remote migration ledger; do not delete or rewrite applied history.
