@@ -44,12 +44,18 @@ Deno.serve(async (req: Request) => {
       quantity: Number(item.quantity ?? item.qty),
       quality: typeof item.quality === "string" ? item.quality : null,
     }));
-    if (items.some((item: { product_id: unknown; quantity: unknown }) =>
+    const hasInvalidProductId = items.some((item: { product_id: unknown }) =>
       typeof item.product_id !== "string" ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.product_id) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.product_id)
+    );
+    if (hasInvalidProductId) {
+      return json({ error: "INVALID_CART_ITEM", detail: "INVALID_PRODUCT_ID" }, 400);
+    }
+    const hasInvalidQuantity = items.some((item: { quantity: unknown }) =>
       !Number.isInteger(Number(item.quantity)) ||
       Number(item.quantity) < 1 || Number(item.quantity) > 20
-    )) return json({ error: "INVALID_CART_ITEM" }, 400);
+    );
+    if (hasInvalidQuantity) return json({ error: "INVALID_CART_ITEM", detail: "INVALID_QUANTITY" }, 400);
 
     const admin = createClient(url, secretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
