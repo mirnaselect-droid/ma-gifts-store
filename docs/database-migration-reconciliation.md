@@ -8,7 +8,7 @@ Status checked against Supabase project `bxaksbstuwzfuzbtdwsw` and GitHub `main`
 - No Edge Function was deployed.
 - No production deployment was triggered.
 - Existing customer/order/payment data was not modified.
-- The migration `20261209010000_preserve_order_snapshots_and_realtime.sql` is present in `main` but remains pending review and application.
+- The migration `20261209030000_preserve_order_snapshots_and_realtime.sql` is present in `main` but remains pending review and application.
 
 ## Migration ledger vs repository
 
@@ -38,7 +38,7 @@ The following remote ledger records have no same-name file in the current reposi
 The repository also has these files without a same-name remote ledger record:
 - `20261124070000_governorate_shipping_fees.sql`
 - `20261124071000_free_shipping_rules.sql`
-- `20261209010000_preserve_order_snapshots_and_realtime.sql` (intentionally pending)
+- `20261209030000_preserve_order_snapshots_and_realtime.sql` (intentionally pending)
 
 GitHub path history returned no commits for the 14 missing remote migration filenames. Do not fabricate historical SQL or replay these migrations based only on their names.
 
@@ -71,14 +71,23 @@ GitHub path history returned no commits for the 14 missing remote migration file
 - The business WhatsApp contact is now read from the owner-configured public `storefront.contact.whatsapp` field; hardcoded fallback contact numbers were removed from the storefront and admin defaults. Until the owner configures that public contact field, WhatsApp contact links remain hidden.
 - Before enabling customer-facing payments or notifications, the owner must verify that the public Orange Cash list contains business payment destinations only. Any personal/internal notification number must be kept exclusively in the private `owner_notifications` setting and must not be placed in the public `storefront` JSON.
 - The deployed `submit-payment` Edge Function is version 3 and validates the uploaded receipt object, then writes `payment_receipt_path` and `payment_receipt_uploaded_at` to the order. The repository source had drifted from the deployed version; it has now been synchronized on `main`. No Edge Function was redeployed.
-- The deployed `create-order` Edge Function currently performs a second, post-RPC snapshot update for quality-selected items only. The pending database migration will write complete snapshots atomically in `create_customer_order_secure`; after applying it, the deployed Edge Function's secondary update would overwrite some of that richer snapshot data. Do not apply the migration until the Edge Function source/deployment plan is aligned to remove that redundant post-RPC update. The repository's current `create-order` source does not contain that secondary update block.
+- The deployed `create-order` Edge Function is version 7 and currently performs a second, post-RPC snapshot update for quality-selected items only. This secondary update would overwrite part of the richer atomic snapshot written by the pending migration. The current `main` source for `supabase/functions/create-order/index.ts` has already removed that secondary update, but the deployed version has not been updated. The deployed `submit-payment` Edge Function is version 3 and its current source on `main` is synchronized, including private receipt-object validation and saving `payment_receipt_path`. Do not apply the snapshot migration as a standalone action: coordinate the database migration and `create-order` deployment in a short checkout maintenance window, then verify new orders with and without quality options. No function was deployed during this review.
+
+## Snapshot migration preflight — 2026-12-09 follow-up
+
+- Confirmed live schema compatibility for every column referenced by `20261209030000_preserve_order_snapshots_and_realtime.sql`: product names/descriptions/images/translations and order-item snapshot columns exist with compatible types.
+- Existing `order_items` constraints do not reject nullable JSONB snapshots or the migration's item inserts. Customer SELECT RLS remains owner/admin scoped.
+- The migration's `order_items` Realtime addition is still required; the table is not currently in `supabase_realtime`.
+- The live order RPC chain is `create_customer_order_with_coupon_secure` → `create_customer_order_secure`. The coupon wrapper calls the inner function and returns its JSON plus discount details, so the snapshot insert in the inner function will cover coupon and non-coupon orders without changing the wrapper.
+- Both deployed Edge Functions were inspected read-only: `create-order` v7 still has the post-RPC snapshot update; `submit-payment` v3 validates the private receipt object and saves its path/timestamp. GitHub `main` already has the redundant `create-order` update removed and the `submit-payment` source synchronized. No deployment was performed.
+- Recommended rollout is coordinated: briefly pause checkout, apply the pending database migration, deploy the already-reviewed `create-order` source, run controlled order tests (quality and no-quality, coupon and no-coupon), then reopen checkout. This avoids the deployed v7 post-RPC update overwriting the new full snapshots. This rollout has NOT been authorized or performed.
 
 ## Safe reconciliation plan
 
 1. Preserve the remote migration ledger; do not delete or rewrite applied history.
 2. Recover the exact SQL for missing migrations from trusted backups, prior exported migration bundles, or deployment/audit artifacts. If exact SQL cannot be recovered, document the historical gap rather than inventing it.
 3. Compare repository migration contents and timestamps against the remote ledger. For same-name/different-version entries, verify the SQL is equivalent before deciding whether to restore the remote version filename or use Supabase migration repair to align bookkeeping. Repair changes migration history only; it must not be used to pretend unexecuted schema changes were applied.
-4. Re-check the live schema against the pending `20261209010000` migration, including function signature, selected product columns, existing constraints, RLS, and publication membership.
+4. Re-check the live schema against the pending `20261209030000` migration, including function signature, selected product columns, existing constraints, RLS, and publication membership.
 5. Only after explicit owner approval, apply the pending migration once, then verify the new function definition, payment default, Realtime publication, and a controlled test order. Never backfill historical snapshots from current product data.
 
 ## Known Supabase advisory notes
