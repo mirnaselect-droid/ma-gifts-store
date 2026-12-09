@@ -131,3 +131,8 @@ GitHub path history returned no commits for the 14 missing remote migration file
 
 - Leaked-password protection is disabled in Auth; review the project plan and Auth settings before enabling.
 - The coupon-validation function is SECURITY DEFINER and executable by authenticated users. Its body requires `auth.uid()` and returns validation/discount data; confirm this exposure is intentional before changing privileges or function security mode.
+
+
+## Preview deployment routing — 2026-12-09
+
+Cloudflare Pages project `ma-gifts-store-preview` had production deployments disabled (intentionally, to protect the live store) and its custom preview branch allowlist did not include `main`. This prevented new `main` commits from generating an updated preview URL. Added `main` to the preview branch allowlist while keeping `production_deployments_enabled=false`. This is preview-only and does not enable or change the live production site.
