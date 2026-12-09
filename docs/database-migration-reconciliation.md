@@ -65,6 +65,8 @@ GitHub path history returned no commits for the 14 missing remote migration file
 
 ## Customer-facing contact and payment-source review
 
+- The public payment page previously had a hardcoded fallback InstaPay handle and URL. The live storefront settings already contain the same owner-configured values, so the fallback was unnecessary. Removed the hardcoded fallback from `src/App.tsx` and made the InstaPay link render only when an owner-configured URL exists. No payment settings were changed.
+
 - The public `storefront` settings currently contain multiple Orange Cash destination entries. The existing public SELECT policy exposes the full `storefront` JSON row, so any value stored there is readable to storefront visitors through the Supabase API, even if the UI hides it.
 - The owner-only `owner_notifications` settings row does not currently exist in the live database. The admin UI can create it when saved, but no notification numbers were written during this review.
 - The storefront currently displays only the first Orange Cash entry in customer-facing pages after the latest frontend changes. This is a presentation safeguard, not a database privacy boundary.
