@@ -17,7 +17,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
   const wallets = settings?.wallets || {}
   const walletMethods = useMemo(() => {
     const all: { id: Method; title: string; numbers: string[] }[] = [
-      { id: 'orange_cash', title: 'Orange Cash', numbers: wallets.orange_cash_numbers?.length ? wallets.orange_cash_numbers.slice(0, 1) : [wallets.orange_cash].filter(Boolean) },
+      { id: 'orange_cash', title: 'Orange Cash', numbers: wallets.orange_cash_numbers?.length ? wallets.orange_cash_numbers : [wallets.orange_cash].filter(Boolean) },
       { id: 'vodafone_cash', title: 'Vodafone Cash', numbers: wallets.vodafone_cash_numbers?.length ? wallets.vodafone_cash_numbers : [wallets.vodafone_cash].filter(Boolean) },
       { id: 'etisalat_cash', title: 'Etisalat Cash', numbers: wallets.etisalat_cash_numbers?.length ? wallets.etisalat_cash_numbers : [wallets.etisalat_cash].filter(Boolean) },
       { id: 'we_pay', title: 'WE Pay', numbers: wallets.we_pay_numbers?.length ? wallets.we_pay_numbers : [wallets.we_pay].filter(Boolean) },
@@ -28,7 +28,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
   const bankReady = !!payments.bank_account_number
   const selectedWallet = walletMethods.find(x => x.id === method)
   const amount = Number(order?.total || 0).toLocaleString('en-US')
-  const businessWhatsapp = String(settings?.contact?.whatsapp || '').replace(/\\D/g, '')
+  const businessWhatsapp = String(settings?.contact?.whatsapp || '').replace(/\D/g, '')
   const copyValue = async (value: string, key: string) => {
     try {
       await navigator.clipboard.writeText(value)
