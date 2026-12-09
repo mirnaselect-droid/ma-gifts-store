@@ -76,6 +76,8 @@ Deno.serve(async (req: Request) => {
       if (message.includes("INVALID_") || message.includes("MIXED_CURRENCIES") || message.includes("COUNTRY_CURRENCY_MISMATCH") || message.includes("COUNTRY_UNAVAILABLE") || message.includes("COUPON_")) return json({ error: "INVALID_ORDER", detail: message }, 400);
       return json({ error: "ORDER_CREATION_FAILED" }, 500);
     }
+    // Product and quality snapshots are written atomically by the secure database RPC.
+    // Avoid a second write here: it could overwrite order-time price/currency data.
     return json({ order: data });
   } catch (error) {
     console.error("Order function error:", error);
