@@ -28,6 +28,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
   const bankReady = !!payments.bank_account_number
   const selectedWallet = walletMethods.find(x => x.id === method)
   const amount = Number(order?.total || 0).toLocaleString('en-US')
+  const businessWhatsapp = String(settings?.contact?.whatsapp || '').replace(/\\D/g, '')
   const copyValue = async (value: string, key: string) => {
     try {
       await navigator.clipboard.writeText(value)
@@ -113,7 +114,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
             {receiptPath && <p role="status" style={{color:'#28734b'}}>✓ تم رفع الإيصال: {receiptName}</p>}
           </div>
           <div className="ma-payment-steps"><b>بعد ما تحوّلي:</b><ol><li>راجعي إن المبلغ هو نفس إجمالي الطلب.</li><li>ارفعي صورة إيصال التحويل في الخانة المخصصة أعلاه.</li><li>اضغطي «إرسال إثبات التحويل» بعد رفع الإيصال.</li><li>هنراجع وصول المبلغ عندنا ونأكد الدفع.</li></ol></div>
-          <a className="ma-payment-open-link" href={'https://wa.me/201288089942?text='+encodeURIComponent('مرحبًا فريق M&A Gifts ❤️، تم إنشاء طلب جديد وأرغب في إرسال إثبات التحويل.\nرقم الطلب: '+(order?.order_number||'')+'\nالاسم: '+(order?.customer_name||'')+'\nرقم العميل: '+(order?.customer_phone||'')+'\nالمحافظة/المدينة: '+(order?.city||'')+'\nالعنوان: '+(order?.shipping_address||'')+'\nالمبلغ: '+amount+' '+(order?.currency||'EGP')+'\nطريقة التحويل: '+({instapay:'InstaPay',orange_cash:'Orange Cash',vodafone_cash:'Vodafone Cash',etisalat_cash:'Etisalat Cash',we_pay:'WE Pay',bank_transfer:'تحويل بنكي'} as Record<string,string>)[method]+'. سأرفق صورة الإيصال هنا للمراجعة.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> إرسال تفاصيل الطلب إلى واتساب</a>
+          {businessWhatsapp && <a className="ma-payment-open-link" href={'https://wa.me/'+businessWhatsapp+'?text='+encodeURIComponent('مرحبًا فريق M&A Gifts ❤️، تم إنشاء طلب جديد وأرغب في إرسال إثبات التحويل.\\nرقم الطلب: '+(order?.order_number||'')+'\\nالاسم: '+(order?.customer_name||'')+'\\nرقم العميل: '+(order?.customer_phone||'')+'\\nالمحافظة/المدينة: '+(order?.city||'')+'\\nالعنوان: '+(order?.shipping_address||'')+'\\nالمبلغ: '+amount+' '+(order?.currency||'EGP')+'\\nطريقة التحويل: '+({instapay:'InstaPay',orange_cash:'Orange Cash',vodafone_cash:'Vodafone Cash',etisalat_cash:'Etisalat Cash',we_pay:'WE Pay',bank_transfer:'تحويل بنكي'} as Record<string,string>)[method]+'. سأرفق صورة الإيصال هنا للمراجعة.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> إرسال تفاصيل الطلب إلى واتساب</a>}
         </section>}
         {message && <p className="ma-payment-message" role="alert">{message}</p>}
         <button className="ma-payment-submit" disabled={busy || receiptBusy || !method || !receiptPath} onClick={handleComplete}>{busy ? 'جاري تسجيل التأكيد…' : 'إرسال إثبات التحويل'}</button>
