@@ -51,13 +51,13 @@ GitHub path history returned no commits for the 14 missing remote migration file
 - `store_settings` public SELECT policy exposes only `storefront`, `locales`, and `shipping`; other keys require an authenticated store admin.
 - `order_items` RLS SELECT policy permits the owning customer or a store admin to read rows.
 - `store-media` is public for storefront images. `payment-receipts` is private, limited to 5 MiB and JPEG/PNG/WebP.
-- The secure order-creation function currently validates payment methods against `pending_selection`, `wallets`, `instapay`, `bank_cards`, and `bank_transfer`; it does not accept cash on delivery. Its current INSERT does not write the snapshot columns.
+- The secure order-creation function validates payment methods against `pending_selection`, `wallets`, `instapay`, `bank_cards`, and `bank_transfer`; it does not accept cash on delivery. Its live `order_items` INSERT already writes both `quality_snapshot` and `product_snapshot` atomically.
 
 
 ## Additional findings from the follow-up review
 
 - The live shipping settings are configured for Egypt, Saudi Arabia, UAE, Kuwait, and Libya, with country-specific currencies and area fees/delivery estimates. The live secure order function already reads this country/area structure; the pending migration preserves that flow while adding order snapshots.
-- The live secure order function currently supports quality options and country currency pricing, but does not yet write `quality_snapshot` or `product_snapshot` during the order-item INSERT.
+- The live secure order function supports quality options and country currency pricing, and its current order-item INSERT already writes `quality_snapshot` and `product_snapshot` atomically. The 7 existing null snapshot rows are historical and must not be backfilled from current product data.
 - The repository file named `20261124060000_product_quality_pricing.sql` is not a trustworthy reconstruction of the remote `20261124042918 product_quality_pricing` migration: its SQL largely repeats the made-to-order inventory/order-creation migration rather than clearly representing a standalone product-quality schema change. The exact remote SQL was not found in the checked branches or repository code search. Keep this as an unresolved historical gap.
 - The pending snapshot migration's free-shipping threshold was corrected on `main` from `>= 5500` to `> 5500` EGP so an order totaling exactly 5,500 EGP does not receive threshold-based free shipping. The separate Original/Mirror-only rule remains unchanged.
 - No exact source for the missing remote migration files was found in the checked branches. This is not proof that no backup exists; continue searching trusted deployment/export artifacts before considering any ledger repair.
@@ -75,12 +75,15 @@ GitHub path history returned no commits for the 14 missing remote migration file
 
 ## Snapshot migration preflight — 2026-12-09 follow-up
 
-- Confirmed live schema compatibility for every column referenced by `20261209030000_preserve_order_snapshots_and_realtime.sql`: product names/descriptions/images/translations and order-item snapshot columns exist with compatible types.
+- Live function ACL was checked directly: both secure RPCs are owned by `postgres` and executable only by `postgres` and `service_role`; there is no public/anon/authenticated execute grant. The pending migration's revoke/grant statements are therefore an idempotent reinforcement, not a new privilege model.
+- The pending migration was narrowed on `main` after confirming the live function already writes snapshots: its full `CREATE OR REPLACE FUNCTION` block was removed to avoid an unnecessary production RPC replacement. The SQL now only sets `orders.payment_method` default to `pending_selection`, reasserts service-role-only execution for the inner RPC, and adds `order_items` to Realtime if missing.
+
+- Confirmed the live secure order function already selects the product name/description/image/translation fields and inserts both snapshots in the same transaction as each order item. The migration no longer replaces this live function; it only adjusts the payment default, confirms its existing service-role-only execute grant, and adds `order_items` to Realtime.
 - Existing `order_items` constraints do not reject nullable JSONB snapshots or the migration's item inserts. Customer SELECT RLS remains owner/admin scoped.
 - The migration's `order_items` Realtime addition is still required; the table is not currently in `supabase_realtime`.
-- The live order RPC chain is `create_customer_order_with_coupon_secure` → `create_customer_order_secure`. The coupon wrapper calls the inner function and returns its JSON plus discount details, so the snapshot insert in the inner function will cover coupon and non-coupon orders without changing the wrapper.
+- The live order RPC chain is `create_customer_order_with_coupon_secure` → `create_customer_order_secure`. The coupon wrapper calls the inner function and returns its JSON plus discount details, so the existing atomic snapshot insert covers coupon and non-coupon orders without changing the wrapper.
 - Both deployed Edge Functions were inspected read-only: `create-order` v7 still has the post-RPC snapshot update; `submit-payment` v3 validates the private receipt object and saves its path/timestamp. GitHub `main` already has the redundant `create-order` update removed and the `submit-payment` source synchronized. No deployment was performed.
-- Recommended rollout is coordinated: briefly pause checkout, apply the pending database migration, deploy the already-reviewed `create-order` source, run controlled order tests (quality and no-quality, coupon and no-coupon), then reopen checkout. This avoids the deployed v7 post-RPC update overwriting the new full snapshots. This rollout has NOT been authorized or performed.
+- Recommended rollout order: (1) pause checkout briefly and deploy the already-reviewed `create-order` source from `main` to remove its redundant post-RPC update; (2) apply the now-minimal migration (payment default + execute grants + Realtime publication); (3) run controlled order tests with/without quality and with/without coupon; (4) reopen checkout. This avoids the deployed v7 post-RPC update overwriting the already-existing full snapshots. This rollout has NOT been authorized or performed.
 
 ## Safe reconciliation plan
 
