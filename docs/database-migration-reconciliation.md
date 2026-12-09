@@ -62,6 +62,17 @@ GitHub path history returned no commits for the 14 missing remote migration file
 - The pending snapshot migration's free-shipping threshold was corrected on `main` from `>= 5500` to `> 5500` EGP so an order totaling exactly 5,500 EGP does not receive threshold-based free shipping. The separate Original/Mirror-only rule remains unchanged.
 - No exact source for the missing remote migration files was found in the checked branches. This is not proof that no backup exists; continue searching trusted deployment/export artifacts before considering any ledger repair.
 
+
+## Customer-facing contact and payment-source review
+
+- The public `storefront` settings currently contain multiple Orange Cash destination entries. The existing public SELECT policy exposes the full `storefront` JSON row, so any value stored there is readable to storefront visitors through the Supabase API, even if the UI hides it.
+- The owner-only `owner_notifications` settings row does not currently exist in the live database. The admin UI can create it when saved, but no notification numbers were written during this review.
+- The storefront currently displays only the first Orange Cash entry in customer-facing pages after the latest frontend changes. This is a presentation safeguard, not a database privacy boundary.
+- The business WhatsApp contact is now read from the owner-configured public `storefront.contact.whatsapp` field; hardcoded fallback contact numbers were removed from the storefront and admin defaults. Until the owner configures that public contact field, WhatsApp contact links remain hidden.
+- Before enabling customer-facing payments or notifications, the owner must verify that the public Orange Cash list contains business payment destinations only. Any personal/internal notification number must be kept exclusively in the private `owner_notifications` setting and must not be placed in the public `storefront` JSON.
+- The deployed `submit-payment` Edge Function is version 3 and validates the uploaded receipt object, then writes `payment_receipt_path` and `payment_receipt_uploaded_at` to the order. The repository source had drifted from the deployed version; it has now been synchronized on `main`. No Edge Function was redeployed.
+- The deployed `create-order` Edge Function currently performs a second, post-RPC snapshot update for quality-selected items only. The pending database migration will write complete snapshots atomically in `create_customer_order_secure`; after applying it, the deployed Edge Function's secondary update would overwrite some of that richer snapshot data. Do not apply the migration until the Edge Function source/deployment plan is aligned to remove that redundant post-RPC update. The repository's current `create-order` source does not contain that secondary update block.
+
 ## Safe reconciliation plan
 
 1. Preserve the remote migration ledger; do not delete or rewrite applied history.
