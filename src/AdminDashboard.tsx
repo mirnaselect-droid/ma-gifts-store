@@ -25,7 +25,7 @@ export default function AdminDashboard({onClose,email}:Props){
   if(!supabase){setDiagnosticResults([{key:'connection',title:'اتصال قاعدة البيانات',status:'fail',detail:'عميل Supabase غير مهيأ في هذه النسخة.'}]);return}
   setDiagnosticBusy(true)
   try{
-   const [auth,p,c,st,cp,rv]=await Promise.all([
+   const [auth,p,c,st,cp,rv,oi]=await Promise.all([
     supabase.auth.getSession(),
     supabase.from('products').select('id,is_active,price,currency,translations'),
     supabase.from('categories').select('id,is_active'),
