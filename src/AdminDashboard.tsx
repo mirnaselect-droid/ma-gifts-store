@@ -118,7 +118,8 @@ export default function AdminDashboard({onClose,email}:Props){
  useEffect(()=>{
   load()
   if(!supabase)return
-  const channel=supabase.channel('ma-owner-order-alerts')
+  const client=supabase
+  const channel=client.channel('ma-owner-order-alerts')
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},(payload:any)=>{
     const order=payload.new||{}
     void load().then(()=>setMessage('وصل طلب جديد'+(order.order_number?' رقم '+order.order_number:'')+' من '+(order.customer_name||'عميل جديد')+'.'))
@@ -130,7 +131,7 @@ export default function AdminDashboard({onClose,email}:Props){
     }
    })
    .subscribe()
-  return()=>{void supabase.removeChannel(channel)}
+  return()=>{void client.removeChannel(channel)}
  },[])
  const saveProduct=async(e:FormEvent)=>{
   e.preventDefault();if(!supabase||!productForm)return;if(!String(productForm.name_ar||'').trim()&&!String(productForm.name_en||'').trim()){setMessage('اكتبي اسم المنتج بالعربي أو بالإنجليزي، أي لغة واحدة تكفي.');return}const configured=Object.entries(productForm.translations?.quality_options||{}).filter(([,v]:any)=>v?.enabled);if(!configured.length||configured.some(([,v]:any)=>!(Number(v?.min)>0)||Number(v?.max)<Number(v?.min)||Object.values(v?.currency_prices||{}).some((p:any)=>(String(p?.min??'').trim()!==''||String(p?.max??'').trim()!=='')&&(!(Number(p?.min)>0)||Number(p?.max)<Number(p?.min))))){setMessage('راجعي أسعار كل درجة جودة: السعر الأساسي وأي عملة إضافية تم إدخالها لازم يكون لها سعر بداية ونهاية صحيحان.');return}setBusy(true);setMessage('')
