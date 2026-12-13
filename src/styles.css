@@ -1170,3 +1170,5 @@ footer#contact.compact-store-footer .db-indicator{
 /* Keep the populated product editor aligned as an admin workspace, not a centered empty-state panel. */
 .ma-admin-products-module{align-items:stretch;justify-content:flex-start;text-align:right;padding:20px}
 .ma-admin-products-module>.ma-admin-form,.ma-admin-products-module>.ma-admin-list{width:100%}
+
+.ma-admin-products-module>.ma-admin-form{scroll-margin-top:78px}
