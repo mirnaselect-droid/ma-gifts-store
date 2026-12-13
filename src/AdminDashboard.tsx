@@ -290,11 +290,11 @@ function OwnerNotificationsEditor({value,onSave}:{value:Record<string,any>;onSav
  const [form,setForm]=useState<Record<string,any>>(value||{})
  const [expanded,setExpanded]=useState(true)
  useEffect(()=>setForm(value||{}),[value])
- const normalize=(v:string)=>v.replace(/\\D/g,'')
+ const normalize=(v:string)=>v.replace(/\D/g,'')
  const save=()=>{
   const business=normalize(String(form.business_whatsapp||''))
   const personal=normalize(String(form.personal_whatsapp||''))
-  if(!/^20\\d{10}$/.test(business)||!/^20\\d{10}$/.test(personal)){alert('اكتبي الرقمين بصيغة مصر الدولية: 20 ثم 10 أرقام الموبايل، بدون + أو مسافات.');return}
+  if(!/^20\d{10}$/.test(business)||!/^20\d{10}$/.test(personal)){alert('اكتبي الرقمين بصيغة مصر الدولية: 20 ثم 10 أرقام الموبايل، بدون + أو مسافات.');return}
   if(business===personal){alert('رقم البيزنس لازم يختلف عن الرقم الشخصي.');return}
   onSave({...form,business_whatsapp:business,personal_whatsapp:personal,business_role:'customer_orders_and_payment_receipts',personal_role:'owner_internal_order_and_payment_alerts_only',customer_contact_enabled:false,internal_notifications_enabled:false,provider:'whatsapp_cloud_api',connection_status:'not_connected',customer_messages_mode:'draft_only',daily_reports:true})
  }
