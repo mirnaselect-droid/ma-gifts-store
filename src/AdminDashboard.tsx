@@ -4,6 +4,7 @@ import { ownerSupabase as supabase } from './lib/supabase'
 import AdminSupportInbox from './AdminSupportInbox'
 import type { ChangeEvent } from 'react'
 
+// Product category assignments are stored in translations.category_ids for backward-compatible multi-category storefront filtering.
 type Props={onClose:()=>void;email?:string}
 type Product={id:string;name_ar:string;name_en:string;slug:string;sku?:string|null;price:number;currency:string;stock_quantity:number;track_inventory:boolean;category_id:string|null;images:string[];description_ar:string|null;description_en:string|null;is_active:boolean;is_featured:boolean;translations?:Record<string,any>}
 type Category={id:string;name_ar:string;name_en:string;slug:string;image_url:string|null;is_active:boolean;sort_order:number;parent_id:string|null}
