@@ -67,6 +67,9 @@ function App(){
  const [trackResult,setTrackResult]=useState<any>(null)
  const [trackMessage,setTrackMessage]=useState('')
  const [shipping,setShipping]=useState({name:'',phone:'',whatsapp:'',country:'EG',governorate:'',city:'',address:'',notes:'',payment:'instapay'})
+ const [deliveryDate,setDeliveryDate]=useState('')
+ const [useDeposit,setUseDeposit]=useState(false)
+ const [balanceDueDate,setBalanceDueDate]=useState('')
  const [menuOpen,setMenuOpen]=useState(false)
  const [search,setSearch]=useState('')
  const [selectedCategoryId,setSelectedCategoryId]=useState<string|null>(null)
@@ -206,6 +209,12 @@ function App(){
  const isOriginalMirrorOrder=cartItems.length>0&&cartItems.every(item=>['original','mirror'].includes(String(item.product.selected_quality||'').trim().toLowerCase()))
  const isThresholdFreeShipping=currentStoreCurrency==='EGP'&&cartSubtotal>=5500
  const isFreeShippingOrder=isOriginalMirrorOrder||isThresholdFreeShipping
+ const deliveryDaysAhead=deliveryDate?Math.floor((new Date(deliveryDate+'T12:00:00').getTime()-new Date(new Date().toDateString()+'T12:00:00').getTime())/86400000):0
+ const isDepositEligible=!!deliveryDate&&deliveryDaysAhead>7
+ const checkoutGrandTotal=Math.max(0,cartSubtotal+currentShippingFee-couponDiscount)
+ const depositPreview=Math.round(checkoutGrandTotal*0.4*100)/100
+ const minimumDeliveryDate=(()=>{const d=new Date();d.setDate(d.getDate()+Math.max(3,Number(selectedAreaConfig?.min_days)||3));return d.toLocaleDateString('en-CA')})()
+ const latestBalanceDate=deliveryDate?(()=>{const d=new Date(deliveryDate+'T12:00:00');d.setDate(d.getDate()-3);return d.toLocaleDateString('en-CA')})():''
  const selectedCountryConfig=shippingConfig.countries?.[shipping.country]||null
  const selectedAreaConfig=selectedCountryConfig?.areas?.[shipping.governorate]||null
  // Shipping fees and delivery windows are loaded from owner-managed Supabase settings; country currency must match every cart item before checkout.
@@ -254,12 +263,14 @@ function App(){
   if(!shipping.governorate.trim()||!selectedAreaConfig||selectedAreaConfig.enabled===false||shipping.city.trim().length<2||fullCity.length>120){setCheckoutMessage(isArabic?'راجعي اختيار المحافظة واكتبي المدينة أو المركز بشكل صحيح (حرفين على الأقل).':'Please choose a governorate and enter a valid city or district.');return}
   if(!cartCurrencyMatchesCountry){setCheckoutMessage(isArabic?'أسعار المنتجات في السلة غير مضبوطة بعملة الدولة المختارة. اختاري مصر أو أضيفي أسعار المنتجات بعملة الدولة أولًا.':'Cart products are not priced in the selected country currency yet. Choose Egypt or add product prices in the destination currency first.');return}
   if(shipping.address.trim().length<5){setCheckoutMessage(isArabic?'اكتبي العنوان بالتفصيل، 5 أحرف على الأقل.':'Please enter a more detailed address.');return}
+  if(!deliveryDate||deliveryDate<minimumDeliveryDate){setCheckoutMessage(isArabic?'اختاري تاريخ توصيل مناسب حسب مدة المنطقة.':'Choose a delivery date that meets the destination lead time.');return}
+  if(useDeposit&&(!isDepositEligible||!balanceDueDate||balanceDueDate>latestBalanceDate)){setCheckoutMessage(isArabic?'الديبوزيت متاح للطلبات المؤجلة فقط، وحددي تاريخ سداد الباقي قبل التوصيل بثلاثة أيام على الأقل.':'Deposits are only available for scheduled orders; set the balance date at least 3 days before delivery.');return}
   setCheckoutBusy(true)
   try{
    const {data,error}=await supabase.functions.invoke('create-order',{body:{
     customer_name:shipping.name.trim(),customer_phone:(shipping.whatsapp||shipping.phone).trim(),
     country:shipping.country.trim(),city:[shipping.governorate,shipping.city].filter(Boolean).join(' - '),
-    shipping_address:shipping.address.trim(),notes:shipping.notes.trim(),payment_method:'pending_selection',coupon_code:couponDiscount>0?couponCode.trim():null,
+    shipping_address:shipping.address.trim(),notes:shipping.notes.trim(),payment_method:'pending_selection',coupon_code:couponDiscount>0?couponCode.trim():null,delivery_date:deliveryDate,use_deposit:useDeposit,balance_due_date:useDeposit?balanceDueDate:null,
     items:cartItems.map(item=>{const selected=item.product.selected_quality;const option=selected?item.product.translations?.quality_options?.[selected]:null;return {product_id:String(item.product.id),quantity:Number(item.quantity),quality:selected&&option?.enabled?selected:null}})
    }})
    if(error){
@@ -390,6 +401,9 @@ function App(){
     <div className="checkout-two"><label>{isArabic?'الدولة':'Country'}<select required value={shipping.country} onChange={e=>setShipping({...shipping,country:e.target.value,governorate:'',city:''})} autoComplete="country-name">{supportedCountries.map(([code,country]:any)=><option key={code} value={code}>{isArabic?country.name_ar:country.name_en} ({country.currency})</option>)}</select></label><label>{isArabic?'المنطقة / المحافظة':'Region / Area'}<select required value={shipping.governorate} onChange={e=>setShipping({...shipping,governorate:e.target.value,city:''})} autoComplete="address-level1"><option value="">{isArabic?'اختاري المنطقة':'Choose area'}</option>{Object.entries(selectedCountryConfig?.areas||{}).filter(([,area]:any)=>area?.enabled!==false).map(([area,config]:any)=><option key={area} value={area}>{area}{!isFreeShippingOrder?' — '+Number(config.fee).toLocaleString('en-US')+' '+(config.currency||selectedCountryConfig.currency):''}</option>)}</select></label></div>
     <label>{isArabic?'المدينة / المركز':'City / District'}<select required value={shipping.city} onChange={e=>setShipping({...shipping,city:e.target.value})} autoComplete="address-level2"><option value="">{isArabic?'اختاري المدينة':'Choose city'}</option>{(selectedAreaConfig?.cities||[]).map((city:string)=><option key={city} value={city}>{city}</option>)}</select></label>
     <label>{isArabic?'العنوان بالتفصيل (الشارع ورقم العقار وعلامة مميزة)':'Detailed address (street, building number and landmark)'}<textarea required rows={3} value={shipping.address} onChange={e=>setShipping({...shipping,address:e.target.value})} autoComplete="street-address"/></label>
+    <label>{isArabic?'تاريخ التوصيل المطلوب':'Requested delivery date'}<input required type="date" min={minimumDeliveryDate} value={deliveryDate} onChange={e=>{setDeliveryDate(e.target.value);setUseDeposit(false);setBalanceDueDate('')}}/><small>{isArabic?'اختاري اليوم المناسب لوصول الهدية.':'Choose the date you want the gift delivered.'}</small></label>
+    {isDepositEligible&&<section className="checkout-deposit-choice" style={{border:'1px solid #d8c7ce',borderRadius:12,padding:12,margin:'8px 0'}}><label style={{display:'flex',alignItems:'center',gap:8}}><input type="checkbox" checked={useDeposit} onChange={e=>{setUseDeposit(e.target.checked);setBalanceDueDate('')}}/><b>{isArabic?'حجز مؤجل بدفع 40% مقدمًا':'Scheduled order with 40% deposit'}</b></label>{useDeposit&&<><p>{isArabic?'المقدم المطلوب الآن: ':'Deposit due now: '}{money(depositPreview,currentStoreCurrency)}. باقي المبلغ: {money(Math.max(0,checkoutGrandTotal-depositPreview),currentStoreCurrency)}.</p><label>{isArabic?'تاريخ سداد باقي المبلغ':'Date to pay the remaining balance'}<input required type="date" min={new Date().toLocaleDateString('en-CA')} max={latestBalanceDate} value={balanceDueDate} onChange={e=>setBalanceDueDate(e.target.value)}/></label><small>{isArabic?'لازم سداد الباقي قبل موعد التوصيل بثلاثة أيام على الأقل.':'The remaining balance must be paid at least 3 days before delivery.'}</small></>}</section>}
+    {deliveryDate&&!isDepositEligible&&<p className="checkout-footnote">{isArabic?'لأن موعد التوصيل خلال 7 أيام، يلزم سداد إجمالي الطلب كاملًا قبل التجهيز.':'Delivery within 7 days requires full payment before preparation.'}</p>}
     <label>{isArabic?'ملاحظات على الطلب (اختياري)':'Order notes (optional)'}<textarea rows={2} value={shipping.notes} onChange={e=>setShipping({...shipping,notes:e.target.value})}/></label>
 
     {checkoutMessage&&<p className="checkout-notice" role="status">{checkoutMessage}</p>}
