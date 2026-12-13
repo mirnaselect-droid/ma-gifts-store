@@ -220,7 +220,7 @@ function App(){
  const checkoutGrandTotal=Math.max(0,cartSubtotal+currentShippingFee-couponDiscount)
  const depositPreview=Math.round(checkoutGrandTotal*0.4*100)/100
  const minimumDeliveryDate=(()=>{const d=new Date();d.setDate(d.getDate()+Math.max(3,Number(selectedAreaConfig?.min_days)||3));return localDateString(d)})()
- const latestBalanceDate=deliveryDate?(()=>{const d=new Date(deliveryDate+'T12:00:00');d.setDate(d.getDate()-3);return d.toLocaleDateString('en-CA')})():''
+ const latestBalanceDate=deliveryDate?(()=>{const d=new Date(deliveryDate+'T12:00:00');d.setDate(d.getDate()-3);return localDateString(d)})():''
  const currentShippingCurrency=selectedAreaConfig?.currency||selectedCountryConfig?.currency||'EGP'
  const cartCurrencyMatchesCountry=cartItems.length>0&&cartItems.every(item=>!!getPriceRange(item.product,item.product.selected_quality,String(currentShippingCurrency).toUpperCase()))
  const supportedCountries=Object.entries(shippingConfig.countries||{}).filter(([,v]:any)=>v?.enabled!==false)
