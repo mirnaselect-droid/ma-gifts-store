@@ -104,7 +104,8 @@ Deno.serve(async (req: Request) => {
       payment_receipt_path: receiptPath,
       payment_receipt_uploaded_at: now,
       payment_submitted_at: now,
-      payment_amount_submitted: submittedAmount,\n      payment_status: "pending",
+      payment_amount_submitted: submittedAmount,
+      payment_status: "pending",
       updated_at: now,
     }).eq("id", orderId).eq("user_id", userData.user.id);
     if (updateError) {
