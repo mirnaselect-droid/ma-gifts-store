@@ -8,6 +8,9 @@ alter table public.orders
   add column if not exists payment_amount_submitted numeric(12,2),
   add column if not exists payment_amount_confirmed numeric(12,2) not null default 0;
 
+alter table public.orders drop constraint if exists orders_payment_status_check;
+alter table public.orders add constraint orders_payment_status_check check (payment_status = any (array['unpaid','pending','partially_paid','paid','refunded']::text[]));
+
 create or replace function public.create_customer_order_with_coupon_secure(
  p_user_id uuid,p_customer_name text,p_customer_email text,p_customer_phone text,
  p_country text,p_city text,p_shipping_address text,p_notes text,p_payment_method text,
