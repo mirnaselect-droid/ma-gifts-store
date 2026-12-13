@@ -58,13 +58,14 @@ Deno.serve(async (req: Request) => {
     if (orderError || !order) return json({ error: "ORDER_NOT_FOUND" }, 404);
     if (["paid", "refunded"].includes(order.payment_status)) return json({ error: "PAYMENT_ALREADY_CLOSED" }, 409);
     if (order.status === "cancelled") return json({ error: "ORDER_CANCELLED" }, 409);
-    const expectedAmount = order.payment_status === "partially_paid"
+    const hasConfirmedPayment = Number(order.payment_amount_confirmed || 0) > 0;
+    const expectedAmount = hasConfirmedPayment
       ? Math.max(0, Number(order.total || 0) - Number(order.payment_amount_confirmed || 0))
       : order.deposit_required
         ? Number(order.deposit_amount || 0)
         : Number(order.total || 0);
     const submittedAmount = Number(body.payment_amount);
-    const firstDepositPayment = order.deposit_required === true && order.payment_status !== "partially_paid";
+    const firstDepositPayment = order.deposit_required === true && !hasConfirmedPayment;
     const amountIsValid = firstDepositPayment
       ? submittedAmount >= expectedAmount && submittedAmount <= Number(order.total || 0)
       : Math.abs(submittedAmount - expectedAmount) <= 0.01;
