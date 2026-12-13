@@ -64,8 +64,11 @@ Deno.serve(async (req: Request) => {
         ? Number(order.deposit_amount || 0)
         : Number(order.total || 0);
     const submittedAmount = Number(body.payment_amount);
-    if (!Number.isFinite(submittedAmount) || submittedAmount <= 0 ||
-        Math.abs(submittedAmount - expectedAmount) > 0.01) {
+    const firstDepositPayment = order.deposit_required === true && order.payment_status !== "partially_paid";
+    const amountIsValid = firstDepositPayment
+      ? submittedAmount >= expectedAmount && submittedAmount <= Number(order.total || 0)
+      : Math.abs(submittedAmount - expectedAmount) <= 0.01;
+    if (!Number.isFinite(submittedAmount) || submittedAmount <= 0 || !amountIsValid) {
       return json({ error: "PAYMENT_AMOUNT_MISMATCH", expected_amount: expectedAmount }, 400);
     }
 
