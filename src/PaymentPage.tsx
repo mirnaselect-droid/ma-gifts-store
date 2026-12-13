@@ -96,7 +96,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
       <div className="ma-payment-intro"><span>STEP 2 · PAYMENT</span><h1>اختاري طريقة الدفع</h1><p>حوّلي المبلغ مباشرة إلى حساب أو محفظة المتجر. بعد التحويل، ارفعي صورة الإيصال هنا. هيتسجل الإيصال مع رقم الطلب وتفاصيله في لوحة الإدارة لمراجعته قبل اعتماد الدفع.</p></div>
       <section className="ma-payment-summary"><div><small>رقم الطلب</small><strong>{order?.order_number || '—'}</strong></div><div><small>{order?.deposit_required && Number(order?.payment_amount_confirmed||0)===0?'الدفعة المقدمة المطلوبة':'المبلغ المطلوب تحويله'}</small><strong>{amount} {order?.currency || 'EGP'}</strong></div></section>
       {order?.deposit_required && <p className="ma-payment-note">إجمالي الطلب: {Number(order.total||0).toLocaleString('en-US')} {order.currency||'EGP'} · المقدم 40% · المتبقي: {Number(order.balance_due_amount||0).toLocaleString('en-US')} {order.currency||'EGP'} · آخر موعد للسداد: {order.balance_due_date||'—'}</p>}
-      <label className="ma-payment-amount-entry">المبلغ الذي حولتيه فعليًا
+      <label className="ma-payment-amount-entry">المبلغ الذي تم تحويله فعليًا
         <input type="number" min="0.01" step="0.01" value={paymentAmount} onChange={e=>setPaymentAmount(e.target.value)} required />
         <small>لازم يطابق مبلغ الدفعة المطلوب الموضح أعلى الصفحة.</small>
       </label>
