@@ -209,17 +209,17 @@ function App(){
  const isOriginalMirrorOrder=cartItems.length>0&&cartItems.every(item=>['original','mirror'].includes(String(item.product.selected_quality||'').trim().toLowerCase()))
  const isThresholdFreeShipping=currentStoreCurrency==='EGP'&&cartSubtotal>=5500
  const isFreeShippingOrder=isOriginalMirrorOrder||isThresholdFreeShipping
+ const selectedCountryConfig=shippingConfig.countries?.[shipping.country]||null
+ const selectedAreaConfig=selectedCountryConfig?.areas?.[shipping.governorate]||null
+ // Shipping fees and delivery windows are loaded from owner-managed Supabase settings; country currency must match every cart item before checkout.
+ // Preview branch mirrors main for review; production deployments remain disabled.
+ const currentShippingFee=isFreeShippingOrder?0:Number(selectedAreaConfig?.fee??shippingConfig.fees?.[shipping.governorate]??0)
  const deliveryDaysAhead=deliveryDate?Math.floor((new Date(deliveryDate+'T12:00:00').getTime()-new Date(new Date().toDateString()+'T12:00:00').getTime())/86400000):0
  const isDepositEligible=!!deliveryDate&&deliveryDaysAhead>7
  const checkoutGrandTotal=Math.max(0,cartSubtotal+currentShippingFee-couponDiscount)
  const depositPreview=Math.round(checkoutGrandTotal*0.4*100)/100
  const minimumDeliveryDate=(()=>{const d=new Date();d.setDate(d.getDate()+Math.max(3,Number(selectedAreaConfig?.min_days)||3));return d.toLocaleDateString('en-CA')})()
  const latestBalanceDate=deliveryDate?(()=>{const d=new Date(deliveryDate+'T12:00:00');d.setDate(d.getDate()-3);return d.toLocaleDateString('en-CA')})():''
- const selectedCountryConfig=shippingConfig.countries?.[shipping.country]||null
- const selectedAreaConfig=selectedCountryConfig?.areas?.[shipping.governorate]||null
- // Shipping fees and delivery windows are loaded from owner-managed Supabase settings; country currency must match every cart item before checkout.
- // Preview branch mirrors main for review; production deployments remain disabled.
- const currentShippingFee=isFreeShippingOrder?0:Number(selectedAreaConfig?.fee??shippingConfig.fees?.[shipping.governorate]??0)
  const currentShippingCurrency=selectedAreaConfig?.currency||selectedCountryConfig?.currency||'EGP'
  const cartCurrencyMatchesCountry=cartItems.length>0&&cartItems.every(item=>!!getPriceRange(item.product,item.product.selected_quality,String(currentShippingCurrency).toUpperCase()))
  const supportedCountries=Object.entries(shippingConfig.countries||{}).filter(([,v]:any)=>v?.enabled!==false)
