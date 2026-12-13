@@ -13,7 +13,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
   const [receiptPath, setReceiptPath] = useState('')
   const [receiptName, setReceiptName] = useState('')
   const [receiptBusy, setReceiptBusy] = useState(false)
-  const expectedAmount = Number(order?.payment_status === 'partially_paid' ? Math.max(0, Number(order?.total||0)-Number(order?.payment_amount_confirmed||0)) : (order?.payment_due_amount ?? (order?.deposit_required ? order?.deposit_amount : order?.total)) ?? 0)
+  const expectedAmount = Number(Number(order?.payment_amount_confirmed||0)>0 ? Math.max(0, Number(order?.total||0)-Number(order?.payment_amount_confirmed||0)) : (order?.payment_due_amount ?? (order?.deposit_required ? order?.deposit_amount : order?.total)) ?? 0)
   const [paymentAmount, setPaymentAmount] = useState(String(expectedAmount))
   const payments = settings?.payments || {}
   const wallets = settings?.wallets || {}
