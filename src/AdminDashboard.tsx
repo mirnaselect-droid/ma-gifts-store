@@ -94,7 +94,49 @@ export default function AdminDashboard({onClose,email}:Props){
    setDiagnosticAt(new Date().toLocaleString('ar-EG'))
   }finally{setDiagnosticBusy(false)}
  }
- const answerAssistantQuestion=()=>{const q=assistantQuestion.trim().toLowerCase();if(!q)return;const pending=orders.filter(o=>['pending','confirmed','processing','shipped'].includes(o.status));const paid=orders.filter(o=>o.payment_status==='paid');const unpaid=orders.filter(o=>o.payment_status==='pending');const low=products.filter(p=>p.track_inventory&&p.stock_quantity>0&&p.stock_quantity<=5);const out=products.filter(p=>p.track_inventory&&p.stock_quantity===0);if(/طلب|طلبات|order/.test(q))setAssistantAnswer('إجمالي الطلبات المحمّلة: '+orders.length+'، قيد التنفيذ: '+pending.length+'، تم تسليمها: '+orders.filter(o=>o.status==='delivered').length+'.');else if(/دفع|مدفوع|تحويل|payment/.test(q))setAssistantAnswer('طلبات مدفوعة: '+paid.length+'، بانتظار مراجعة الدفع: '+unpaid.length+'. لا يتم تأكيد أي تحويل تلقائيًا.');else if(/مخزون|كمية|نفد|ناقص|stock/.test(q))setAssistantAnswer('مخزون منخفض (5 أو أقل): '+low.length+'، نفد المخزون: '+out.length+'. '+[...low,...out].slice(0,10).map(p=>(p.name_ar||p.name_en)+' ('+p.stock_quantity+')').join('، '));else{const found=products.filter(p=>(p.name_ar||'').toLowerCase().includes(q)||(p.name_en||'').toLowerCase().includes(q)||(p.sku||'').toLowerCase().includes(q));setAssistantAnswer(found.length?found.slice(0,10).map(p=>(p.name_ar||p.name_en)+' — '+p.price+' '+p.currency+' — '+(p.track_inventory?'المخزون '+p.stock_quantity:'المخزون غير متتبّع')).join('\n'):'أقدر أراجع الطلبات والدفع والمخزون أو أبحث عن منتج بالاسم أو SKU. البيانات من لوحة الإدارة المحمّلة حاليًا فقط.')}}
+ const answerAssistantQuestion=()=>{
+  const raw=assistantQuestion.trim()
+  const q=raw.toLocaleLowerCase('ar-EG')
+  if(!q)return
+  const normalizeDigits=(value:string)=>value.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+  const normalized=normalizeDigits(q)
+  const digits=normalized.replace(/\\D/g,'')
+  const pending=orders.filter(o=>['pending','confirmed','processing','shipped'].includes(o.status))
+  const paid=orders.filter(o=>o.payment_status==='paid')
+  const awaitingReview=orders.filter(o=>o.payment_status==='pending')
+  const unpaid=orders.filter(o=>o.payment_status==='unpaid')
+  const refunded=orders.filter(o=>o.payment_status==='refunded')
+  const low=products.filter(p=>p.track_inventory&&p.stock_quantity>0&&p.stock_quantity<=5)
+  const out=products.filter(p=>p.track_inventory&&p.stock_quantity===0)
+  const orderIntent=/طلب|طلبات|اوردر|order|شحن|شحنة|عميل|زبون/.test(q)
+  const paymentIntent=/دفع|مدفوع|تحويل|إيصال|ايصال|مراجعة الدفع|payment/.test(q)
+  const stockIntent=/مخزون|كمية|نفد|ناقص|stock/.test(q)
+  const productIntent=/منتج|منتجات|سعر|sku|product/.test(q)
+  const matchedOrder=orders.find(o=>
+   (digits.length>=3&&normalizeDigits(o.order_number||'').replace(/\\D/g,'').includes(digits))||
+   (normalized.length>=4&&normalizeDigits(o.order_number||'').toLocaleLowerCase('ar-EG').includes(normalized))||
+   (digits.length>=7&&normalizeDigits(o.customer_phone||'').replace(/\\D/g,'').includes(digits))||
+   (q.length>=3&&(o.customer_name||'').toLocaleLowerCase('ar-EG').includes(q))
+  )
+  if(matchedOrder&&(orderIntent||digits.length>=3)){
+   const o=matchedOrder
+   const statusLabels:Record<string,string>={pending:'تم استلام الطلب',confirmed:'تم تأكيد الطلب',processing:'قيد الإعداد والتغليف',shipped:'خرج للشحن',delivered:'تم التسليم',cancelled:'ملغي'}
+   const paymentLabels:Record<string,string>={unpaid:'لم يتم الدفع',pending:'بانتظار مراجعة التحويل',paid:'تم التحقق من الدفع',refunded:'تم رد المبلغ'}
+   const lines=orderItems[o.id]||[]
+   const contents=lines.length?lines.map(line=>'• '+line.product_name+' × '+line.quantity+(line.quality?' — '+line.quality:'')+' — '+Number(line.line_total||0).toLocaleString('en-US')+' '+o.currency).join('\\n'):'تفاصيل المنتجات غير متاحة ضمن البيانات المحمّلة.'
+   setAssistantAnswer('تفاصيل الطلب '+o.order_number+'\\nالعميل: '+o.customer_name+'\\nالهاتف: '+o.customer_phone+'\\nحالة الطلب: '+(statusLabels[o.status]||o.status)+'\\nحالة الدفع: '+(paymentLabels[o.payment_status]||o.payment_status)+'\\nالإجمالي: '+Number(o.total||0).toLocaleString('en-US')+' '+o.currency+'\\nطريقة الدفع: '+o.payment_method+'\\nالإيصال: '+(o.payment_receipt_path?'مرفق — افتحي الطلب من قسم المدفوعات لمراجعته':'غير مرفق')+'\\nالشحن: '+([o.city,o.shipping_address].filter(Boolean).join('، ')||'لا يوجد عنوان ضمن البيانات المحمّلة')+'\\nتاريخ الطلب: '+new Date(o.created_at).toLocaleString('ar-EG')+'\\nمحتويات الطلب:\\n'+contents)
+  }else if(orderIntent){
+   setAssistantAnswer('ملخص الطلبات المحمّلة: '+orders.length+' إجماليًا، '+pending.length+' قيد التنفيذ، '+orders.filter(o=>o.status==='delivered').length+' تم تسليمها، '+orders.filter(o=>o.status==='cancelled').length+' ملغاة.\\nللبحث عن طلب محدد اكتبي رقم الطلب أو اسم العميل أو رقم هاتفه.')
+  }else if(paymentIntent){
+   setAssistantAnswer('ملخص حالات الدفع: '+paid.length+' مدفوع تم التحقق منه، '+awaitingReview.length+' بانتظار مراجعة التحويل، '+unpaid.length+' لم يتم دفعها، '+refunded.length+' تم رد مبلغها.\\nلا يتم اعتماد أي تحويل تلقائيًا.')
+  }else if(stockIntent){
+   setAssistantAnswer('مخزون منخفض (5 أو أقل): '+low.length+'، نفد المخزون: '+out.length+'.\\n'+[...low,...out].slice(0,15).map(p=>(p.name_ar||p.name_en)+' ('+p.stock_quantity+')').join('\\n'))
+  }else{
+   const found=products.filter(p=>(p.name_ar||'').toLocaleLowerCase('ar-EG').includes(q)||(p.name_en||'').toLowerCase().includes(q)||(p.sku||'').toLowerCase().includes(q))
+   if(found.length)setAssistantAnswer(found.slice(0,10).map(p=>(p.name_ar||p.name_en)+' — '+p.price+' '+p.currency+' — '+(p.track_inventory?'المخزون '+p.stock_quantity:'المخزون غير متتبّع')).join('\\n'))
+   else setAssistantAnswer(productIntent?'لم أجد منتجًا مطابقًا في المنتجات المحمّلة. جرّبي الاسم أو SKU.':'أقدر أراجع الطلبات والدفع والمخزون أو أبحث عن منتج بالاسم أو SKU. للبحث عن طلب محدد اكتبي رقم الطلب أو اسم العميل أو هاتفه.')
+  }
+ }
  const current=items.find(x=>x[0]===active)??items[0],Icon=current[2]
  const load=async()=>{
   if(!supabase){setMessage('الاتصال بقاعدة البيانات غير متاح في هذه النسخة.');return}
