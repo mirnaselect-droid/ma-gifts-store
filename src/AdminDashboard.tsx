@@ -15,7 +15,7 @@ export default function AdminDashboard({onClose,email}:Props){
  const [active,setActive]=useState('dashboard'),[mobileNav,setMobileNav]=useState(false),[period,setPeriod]=useState('الشهر')
  const [products,setProducts]=useState<Product[]>([]),[categories,setCategories]=useState<Category[]>([]),[orders,setOrders]=useState<Order[]>([]),[orderItems,setOrderItems]=useState<Record<string,{id:string;order_id:string;product_name:string;quantity:number;unit_price:number;line_total:number;quality?:string|null;quality_snapshot?:Record<string,any>|null;product_snapshot?:Record<string,any>|null}[]>>({})
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[query,setQuery]=useState(''),[orderQuery,setOrderQuery]=useState('')
- const [productForm,setProductForm]=useState<Partial<Product>|null>(null),[categoryForm,setCategoryForm]=useState<Partial<Category>|null>()
+ const [productForm,setProductForm]=useState<Partial<Product>|null>(null),[categoryForm,setCategoryForm]=useState<Partial<Category>|null>(null)
  const productFormRef=useRef<HTMLFormElement|null>(null)
  useEffect(()=>{if(!productForm)return;const frame=window.requestAnimationFrame(()=>productFormRef.current?.scrollIntoView({behavior:'smooth',block:'start'}));return()=>window.cancelAnimationFrame(frame)},[Boolean(productForm),productForm?.id])
  const [settings,setSettings]=useState<Record<string,any>>({}),[coupons,setCoupons]=useState<any[]>([]),[reviews,setReviews]=useState<any[]>([]),[couponForm,setCouponForm]=useState<any>({code:'',description:'',discount_type:'percent',discount_value:10,currency:'EGP',minimum_order:0,usage_limit:'',starts_at:'',ends_at:'',is_active:false})
