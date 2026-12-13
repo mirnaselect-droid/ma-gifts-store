@@ -207,7 +207,7 @@ function App(){
  const cartSubtotal=cartItems.reduce((sum,item)=>sum+getProductPrice(item.product,item.product.selected_quality)*item.quantity,0)
  useEffect(()=>{setCouponDiscount(0);setCouponMessage('')},[cartSubtotal,currentStoreCurrency])
  const isOriginalMirrorOrder=cartItems.length>0&&cartItems.every(item=>['original','mirror'].includes(String(item.product.selected_quality||'').trim().toLowerCase()))
- const isThresholdFreeShipping=currentStoreCurrency==='EGP'&&cartSubtotal>=5500
+ const isThresholdFreeShipping=shipping.country==='EG'&&currentStoreCurrency==='EGP'&&cartSubtotal>=5500
  const isFreeShippingOrder=isOriginalMirrorOrder||isThresholdFreeShipping
  const selectedCountryConfig=shippingConfig.countries?.[shipping.country]||null
  const selectedAreaConfig=selectedCountryConfig?.areas?.[shipping.governorate]||null
