@@ -70,3 +70,4 @@ document.getElementById('copy').addEventListener('click',async()=>{try{await nav
 document.getElementById('share').addEventListener('click',async()=>{if(navigator.share){try{await navigator.share({title:'M&A Gifts',text:'Made with Love, Just for You',url:location.href});}catch(e){}}else{try{await navigator.clipboard.writeText(location.href);statusEl.textContent='تم نسخ الرابط لمشاركته';}catch(e){statusEl.textContent='يمكنك نسخ الرابط من شريط العنوان';}}});
 </script>
 </body></html>
+<!-- standalone social-links deployment -->
