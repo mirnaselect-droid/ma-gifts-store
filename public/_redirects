@@ -1,0 +1,3 @@
+/social/ https://ma-gifts-social-media.pages.dev/ 301
+/social https://ma-gifts-social-media.pages.dev/ 301
+/social/* https://ma-gifts-social-media.pages.dev/:splat 301
