@@ -7,6 +7,7 @@ type Method = 'instapay' | 'orange_cash' | 'vodafone_cash' | 'etisalat_cash' | '
 
 export default function PaymentPage({ order, settings, onComplete, onBack }: Props) {
   const [method, setMethod] = useState<Method | ''>('')
+  const [paymentAmount, setPaymentAmount] = useState(String(order?.deposit_required && Number(order?.deposit_amount) > 0 ? order.deposit_amount : order?.total || ''))
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [copied, setCopied] = useState('')
@@ -27,7 +28,8 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
   const instapayReady = payments.instapay_enabled !== false && !!(payments.instapay_handle || payments.instapay_url || payments.instapay_handles?.length)
   const bankReady = !!payments.bank_account_number
   const selectedWallet = walletMethods.find(x => x.id === method)
-  const amount = Number(order?.total || 0).toLocaleString('en-US')
+  const totalAmount = Number(order?.total || 0)
+  const amount = Number(paymentAmount || 0).toLocaleString('en-US')
   const businessWhatsapp = String(settings?.contact?.whatsapp || '').replace(/\D/g, '')
   const copyValue = async (value: string, key: string) => {
     try {
@@ -68,7 +70,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
     if (!receiptPath) { setMessage('ارفعي صورة إيصال التحويل قبل إرسال تأكيد الدفع.'); return }
     setBusy(true)
     try {
-      const { error } = await supabase.functions.invoke('submit-payment', { body: { order_id: order.id, payment_method: method, payment_receipt_path: receiptPath } })
+      const { error } = await supabase.functions.invoke('submit-payment', { body: { order_id: order.id, payment_method: method, payment_receipt_path: receiptPath, payment_amount: Number(paymentAmount) } })
       if (error) {
         let detail = ''
         try { const response = (error as any).context as Response | undefined; if (response) detail = String((await response.clone().json())?.error || '') } catch {}
@@ -78,6 +80,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
           PAYMENT_ALREADY_CLOSED: 'حالة الدفع للطلب ده اتقفلت بالفعل.',
           ORDER_CANCELLED: 'الطلب ده ملغي بالفعل. تواصلي مع المتجر للمساعدة.',
           RECEIPT_NOT_FOUND: 'صورة الإيصال مش موجودة. ارفعيها مرة تانية.',
+          PAYMENT_AMOUNT_MISMATCH: 'راجعي مبلغ التحويل؛ لازم يكون أكبر من صفر ومايزيدش عن المبلغ المتبقي على الطلب.'
           INVALID_RECEIPT: 'بيانات صورة الإيصال غير صحيحة. ارفعي الصورة مرة تانية.',
         }
         throw new Error(messages[detail] || 'تعذر تسجيل تأكيدك. حاولي مرة أخرى.')
@@ -105,6 +108,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
           <strong className="ma-payment-amount">{amount} {order?.currency || 'EGP'}</strong>
           {method === 'instapay' && <><p>اضغطي على الرابط لفتح InstaPay واتبعي خطوات التحويل. هتراجعي المبلغ قبل التأكيد داخل تطبيقك.</p>{payments.instapay_url && <a className="ma-payment-open-link" href={payments.instapay_url} target="_blank" rel="noreferrer"><ExternalLink size={16}/> فتح رابط InstaPay</a>}{(payments.instapay_handles || [payments.instapay_handle]).filter(Boolean).map((handle: string, i: number) => <div className="ma-payment-copy-row" key={i}><strong>{handle}</strong><button type="button" onClick={() => copyValue(handle,'ipa'+i)}><Copy size={14}/>{copied==='ipa'+i?'تم النسخ':'نسخ المعرّف'}</button></div>)}</>}
           {selectedWallet && <><p>انسخي رقم المحفظة، وبعدها افتحي تطبيق المحفظة اللي بتستخدميه واختاري تحويل أموال. تقدري تحولي من أي محفظة مصرية إلى الرقم ده.</p>{selectedWallet.numbers.map((n, i) => <div className="ma-payment-copy-row" key={i}><strong>{n}</strong><button type="button" onClick={() => copyValue(n,'wallet'+i)}><Copy size={14}/>{copied==='wallet'+i?'تم النسخ':'نسخ الرقم'}</button></div>)}</>}
+          <div className="ma-payment-amount-entry" style={{margin:'16px 0',padding:14,border:'1px solid #d8c7ce',borderRadius:12}}><label htmlFor="ma-payment-amount" style={{display:'block',fontWeight:700,marginBottom:8}}>المبلغ اللي حوّلتيه فعليًا ({order?.currency || 'EGP'})</label><input id="ma-payment-amount" type="number" min="0.01" max={Math.max(0,totalAmount-Number(order?.payment_amount_confirmed||0))} step="0.01" required value={paymentAmount} onChange={e=>setPaymentAmount(e.target.value)} style={{width:'100%',padding:12,border:'1px solid #cdbbc3',borderRadius:8}}/><small>ممكن تسجلي تحويل جزئي. المبلغ هيفضل قيد المراجعة لحد ما المتجر يتأكد من وصوله.</small></div>
           {method === 'bank_transfer' && <><p>بيانات الحساب البنكي:</p>{payments.bank_account_name && <strong>اسم صاحب الحساب: {payments.bank_account_name}</strong>}<strong>رقم الحساب: {payments.bank_account_number}</strong>{payments.bank_name && <strong>البنك: {payments.bank_name}</strong>}{payments.iban && <strong>IBAN: {payments.iban}</strong>}</>}
           <div className="ma-payment-receipt" style={{margin:'18px 0',padding:16,border:'1px solid #d8c7ce',borderRadius:14,background:'#fffafc'}}>
             <h3 style={{marginTop:0}}>إرفاق صورة إيصال التحويل <span style={{color:'#a33'}}>*</span></h3>
