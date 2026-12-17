@@ -161,7 +161,7 @@ function App(){
   const savedId=localStorage.getItem('ma-current-payment-order')
   if(!savedId)return
   let alive=true
-  supabase.from('orders').select('id,order_number,total,currency,payment_status,status').eq('id',savedId).eq('user_id',session.user.id).maybeSingle().then(({data})=>{if(alive&&data)setPaymentOrder(data)})
+  supabase.from('orders').select('id,order_number,total,currency,payment_status,status,deposit_required,deposit_amount,balance_due_amount,balance_due_date,payment_amount_confirmed,delivery_scheduled_date').eq('id',savedId).eq('user_id',session.user.id).maybeSingle().then(({data})=>{if(alive&&data)setPaymentOrder(data)})
   return()=>{alive=false}
  },[currentPath,session?.user?.id,paymentOrder])
  const displayProducts=products
