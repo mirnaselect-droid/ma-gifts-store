@@ -9,6 +9,35 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: corsHeaders });
 
+const MAKE_WEBHOOK_URL = "https://hook.eu1.make.com/m12bef0viy0m5i0duarc7ot8lqxfudya";
+
+async function notifyMake(eventType: string, orderId: string | null, fallback: unknown = null) {
+  const apiKey = Deno.env.get("MAKE_WEBHOOK_API_KEY");
+  if (!apiKey) {
+    console.warn("Make notification skipped: MAKE_WEBHOOK_API_KEY is not configured");
+    return;
+  }
+  try {
+    const url = Deno.env.get("SUPABASE_URL");
+    const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    const serviceKey = secretKeys.default;
+    let order: unknown = fallback;
+    if (url && serviceKey && orderId) {
+      const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { data } = await admin.from("orders").select("*, order_items(*)").eq("id", orderId).maybeSingle();
+      if (data) order = data;
+    }
+    const response = await fetch(MAKE_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-make-apikey": apiKey },
+      body: JSON.stringify({ event_type: eventType, order_id: orderId, order, emitted_at: new Date().toISOString() }),
+    });
+    if (!response.ok) console.error("Make notification failed:", response.status, await response.text());
+  } catch (error) {
+    console.error("Make notification error:", error);
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
@@ -48,18 +77,13 @@ Deno.serve(async (req: Request) => {
       typeof item.product_id !== "string" ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.product_id)
     );
-    if (hasInvalidProductId) {
-      return json({ error: "INVALID_CART_ITEM", detail: "INVALID_PRODUCT_ID" }, 400);
-    }
+    if (hasInvalidProductId) return json({ error: "INVALID_CART_ITEM", detail: "INVALID_PRODUCT_ID" }, 400);
     const hasInvalidQuantity = items.some((item: { quantity: unknown }) =>
-      !Number.isInteger(Number(item.quantity)) ||
-      Number(item.quantity) < 1 || Number(item.quantity) > 20
+      !Number.isInteger(Number(item.quantity)) || Number(item.quantity) < 1 || Number(item.quantity) > 20
     );
     if (hasInvalidQuantity) return json({ error: "INVALID_CART_ITEM", detail: "INVALID_QUANTITY" }, 400);
 
-    const admin = createClient(url, secretKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data, error } = await admin.rpc("create_customer_order_with_coupon_secure", {
       p_user_id: userData.user.id,
       p_customer_name: body.customer_name,
@@ -88,6 +112,17 @@ Deno.serve(async (req: Request) => {
       return json({ error: "ORDER_CREATION_FAILED" }, 500);
     }
     const createdOrder = Array.isArray(data) ? data[0] : data;
+    const testAccountIds = ["ca25b39f-e480-461a-860b-4635ff42197e","10d5a5d4-be1f-4bb3-9882-695d452e7691"];
+    if (testAccountIds.includes(userData.user.id) && createdOrder?.id) {
+      const { error: testFlagError } = await admin.from("orders").update({
+        is_test_order: true, status: "pending", payment_status: "unpaid",
+        payment_amount_confirmed: 0, payment_amount_submitted: null,
+      }).eq("id", createdOrder.id).eq("user_id", userData.user.id);
+      if (testFlagError) {
+        console.error("Could not mark owner test order:", testFlagError.message);
+        return json({ error: "TEST_ORDER_SETUP_FAILED" }, 500);
+      }
+    }
     await notifyMake("order_created", createdOrder?.id ?? null, createdOrder);
     return json({ order: data });
   } catch (error) {
