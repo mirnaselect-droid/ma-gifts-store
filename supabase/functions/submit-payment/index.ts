@@ -9,6 +9,36 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: corsHeaders });
 
+const MAKE_WEBHOOK_URL = "https://hook.eu1.make.com/m12bef0viy0m5i0duarc7ot8lqxfudya";
+async function notifyMake(eventType: string, orderId: string | null, fallback: unknown = null) {
+  const apiKey = Deno.env.get("MAKE_WEBHOOK_API_KEY");
+  if (!apiKey) {
+    console.warn("Make notification skipped: MAKE_WEBHOOK_API_KEY is not configured");
+    return;
+  }
+  try {
+    const url = Deno.env.get("SUPABASE_URL");
+    const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    const serviceKey = secretKeys.default;
+    let order: unknown = fallback;
+    if (url && serviceKey && orderId) {
+      const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { data } = await admin.from("orders").select("*, order_items(*)").eq("id", orderId).maybeSingle();
+      if (data) order = data;
+    }
+    const response = await fetch(MAKE_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-make-apikey": apiKey },
+      body: JSON.stringify({ event_type: eventType, order_id: orderId, order, emitted_at: new Date().toISOString() }),
+    });
+    if (!response.ok) {
+      console.error("Make notification failed:", response.status, await response.text());
+    }
+  } catch (error) {
+    console.error("Make notification error:", error);
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
@@ -53,11 +83,24 @@ Deno.serve(async (req: Request) => {
 
     const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: order, error: orderError } = await admin.from("orders")
-      .select("id,user_id,payment_status,status")
+      .select("id,user_id,payment_status,status,total,deposit_required,deposit_amount,payment_amount_confirmed")
       .eq("id", orderId).eq("user_id", userData.user.id).maybeSingle();
     if (orderError || !order) return json({ error: "ORDER_NOT_FOUND" }, 404);
     if (["paid", "refunded"].includes(order.payment_status)) return json({ error: "PAYMENT_ALREADY_CLOSED" }, 409);
     if (order.status === "cancelled") return json({ error: "ORDER_CANCELLED" }, 409);
+    const hasConfirmedPayment = Number(order.payment_amount_confirmed || 0) > 0;
+    const outstandingAmount = Math.max(0, Number(order.total || 0) - Number(order.payment_amount_confirmed || 0));
+    const minimumDeposit = order.deposit_required === true && !hasConfirmedPayment
+      ? Number(order.deposit_amount || 0)
+      : 0;
+    const submittedAmount = Number(body.payment_amount);
+    const amountIsValid = Number.isFinite(submittedAmount) &&
+      submittedAmount > 0 &&
+      submittedAmount <= outstandingAmount + 0.01 &&
+      submittedAmount + 0.01 >= minimumDeposit;
+    if (!amountIsValid) {
+      return json({ error: "PAYMENT_AMOUNT_MISMATCH", minimum_amount: minimumDeposit, outstanding_amount: outstandingAmount }, 400);
+    }
 
     const { data: setting, error: settingError } = await admin.from("store_settings")
       .select("value").eq("key", "storefront").maybeSingle();
@@ -91,6 +134,7 @@ Deno.serve(async (req: Request) => {
       payment_receipt_path: receiptPath,
       payment_receipt_uploaded_at: now,
       payment_submitted_at: now,
+      payment_amount_submitted: submittedAmount,
       payment_status: "pending",
       updated_at: now,
     }).eq("id", orderId).eq("user_id", userData.user.id);
@@ -98,6 +142,7 @@ Deno.serve(async (req: Request) => {
       console.error("Payment confirmation update failed:", updateError.message);
       return json({ error: "PAYMENT_SUBMISSION_FAILED" }, 500);
     }
+    await notifyMake("payment_submitted", orderId, { order_id: orderId, payment_status: "pending", payment_method: method, payment_amount_submitted: submittedAmount, payment_reference: reference || null, payment_receipt_path: receiptPath });
     return json({ success: true, payment_status: "pending", receipt_received: true });
   } catch (error) {
     console.error("Payment confirmation error:", error);
