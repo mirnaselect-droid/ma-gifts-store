@@ -80,7 +80,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
           PAYMENT_ALREADY_CLOSED: 'حالة الدفع للطلب ده اتقفلت بالفعل.',
           ORDER_CANCELLED: 'الطلب ده ملغي بالفعل. تواصلي مع المتجر للمساعدة.',
           RECEIPT_NOT_FOUND: 'صورة الإيصال مش موجودة. ارفعيها مرة تانية.',
-          PAYMENT_AMOUNT_MISMATCH: 'راجعي مبلغ التحويل؛ لازم يكون أكبر من صفر ومايزيدش عن المبلغ المتبقي على الطلب.'
+          PAYMENT_AMOUNT_MISMATCH: 'راجعي مبلغ التحويل؛ لازم يكون أكبر من صفر ومايزيدش عن المبلغ المتبقي على الطلب.',
           INVALID_RECEIPT: 'بيانات صورة الإيصال غير صحيحة. ارفعي الصورة مرة تانية.',
         }
         throw new Error(messages[detail] || 'تعذر تسجيل تأكيدك. حاولي مرة أخرى.')
