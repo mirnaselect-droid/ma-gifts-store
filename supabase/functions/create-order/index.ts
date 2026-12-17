@@ -72,6 +72,10 @@ Deno.serve(async (req: Request) => {
       p_payment_method: body.payment_method,
       p_items: items,
       p_coupon_code: typeof body.coupon_code === "string" ? body.coupon_code.trim() : null,
+      p_delivery_date: body.delivery_date || null,
+      p_use_deposit: body.use_deposit === true,
+      p_balance_due_date: body.balance_due_date || null,
+      p_deposit_amount: body.deposit_amount == null ? null : Number(body.deposit_amount),
     });
 
     if (error) {
@@ -79,6 +83,7 @@ Deno.serve(async (req: Request) => {
       console.error("Order creation rejected:", message);
       if (message.includes("OUT_OF_STOCK")) return json({ error: "OUT_OF_STOCK" }, 409);
       if (message.includes("PRODUCT_UNAVAILABLE")) return json({ error: "PRODUCT_UNAVAILABLE" }, 409);
+      if (message.includes("DELIVERY_DATE_TOO_SOON") || message.includes("DEPOSIT_NOT_ALLOWED") || message.includes("INVALID_BALANCE_DUE_DATE") || message.includes("INVALID_DEPOSIT_AMOUNT")) return json({ error: message.split(":")[0] }, 400);
       if (message.includes("INVALID_") || message.includes("MIXED_CURRENCIES") || message.includes("COUNTRY_CURRENCY_MISMATCH") || message.includes("COUNTRY_UNAVAILABLE") || message.includes("COUPON_")) return json({ error: "INVALID_ORDER", detail: message }, 400);
       return json({ error: "ORDER_CREATION_FAILED" }, 500);
     }
