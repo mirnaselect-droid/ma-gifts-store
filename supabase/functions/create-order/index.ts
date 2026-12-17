@@ -27,10 +27,42 @@ async function notifyMake(eventType: string, orderId: string | null, fallback: u
       const { data } = await admin.from("orders").select("*, order_items(*)").eq("id", orderId).maybeSingle();
       if (data) order = data;
     }
+    const orderRecord = (order && typeof order === "object" ? order : {}) as Record<string, unknown>;
+    const paymentStatus = String(orderRecord.payment_status ?? "pending");
+    const paymentStatusLabelAr = paymentStatus === "paid"
+      ? "تم تأكيد الدفع"
+      : paymentStatus === "pending"
+        ? "إثبات الدفع قيد المراجعة"
+        : paymentStatus === "partially_paid"
+          ? "تم تسجيل دفعة جزئية وباقي مبلغ مستحق"
+          : "في انتظار الدفع";
+    const expectedArrival = orderRecord.estimated_delivery_date ?? orderRecord.delivery_scheduled_date ?? null;
+    const customerNotification = {
+      recipient_phone: orderRecord.customer_phone ?? null,
+      customer_name: orderRecord.customer_name ?? null,
+      order_number: orderRecord.order_number ?? null,
+      total: orderRecord.total ?? null,
+      currency: orderRecord.currency ?? "EGP",
+      payment_status: paymentStatus,
+      payment_status_ar: paymentStatusLabelAr,
+      expected_arrival_date: expectedArrival,
+      contact_whatsapp: "+201288089942",
+      message_rule: "Send only from the M&A Gifts business WhatsApp number. Never use the owner's personal number for customer communication.",
+    };
+    const ownerNotification = {
+      recipient_phone: "+201210597683",
+      order_number: orderRecord.order_number ?? null,
+      customer_name: orderRecord.customer_name ?? null,
+      total: orderRecord.total ?? null,
+      currency: orderRecord.currency ?? "EGP",
+      payment_status: paymentStatus,
+      is_test_order: orderRecord.is_test_order === true,
+      message_rule: "Internal notification only. Never contact customers from this number.",
+    };
     const response = await fetch(MAKE_WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-make-apikey": apiKey },
-      body: JSON.stringify({ event_type: eventType, order_id: orderId, order, emitted_at: new Date().toISOString() }),
+      body: JSON.stringify({ event_type: eventType, order_id: orderId, order, customer_notification: customerNotification, owner_notification: ownerNotification, emitted_at: new Date().toISOString() }),
     });
     if (!response.ok) console.error("Make notification failed:", response.status, await response.text());
   } catch (error) {
