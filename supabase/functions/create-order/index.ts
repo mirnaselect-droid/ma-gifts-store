@@ -87,7 +87,9 @@ Deno.serve(async (req: Request) => {
       if (message.includes("INVALID_") || message.includes("MIXED_CURRENCIES") || message.includes("COUNTRY_CURRENCY_MISMATCH") || message.includes("COUNTRY_UNAVAILABLE") || message.includes("COUPON_")) return json({ error: "INVALID_ORDER", detail: message }, 400);
       return json({ error: "ORDER_CREATION_FAILED" }, 500);
     }
-    const createdOrder = Array.isArray(data) ? data[0] : data;\n    await notifyMake("order_created", createdOrder?.id ?? null, createdOrder);\n    return json({ order: data });
+    const createdOrder = Array.isArray(data) ? data[0] : data;
+    await notifyMake("order_created", createdOrder?.id ?? null, createdOrder);
+    return json({ order: data });
   } catch (error) {
     console.error("Order function error:", error);
     return json({ error: "INVALID_REQUEST" }, 400);
