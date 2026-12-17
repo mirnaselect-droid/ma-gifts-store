@@ -13,6 +13,8 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
   const [receiptPath, setReceiptPath] = useState('')
   const [receiptName, setReceiptName] = useState('')
   const [receiptBusy, setReceiptBusy] = useState(false)
+  const expectedAmount = Number(Number(order?.payment_amount_confirmed||0)>0 ? Math.max(0, Number(order?.total||0)-Number(order?.payment_amount_confirmed||0)) : (order?.payment_due_amount ?? (order?.deposit_required ? order?.deposit_amount : order?.total)) ?? 0)
+  const [paymentAmount, setPaymentAmount] = useState(String(expectedAmount))
   const payments = settings?.payments || {}
   const wallets = settings?.wallets || {}
   const walletMethods = useMemo(() => {
@@ -27,7 +29,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
   const instapayReady = payments.instapay_enabled !== false && !!(payments.instapay_handle || payments.instapay_url || payments.instapay_handles?.length)
   const bankReady = !!payments.bank_account_number
   const selectedWallet = walletMethods.find(x => x.id === method)
-  const amount = Number(order?.total || 0).toLocaleString('en-US')
+  const amount = expectedAmount.toLocaleString('en-US')
   const businessWhatsapp = String(settings?.contact?.whatsapp || '').replace(/\D/g, '')
   const copyValue = async (value: string, key: string) => {
     try {
@@ -68,7 +70,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
     if (!receiptPath) { setMessage('ارفعي صورة إيصال التحويل قبل إرسال تأكيد الدفع.'); return }
     setBusy(true)
     try {
-      const { error } = await supabase.functions.invoke('submit-payment', { body: { order_id: order.id, payment_method: method, payment_receipt_path: receiptPath } })
+      const { error } = await supabase.functions.invoke('submit-payment', { body: { order_id: order.id, payment_method: method, payment_receipt_path: receiptPath, payment_amount: Number(paymentAmount) } })
       if (error) {
         let detail = ''
         try { const response = (error as any).context as Response | undefined; if (response) detail = String((await response.clone().json())?.error || '') } catch {}
@@ -79,6 +81,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
           ORDER_CANCELLED: 'الطلب ده ملغي بالفعل. تواصلي مع المتجر للمساعدة.',
           RECEIPT_NOT_FOUND: 'صورة الإيصال مش موجودة. ارفعيها مرة تانية.',
           INVALID_RECEIPT: 'بيانات صورة الإيصال غير صحيحة. ارفعي الصورة مرة تانية.',
+          PAYMENT_AMOUNT_MISMATCH: 'المبلغ المسجل لازم يطابق قيمة الدفعة المطلوبة بالضبط. راجعي المبلغ وحاولي مرة تانية.',
         }
         throw new Error(messages[detail] || 'تعذر تسجيل تأكيدك. حاولي مرة أخرى.')
       }
@@ -91,7 +94,12 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
     <header className="ma-payment-header"><a href="/" onClick={e => { e.preventDefault(); onBack() }}>M&amp;A Gifts ♡</a><span>Made with Love</span></header>
     <main className="ma-payment-content">
       <div className="ma-payment-intro"><span>STEP 2 · PAYMENT</span><h1>اختاري طريقة الدفع</h1><p>حوّلي المبلغ مباشرة إلى حساب أو محفظة المتجر. بعد التحويل، ارفعي صورة الإيصال هنا. هيتسجل الإيصال مع رقم الطلب وتفاصيله في لوحة الإدارة لمراجعته قبل اعتماد الدفع.</p></div>
-      <section className="ma-payment-summary"><div><small>رقم الطلب</small><strong>{order?.order_number || '—'}</strong></div><div><small>المبلغ المطلوب تحويله</small><strong>{amount} {order?.currency || 'EGP'}</strong></div></section>
+      <section className="ma-payment-summary"><div><small>رقم الطلب</small><strong>{order?.order_number || '—'}</strong></div><div><small>{order?.deposit_required && Number(order?.payment_amount_confirmed||0)===0?'الدفعة المقدمة المطلوبة':'المبلغ المطلوب تحويله'}</small><strong>{amount} {order?.currency || 'EGP'}</strong></div></section>
+      {order?.deposit_required && <p className="ma-payment-note">إجمالي الطلب: {Number(order.total||0).toLocaleString('en-US')} {order.currency||'EGP'} · المقدم 40% · المتبقي: {Number(order.balance_due_amount||0).toLocaleString('en-US')} {order.currency||'EGP'} · آخر موعد للسداد: {order.balance_due_date||'—'}</p>}
+      <label className="ma-payment-amount-entry">المبلغ الذي تم تحويله فعليًا
+        <input type="number" min="0.01" step="0.01" value={paymentAmount} onChange={e=>setPaymentAmount(e.target.value)} required />
+        <small>في الطلب المؤجل، ينفع تحويل المقدم أو مبلغ أكبر منه؛ أما الطلب القريب أو سداد الباقي فلازم المبلغ يطابق المستحق بالضبط.</small>
+      </label>
       <section className="ma-payment-form">
         <h2>طريقة التحويل</h2>
         <div className="ma-payment-options">

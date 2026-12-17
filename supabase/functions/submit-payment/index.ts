@@ -53,11 +53,25 @@ Deno.serve(async (req: Request) => {
 
     const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: order, error: orderError } = await admin.from("orders")
-      .select("id,user_id,payment_status,status")
+      .select("id,user_id,payment_status,status,total,deposit_required,deposit_amount,payment_amount_confirmed")
       .eq("id", orderId).eq("user_id", userData.user.id).maybeSingle();
     if (orderError || !order) return json({ error: "ORDER_NOT_FOUND" }, 404);
     if (["paid", "refunded"].includes(order.payment_status)) return json({ error: "PAYMENT_ALREADY_CLOSED" }, 409);
     if (order.status === "cancelled") return json({ error: "ORDER_CANCELLED" }, 409);
+    const hasConfirmedPayment = Number(order.payment_amount_confirmed || 0) > 0;
+    const expectedAmount = hasConfirmedPayment
+      ? Math.max(0, Number(order.total || 0) - Number(order.payment_amount_confirmed || 0))
+      : order.deposit_required
+        ? Number(order.deposit_amount || 0)
+        : Number(order.total || 0);
+    const submittedAmount = Number(body.payment_amount);
+    const firstDepositPayment = order.deposit_required === true && !hasConfirmedPayment;
+    const amountIsValid = firstDepositPayment
+      ? submittedAmount >= expectedAmount && submittedAmount <= Number(order.total || 0)
+      : Math.abs(submittedAmount - expectedAmount) <= 0.01;
+    if (!Number.isFinite(submittedAmount) || submittedAmount <= 0 || !amountIsValid) {
+      return json({ error: "PAYMENT_AMOUNT_MISMATCH", expected_amount: expectedAmount }, 400);
+    }
 
     const { data: setting, error: settingError } = await admin.from("store_settings")
       .select("value").eq("key", "storefront").maybeSingle();
@@ -91,6 +105,7 @@ Deno.serve(async (req: Request) => {
       payment_receipt_path: receiptPath,
       payment_receipt_uploaded_at: now,
       payment_submitted_at: now,
+      payment_amount_submitted: submittedAmount,
       payment_status: "pending",
       updated_at: now,
     }).eq("id", orderId).eq("user_id", userData.user.id);
