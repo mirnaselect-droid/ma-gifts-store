@@ -204,13 +204,18 @@ function App(){
  const cartSubtotal=cartItems.reduce((sum,item)=>sum+getProductPrice(item.product,item.product.selected_quality)*item.quantity,0)
  useEffect(()=>{setCouponDiscount(0);setCouponMessage('')},[cartSubtotal,currentStoreCurrency])
  const isOriginalMirrorOrder=cartItems.length>0&&cartItems.every(item=>['original','mirror'].includes(String(item.product.selected_quality||'').trim().toLowerCase()))
- const isThresholdFreeShipping=currentStoreCurrency==='EGP'&&cartSubtotal>5500
+ const isThresholdFreeShipping=currentStoreCurrency==='EGP'&&cartSubtotal>=5500
  const isFreeShippingOrder=isOriginalMirrorOrder||isThresholdFreeShipping
  const selectedCountryConfig=shippingConfig.countries?.[shipping.country]||null
  const selectedAreaConfig=selectedCountryConfig?.areas?.[shipping.governorate]||null
  // Shipping fees and delivery windows are loaded from owner-managed Supabase settings; country currency must match every cart item before checkout.
  // Preview branch mirrors main for review; production deployments remain disabled.
- const currentShippingFee=isFreeShippingOrder?0:Number(selectedAreaConfig?.fee??shippingConfig.fees?.[shipping.governorate]??0)
+ const cityName=String(shipping.city||'').trim()
+ const outerAlex=['العجمي','العامرية','المعمورة','أبو قير','برج العرب']
+ const outerCairo=['التجمع الخامس','القاهرة الجديدة','الشروق','بدر','العبور']
+ const outerGiza=['6 أكتوبر','الشيخ زايد','حدائق أكتوبر','أطفيح','أوسيم','منشأة القناطر','البدرشين']
+ const cityShippingFee=shipping.country==='EG'&&shipping.governorate==='الإسكندرية'&&outerAlex.includes(cityName)?90:shipping.country==='EG'&&shipping.governorate==='القاهرة'&&outerCairo.includes(cityName)?150:shipping.country==='EG'&&shipping.governorate==='الجيزة'&&outerGiza.includes(cityName)?150:null
+ const currentShippingFee=isFreeShippingOrder?0:Number(cityShippingFee??selectedAreaConfig?.fee??shippingConfig.fees?.[shipping.governorate]??0)
  const currentShippingCurrency=selectedAreaConfig?.currency||selectedCountryConfig?.currency||'EGP'
  const cartCurrencyMatchesCountry=cartItems.length>0&&cartItems.every(item=>!!getPriceRange(item.product,item.product.selected_quality,String(currentShippingCurrency).toUpperCase()))
  const supportedCountries=Object.entries(shippingConfig.countries||{}).filter(([,v]:any)=>v?.enabled!==false)
@@ -388,7 +393,7 @@ function App(){
     <label>{isArabic?'الاسم بالكامل':'Full name'}<input required value={shipping.name} onChange={e=>setShipping({...shipping,name:e.target.value})} autoComplete="name"/></label>
     <div className="checkout-two"><label>{isArabic?'رقم الهاتف':'Phone number'}<input required type="tel" value={shipping.phone} onChange={e=>setShipping({...shipping,phone:e.target.value})} autoComplete="tel"/></label><label>{isArabic?'رقم واتساب':'WhatsApp number'}<input required type="tel" value={shipping.whatsapp} onChange={e=>setShipping({...shipping,whatsapp:e.target.value})} placeholder={isArabic?'رقم عليه واتساب':'WhatsApp number'}/></label></div>
     <div className="checkout-two"><label>{isArabic?'الدولة':'Country'}<select required value={shipping.country} onChange={e=>setShipping({...shipping,country:e.target.value,governorate:'',city:''})} autoComplete="country-name">{supportedCountries.map(([code,country]:any)=><option key={code} value={code}>{isArabic?country.name_ar:country.name_en} ({country.currency})</option>)}</select></label><label>{isArabic?'المنطقة / المحافظة':'Region / Area'}<select required value={shipping.governorate} onChange={e=>setShipping({...shipping,governorate:e.target.value,city:''})} autoComplete="address-level1"><option value="">{isArabic?'اختاري المنطقة':'Choose area'}</option>{Object.entries(selectedCountryConfig?.areas||{}).filter(([,area]:any)=>area?.enabled!==false).map(([area,config]:any)=><option key={area} value={area}>{area} — {Number(config.fee).toLocaleString('en-US')} {config.currency||selectedCountryConfig.currency}</option>)}</select></label></div>
-    <label>{isArabic?'المدينة / المركز':'City / District'}<select required value={shipping.city} onChange={e=>setShipping({...shipping,city:e.target.value})} autoComplete="address-level2"><option value="">{isArabic?'اختاري المدينة':'Choose city'}</option>{(selectedAreaConfig?.cities||[]).map((city:string)=><option key={city} value={city}>{city}</option>)}</select></label>
+    <label>{isArabic?'المدينة / المركز':'City / District'}<select required value={shipping.city} onChange={e=>setShipping({...shipping,city:e.target.value})} autoComplete="address-level2"><option value="">{isArabic?'اختاري المدينة':'Choose city'}</option>{(selectedAreaConfig?.cities||[]).map((city:string)=><option key={city} value={city}>{city}{shipping.country==='EG'&&shipping.governorate==='الإسكندرية'&&['العجمي','العامرية','المعمورة','أبو قير','برج العرب'].includes(city)?' — 90 EGP':shipping.country==='EG'&&shipping.governorate==='القاهرة'&&['التجمع الخامس','القاهرة الجديدة','الشروق','بدر','العبور'].includes(city)?' — 150 EGP':shipping.country==='EG'&&shipping.governorate==='الجيزة'&&['6 أكتوبر','الشيخ زايد','حدائق أكتوبر','أطفيح','أوسيم','منشأة القناطر','البدرشين'].includes(city)?' — 150 EGP':shipping.country==='EG'&&shipping.governorate==='الإسكندرية'?' — 70 EGP':shipping.country==='EG'&&['القاهرة','الجيزة'].includes(shipping.governorate)?' — 120 EGP':''}</option>)}</select></label>
     <label>{isArabic?'العنوان بالتفصيل (الشارع ورقم العقار وعلامة مميزة)':'Detailed address (street, building number and landmark)'}<textarea required rows={3} value={shipping.address} onChange={e=>setShipping({...shipping,address:e.target.value})} autoComplete="street-address"/></label>
     <label>{isArabic?'ملاحظات على الطلب (اختياري)':'Order notes (optional)'}<textarea rows={2} value={shipping.notes} onChange={e=>setShipping({...shipping,notes:e.target.value})}/></label>
 
