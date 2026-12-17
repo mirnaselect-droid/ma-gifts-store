@@ -83,7 +83,7 @@ Deno.serve(async (req: Request) => {
 
     const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: order, error: orderError } = await admin.from("orders")
-      .select("id,user_id,payment_status,status,total,deposit_required,deposit_amount,payment_amount_confirmed")
+      .select("id,user_id,payment_status,status,total,deposit_required,deposit_amount,payment_amount_confirmed,is_test_order")
       .eq("id", orderId).eq("user_id", userData.user.id).maybeSingle();
     if (orderError || !order) return json({ error: "ORDER_NOT_FOUND" }, 404);
     if (["paid", "refunded"].includes(order.payment_status)) return json({ error: "PAYMENT_ALREADY_CLOSED" }, 409);
@@ -94,8 +94,12 @@ Deno.serve(async (req: Request) => {
       ? Number(order.deposit_amount || 0)
       : 0;
     const submittedAmount = Number(body.payment_amount);
-    const amountIsValid = Number.isFinite(submittedAmount) && submittedAmount > 0 && submittedAmount <= outstandingAmount + 0.01 &&
-      (order.deposit_required === true ? submittedAmount + 0.01 >= minimumDeposit : Math.abs(submittedAmount - outstandingAmount) <= 0.01);
+    const ownerTestAccountIds = ["ca25b39f-e480-461a-860b-4635ff42197e","10d5a5d4-be1f-4bb3-9882-695d452e7691"];
+    const isOwnerTestOrder = ownerTestAccountIds.includes(userData.user.id) && order.is_test_order === true;
+    const amountIsValid = isOwnerTestOrder
+      ? Number.isFinite(submittedAmount) && submittedAmount > 0 && submittedAmount <= Number(order.total || 0) + 0.01
+      : Number.isFinite(submittedAmount) && submittedAmount > 0 && submittedAmount <= outstandingAmount + 0.01 &&
+        (order.deposit_required === true ? submittedAmount + 0.01 >= minimumDeposit : Math.abs(submittedAmount - outstandingAmount) <= 0.01);
     if (!amountIsValid) {
       return json({ error: "PAYMENT_AMOUNT_MISMATCH", minimum_amount: minimumDeposit, outstanding_amount: outstandingAmount }, 400);
     }
@@ -134,13 +138,14 @@ Deno.serve(async (req: Request) => {
       payment_submitted_at: now,
       payment_amount_submitted: submittedAmount,
       payment_status: "pending",
+      ...(isOwnerTestOrder ? { status: "pending", payment_amount_confirmed: 0 } : {}),
       updated_at: now,
     }).eq("id", orderId).eq("user_id", userData.user.id);
     if (updateError) {
       console.error("Payment confirmation update failed:", updateError.message);
       return json({ error: "PAYMENT_SUBMISSION_FAILED" }, 500);
     }
-    await notifyMake("payment_submitted", orderId, { order_id: orderId, payment_status: "pending", payment_method: method, payment_amount_submitted: submittedAmount, payment_reference: reference || null, payment_receipt_path: receiptPath });
+    await notifyMake("payment_submitted", orderId, { order_id: orderId, payment_status: "pending", is_test_order: isOwnerTestOrder, payment_method: method, payment_amount_submitted: submittedAmount, payment_reference: reference || null, payment_receipt_path: receiptPath });
     return json({ success: true, payment_status: "pending", receipt_received: true });
   } catch (error) {
     console.error("Payment confirmation error:", error);
