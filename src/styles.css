@@ -1165,3 +1165,62 @@ footer#contact.compact-store-footer .db-indicator{
  .auth-welcome-card h1{font-size:28px}
  .auth-welcome-card form input{min-height:56px}
 }
+
+
+/* Owner dashboard: readable, fluid layout on compact Android and iPhone screens */
+.ma-admin,.ma-admin *{box-sizing:border-box;min-width:0}
+.ma-admin{width:100vw;max-width:100vw}
+.ma-admin-main{flex:1 1 0;width:calc(100% - 250px);min-width:0;overflow-x:hidden;overflow-y:auto}
+.ma-admin-content{width:100%;max-width:1500px;min-width:0;padding:clamp(12px,2.4vw,28px)}
+.ma-admin-content :where(h1,h2,h3,h4,p,small,b,strong,span,label,button){overflow-wrap:anywhere}
+.ma-admin-panel,.ma-admin-config,.ma-admin-config-body,.ma-admin-config-head,.ma-admin-order,.ma-admin-list,.ma-admin-row{min-width:0;max-width:100%}
+.ma-admin-config-body textarea,.ma-admin-config-body input,.ma-admin-form input,.ma-admin-form textarea,.ma-admin-form select{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.ma-admin-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ma-admin-grid{grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr)}
+.ma-admin-orders,.ma-admin-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+.ma-admin-order>*{min-width:0;overflow-wrap:anywhere}
+.ma-admin-order small,.ma-admin-order span{white-space:normal;overflow-wrap:anywhere}
+.ma-admin-config-body button,.ma-admin-form-actions button,.ma-admin-panel button{max-width:100%;white-space:normal;line-height:1.55}
+@media(max-width:900px){
+ .ma-admin-side{width:220px;flex-basis:220px}
+ .ma-admin-main{width:calc(100% - 220px)}
+ .ma-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ma-admin-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px){
+ .ma-admin-side{width:min(84vw,300px);max-width:300px}
+ .ma-admin-main{width:100%;max-width:100%}
+ .ma-admin-top{gap:6px;padding-inline:9px}
+ .ma-admin-breadcrumb{min-width:0;max-width:48%;overflow-wrap:anywhere}
+ .ma-admin-content{padding:12px 9px}
+ .ma-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .ma-admin-stat{padding:10px;min-height:94px}
+ .ma-admin-stat>b{font-size:clamp(16px,5vw,21px);overflow-wrap:anywhere}
+ .ma-admin-panel{padding:11px;border-radius:11px}
+ .ma-admin-panel-head{align-items:flex-start;flex-wrap:wrap}
+ .ma-admin-panel-head>div{min-width:0;flex:1 1 180px}
+ .ma-admin-panel-head h2{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+ .ma-admin-panel-head p{font-size:10px;line-height:1.7}
+ .ma-admin-config-head{align-items:flex-start;flex-wrap:wrap;gap:9px}
+ .ma-admin-config-body{padding:10px}
+ .ma-admin-config-body textarea{min-height:100px;font-size:14px;line-height:1.7}
+ .ma-admin-form-grid{grid-template-columns:minmax(0,1fr)}
+ .ma-admin-form-grid>*{grid-column:1/-1;min-width:0}
+ .ma-admin-form-actions{display:grid;grid-template-columns:1fr}
+ .ma-admin-order{grid-template-columns:minmax(0,1fr);gap:7px}
+ .ma-admin-order>strong,.ma-admin-order>span{justify-self:start}
+ .ma-admin-order select{width:100%;max-width:100%}
+ .ma-admin-list{gap:8px}
+ .ma-admin-row{display:flex;flex-wrap:wrap;align-items:flex-start}
+ .ma-admin-row>*{max-width:100%;overflow-wrap:anywhere}
+ .ma-admin-footer{gap:8px;flex-wrap:wrap;line-height:1.7}
+ .ma-admin-module-note{align-items:flex-start;line-height:1.8;white-space:normal}
+}
+@media(max-width:380px){
+ .ma-admin-top-actions{gap:4px}
+ .ma-admin-top-actions>button{width:29px;height:29px}
+ .ma-admin-breadcrumb{font-size:9px;max-width:43%}
+ .ma-admin-stat>span{font-size:9px}
+ .ma-admin-stat>small{font-size:8px;line-height:1.6}
+ .ma-admin-panel{padding:9px}
+}
