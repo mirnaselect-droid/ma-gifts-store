@@ -73,7 +73,7 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
  }
  return <div className="ma-support-widget" dir={isArabic?'rtl':'ltr'}>
   {open&&<section className="ma-support-panel" aria-label={t('محادثة المساعد الذكي','AI assistant chat')}>
-   <header className="ma-support-head"><div className="ma-support-avatar"><Sparkles size={19}/></div><div><b>{t('مساعد M&A Gifts','M&A Gifts Assistant')}</b><small>{t('مساعد ذكي · الدعم داخل المتجر','AI assistant · Store support')}</small></div><button type="button" onClick={()=>setOpen(false)} aria-label={t('إغلاق','Close')}><X/></button></header>
+   <header className="ma-support-head"><div className="ma-support-avatar"><img src="/ma-ai-mascot.svg" alt="" aria-hidden="true"/></div><div><b>{t('مساعد M&A Gifts','M&A Gifts Assistant')}</b><small>{t('مساعد ذكي · الدعم داخل المتجر','AI assistant · Store support')}</small></div><button type="button" onClick={()=>setOpen(false)} aria-label={t('إغلاق','Close')}><X/></button></header>
    <div className="ma-support-messages">
     <div className="ma-support-welcome"><Sparkles size={16}/><span>{t('أهلًا بيك! أنا المساعد الذكي لـ M&A Gifts. اسأليني عن الهدايا والطلبات والدفع والشحن.','Hi! I’m the M&A Gifts AI assistant. Ask me about gifts, orders, payment, and delivery.')}</span></div>
     {loading&&<div className="ma-support-loading"><LoaderCircle size={16}/> {t('جاري تحميل المحادثة...','Loading conversation...')}</div>}
