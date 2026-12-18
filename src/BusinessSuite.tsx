@@ -5,7 +5,7 @@ import { ownerSupabase as supabase } from './lib/supabase'
 const modules=[
  {name:'M&A Gifts Store',detail:'متجر العملاء',icon:Store,status:'واجهة المتجر الحالية',kind:'live'},
  {name:'M&A Owner',detail:'لوحة المالكة',icon:Package,status:'مسار الإدارة الحالي',kind:'live'},
- {name:'M&A Smart Assistant',detail:'المساعد الذكي',icon:BrainCircuit,status:'قيد التطوير والاختبار',kind:'pending'},
+ {name:'M&A Smart Assistant',detail:'المساعد الذكي',icon:BrainCircuit,status:'الخدمة المستقلة منشورة · اختبار جلسة المالكة مطلوب',kind:'pending'},
  {name:'M&A Business Suite',detail:'مركز القيادة',icon:ChartNoAxesCombined,status:'هذه الواجهة',kind:'live'}
 ]
 export default function BusinessSuite(){
