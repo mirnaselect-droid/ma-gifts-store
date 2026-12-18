@@ -1,4 +1,4 @@
-const CACHE_NAME = "ma-gifts-shell-v1";
+const CACHE_NAME = "ma-gifts-shell-v2";
 const APP_SHELL = ["/", "/owner", "/assistant", "/business-suite", "/manifest-store.webmanifest", "/manifest-owner.webmanifest", "/manifest-assistant.webmanifest", "/manifest-business-suite.webmanifest", "/ma-gifts-store-icon.svg", "/ma-owner-icon.svg", "/ma-ai-mascot.svg", "/ma-business-suite.svg"];
 
 self.addEventListener("install", event => {
