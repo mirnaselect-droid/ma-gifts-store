@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#7b2544"/><stop offset="1" stop-color="#300817"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0c5"/><stop offset="1" stop-color="#b47b37"/></linearGradient></defs>
+<rect x="4" y="4" width="120" height="120" rx="27" fill="url(#bg)" stroke="url(#gold)" stroke-width="4"/>
+<circle cx="64" cy="57" r="36" fill="#4a1028" stroke="url(#gold)" stroke-width="3"/>
+<path d="M64 15c-5 9-12 14-23 16l10 11-14 8 27 5 27-5-14-8 10-11C76 29 69 24 64 15Z" fill="url(#gold)"/>
+<path d="M39 63h50M45 75h38" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+<text x="64" y="68" font-family="Georgia,serif" font-size="18" text-anchor="middle" fill="#f4d59b">M&amp;A</text>
+<path d="M26 103h76" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+<text x="64" y="116" font-family="Georgia,serif" font-size="8" text-anchor="middle" fill="#f4d59b">MIRNA MAMDOUH</text>
+</svg>
