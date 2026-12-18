@@ -24,6 +24,10 @@ touchIcon.href=appMeta.icon
 document.title=appMeta.title
 document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content',appMeta.theme)
 
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+ navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(error => console.warn('M&A app shell registration failed', error))
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
  <React.StrictMode>
   {path==='/business-suite'?<BusinessSuite/>:path==='/assistant'?<OwnerAssistant/>:<App/>}
