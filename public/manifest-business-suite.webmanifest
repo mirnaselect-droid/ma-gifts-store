@@ -1,0 +1,21 @@
+{
+  "id": "/mirna-business-suite",
+  "name": "Mirna Mamdouh Business Suite",
+  "short_name": "Mirna Suite",
+  "description": "مركز القيادة الخاص بإدارة منظومة M&A Gifts",
+  "start_url": "/business-suite",
+  "scope": "/business-suite",
+  "display": "standalone",
+  "background_color": "#310b1d",
+  "theme_color": "#4a1025",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/ma-business-suite.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
