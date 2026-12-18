@@ -1,5 +1,5 @@
 const CACHE_NAME = "ma-gifts-shell-v1";
-const APP_SHELL = ["/", "/manifest-store.webmanifest", "/manifest-owner.webmanifest", "/manifest-assistant.webmanifest", "/manifest-business-suite.webmanifest", "/ma-gifts-store-icon.svg", "/ma-owner-icon.svg", "/ma-ai-mascot.svg", "/ma-business-suite.svg"];
+const APP_SHELL = ["/", "/owner", "/assistant", "/business-suite", "/manifest-store.webmanifest", "/manifest-owner.webmanifest", "/manifest-assistant.webmanifest", "/manifest-business-suite.webmanifest", "/ma-gifts-store-icon.svg", "/ma-owner-icon.svg", "/ma-ai-mascot.svg", "/ma-business-suite.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
