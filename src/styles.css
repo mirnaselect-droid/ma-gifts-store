@@ -1246,3 +1246,22 @@ footer#contact.compact-store-footer .db-indicator{
 @media(max-width:600px){.ma-ai-float{width:54px;height:54px}.ma-ai-mascot{width:49px;height:49px}.owner-ai-header{flex-wrap:wrap}.owner-ai-header>div{order:-1;width:100%}.owner-ai-chat{min-height:76vh}.owner-ai-message{max-width:94%}}
 
 .ma-support-avatar img{width:36px;height:36px;object-fit:contain}.ma-admin-quick-link{font-size:11px;font-weight:800;color:#6a203b;background:#f4e8dc;border:1px solid #ddc6ae;border-radius:9px;padding:7px 9px;white-space:nowrap}.suite-shortcuts{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.suite-shortcuts h2{width:100%}.suite-shortcuts a{display:inline-flex;padding:9px 13px;border:1px solid #d9b77e;border-radius:10px;color:#5b1731;background:#f8eee3;font-weight:800;font-size:13px}
+
+
+/* Final mascot presentation: compact full-body robot, independently draggable across the viewport. */
+.ma-support-widget{position:static!important;right:auto!important;bottom:auto!important;pointer-events:none}
+.ma-support-widget .ma-support-panel{pointer-events:auto;position:fixed;right:16px;bottom:84px;z-index:100;width:min(360px,calc(100vw - 24px));height:min(520px,calc(100dvh - 108px))}
+.ma-support-widget .ma-ai-float{position:fixed!important;z-index:101;width:54px;height:54px;min-width:54px;min-height:54px;padding:1px;pointer-events:auto;border-radius:50%;overflow:hidden;touch-action:none;animation:ma-mascot-hover 3.8s ease-in-out infinite}
+.ma-support-widget .ma-ai-float:active{animation-play-state:paused}
+.ma-support-widget .ma-ai-float .ma-ai-mascot{display:block;width:100%;height:100%;max-width:50px;max-height:50px;object-fit:contain;pointer-events:none}
+.ma-support-widget .ma-ai-float>svg{width:21px;height:21px}
+@keyframes ma-mascot-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.owner-ai-logo{width:84px;height:84px;border-radius:22px;overflow:hidden}
+.owner-ai-logo img{width:100%;height:100%;object-fit:contain}
+.owner-ai-intro>span{overflow:hidden}
+.owner-ai-intro>span img{width:100%;height:100%;object-fit:contain}
+@media(max-width:760px){
+ .ma-support-widget .ma-support-panel{right:12px;bottom:76px;width:calc(100vw - 24px);height:min(520px,calc(100dvh - 96px))}
+ .ma-support-widget .ma-ai-float{width:50px;height:50px;min-width:50px;min-height:50px}
+ .ma-support-widget .ma-ai-float .ma-ai-mascot{max-width:47px;max-height:47px}
+}
