@@ -1224,3 +1224,9 @@ footer#contact.compact-store-footer .db-indicator{
  .ma-admin-stat>small{font-size:8px;line-height:1.6}
  .ma-admin-panel{padding:9px}
 }
+
+/* M&A floating AI mascot launcher — draggable, compact, and burgundy/gold. */
+.ma-ai-float{width:58px;height:58px;border:2px solid #d9b77e;background:radial-gradient(circle at 32% 24%,#8a3450 0%,#5a1730 62%,#350b20 100%);box-shadow:0 5px 18px #2c0a1c55, inset 0 0 0 2px #fff2df22;cursor:grab;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+.ma-ai-float:active{cursor:grabbing}
+.ma-ai-mascot-placeholder{display:grid;place-items:center;width:38px;height:38px;border:1.5px solid #f0d4a1;border-radius:13px;background:linear-gradient(145deg,#fff0dc,#d9b48a);color:#5a1730;font:800 15px 'Cairo',sans-serif;letter-spacing:-1px;box-shadow:0 2px 6px #21071455}
+@media(max-width:760px){.ma-ai-float{width:54px;height:54px}.ma-ai-mascot-placeholder{width:36px;height:36px}}
