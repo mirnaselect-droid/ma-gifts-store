@@ -1,0 +1,21 @@
+{
+  "id": "/m-a-smart-assistant",
+  "name": "M&A Smart Assistant — المساعد الشخصي",
+  "short_name": "M&A AI",
+  "description": "المساعد الشخصي الخاص بمالكة M&A Gifts",
+  "start_url": "/assistant",
+  "scope": "/assistant",
+  "display": "standalone",
+  "background_color": "#310b1d",
+  "theme_color": "#4a1025",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/ma-ai-mascot.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
