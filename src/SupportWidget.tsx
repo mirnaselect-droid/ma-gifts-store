@@ -85,7 +85,7 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
    <div className="ma-support-foot">{user?t('محادثتك محفوظة ويمكن لفريقنا الرد هنا.','Your chat is saved; our team can reply here.'):t('يمكنك تجربة المساعد بدون تسجيل. سجّلي الدخول لحفظ المحادثة ومتابعتها مع فريقنا.','You can chat without signing in. Sign in to save the conversation and follow up with our team.')}{!user&&<button type="button" onClick={onSignIn}>{t('تسجيل الدخول','Sign in')}</button>}{whatsapp&&<a href={'https://wa.me/'+whatsapp.replace(/\D/g,'')} target="_blank" rel="noreferrer"><ExternalLink size={12}/> WhatsApp</a>}</div>
   </section>}
   <button className="support-float ma-ai-float" type="button" style={{right:position.right,bottom:position.bottom,touchAction:'none'}} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onClick={()=>{if(!drag.current?.moved)setOpen(v=>!v);if(drag.current)drag.current.moved=false}} aria-label={t('افتح المساعد الذكي','Open AI assistant')} title={t('اسحبني أو اضغط للتحدث','Drag or tap to chat')}>
-   {open?<X size={23}/>:<span aria-hidden="true" className="ma-ai-mascot-placeholder">AI</span>}
+   {open?<X size={23}/>:<img className="ma-ai-mascot" src="/ma-ai-mascot.svg" alt="" aria-hidden="true"/>}
   </button>
  </div>
 }
