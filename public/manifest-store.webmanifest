@@ -1,0 +1,21 @@
+{
+  "id": "/m-a-gifts-store",
+  "name": "M&A Gifts — Made with Love, Just for You",
+  "short_name": "M&A Gifts",
+  "description": "متجر M&A Gifts للهدايا المختارة بعناية",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbf4ed",
+  "theme_color": "#4a1025",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/ma-gifts-store-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
