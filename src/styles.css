@@ -1224,3 +1224,11 @@ footer#contact.compact-store-footer .db-indicator{
  .ma-admin-stat>small{font-size:8px;line-height:1.6}
  .ma-admin-panel{padding:9px}
 }
+
+.ma-quality-row textarea{width:100%;min-width:0;min-height:72px;padding:9px 10px;border:1px solid #e6d8cf;border-radius:9px;background:#fff;color:#4b263b;font:500 13px/1.7 inherit;resize:vertical}
+.ma-quality-row textarea:disabled{background:#f3efec;opacity:.6}
+.ma-quality-selected-details{display:grid;gap:7px;padding:12px;border:1px solid #eadbd0;border-radius:12px;background:#fff;color:#65495a;line-height:1.8}
+.ma-quality-selected-details h4{margin:0;color:#54283e;font-size:14px}
+.ma-quality-selected-details p{margin:0;font-size:13px}
+.ma-quality-selected-details small{color:#8a7378}
+.ma-store-quality-options button:disabled{cursor:not-allowed;opacity:.58;background:#f6f1ed}
