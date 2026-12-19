@@ -105,7 +105,7 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
  }
  return <div className={'ma-support-widget ma-mascot-widget'+(position?' is-dragged':'')} dir={isArabic?'rtl':'ltr'} style={position?{left:position.left,top:position.top,right:'auto',bottom:'auto'}:undefined}>
   {open&&<section className="ma-support-panel" aria-label={t('محادثة الدعم','Support chat')}>
-   <header className="ma-support-head"><div className="ma-support-avatar"><Sparkles size={19}/></div><div><b>{t('Maiosha المساعد الذكي','Maiosha AI Assistant')}</b><small>{t('مساعدة ذكية · دعم المتجر','AI assistant · Store support')}</small></div><button type="button" onClick={()=>setOpen(false)} aria-label={t('إغلاق','Close')}><X/></button></header>
+   <header className="ma-support-head"><div className="ma-support-avatar"><img src="/ma-ai-mascot.webp" alt="Maiosha" /></div><div><b>{t('Maiosha المساعد الذكي','Maiosha AI Assistant')}</b><small>{t('مساعدة ذكية · دعم المتجر','AI assistant · Store support')}</small></div><button type="button" onClick={()=>setOpen(false)} aria-label={t('إغلاق','Close')}><X/></button></header>
    <div className="ma-support-messages">
     <div className="ma-support-welcome"><Sparkles size={16}/><span>{t('أهلاً بيكم! أنا هنا علشان أساعدكم في اختيار الهدايا، ومعلومات الطلبات والدفع والشحن.','Welcome! I’m here to help you choose gifts and answer questions about orders, payment, and delivery.')}</span></div>
     {loading&&<div className="ma-support-loading"><LoaderCircle size={16}/> {t('جاري تحميل المحادثة...','Loading conversation...')}</div>}
