@@ -20,25 +20,25 @@ android {
             dimension 'app'
             applicationId 'com.mand.a.gifts.store'
             resValue 'string', 'app_name', 'M&A Gifts Store'
-            buildConfigField 'String', 'START_URL', '"https://ma-gifts-store-preview.pages.dev/"'
+            buildConfigField 'String', 'START_URL', '"https://ma-gifts.pages.dev/"'
         }
         owner {
             dimension 'app'
             applicationId 'com.mand.a.gifts.owner'
             resValue 'string', 'app_name', 'M&A Owner Dashboard'
-            buildConfigField 'String', 'START_URL', '"https://ma-gifts-store-preview.pages.dev/owner"'
+            buildConfigField 'String', 'START_URL', '"https://ma-gifts.pages.dev/owner"'
         }
         assistant {
             dimension 'app'
             applicationId 'com.mand.a.gifts.assistant'
             resValue 'string', 'app_name', 'M&A Smart Assistant'
-            buildConfigField 'String', 'START_URL', '"https://ma-gifts-store-preview.pages.dev/assistant"'
+            buildConfigField 'String', 'START_URL', '"https://ma-gifts.pages.dev/assistant"'
         }
         businessSuite {
             dimension 'app'
             applicationId 'com.mand.a.gifts.businesssuite'
             resValue 'string', 'app_name', 'M&A Business Suite'
-            buildConfigField 'String', 'START_URL', '"https://ma-gifts-store-preview.pages.dev/business-suite"'
+            buildConfigField 'String', 'START_URL', '"https://ma-gifts.pages.dev/business-suite"'
         }
     }
 
