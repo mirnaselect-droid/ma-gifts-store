@@ -12,6 +12,7 @@
 .ma-mascot-widget .ma-support-panel{position:absolute;right:0;bottom:148px;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 175px));display:flex;flex-direction:column;background:#fffaf5;border:1px solid #e5cfb8;border-radius:20px;box-shadow:0 18px 55px #2d0b1d33;overflow:hidden;color:#451426;pointer-events:auto}
 .ma-mascot-widget .ma-support-head{display:flex;align-items:center;gap:11px;padding:15px;background:#4a1429;color:#fff8ee}
 .ma-mascot-widget .ma-support-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#c29a69;color:#fff}
+.ma-mascot-widget .ma-support-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
 .ma-mascot-widget .ma-support-head>div:nth-child(2){flex:1;display:flex;flex-direction:column;gap:3px}.ma-mascot-widget .ma-support-head small{font-size:11px;opacity:.8}.ma-mascot-widget .ma-support-head button{border:0;background:transparent;color:inherit;padding:5px;cursor:pointer}
 .ma-mascot-widget .ma-support-messages{padding:15px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px}
 .ma-mascot-widget .ma-support-welcome{display:flex;gap:8px;align-items:flex-start;background:#f4e8db;border:1px solid #ead8c5;padding:11px;border-radius:13px;font-size:13px;line-height:1.7}
