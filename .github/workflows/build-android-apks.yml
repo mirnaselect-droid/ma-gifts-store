@@ -1,7 +1,13 @@
-name: Build M&A Android APKs
+name: Build M&A Android apps
 
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Build signed release APKs and Play Store bundles (requires signing secrets)"
+        required: true
+        type: boolean
+        default: false
   pull_request:
     branches:
       - feat/three-app-suite-foundation
@@ -28,17 +34,66 @@ jobs:
           java-version: '17'
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build four debug APKs
+      - name: Validate release signing secrets
+        if: inputs.release == true
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$STORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD"; exit 1; }
+      - name: Decode release keystore
+        if: inputs.release == true
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/ma-gifts-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/ma-gifts-release.jks" >> "$GITHUB_ENV"
+      - name: Build signed release APKs and App Bundles
+        if: inputs.release == true
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          gradle assembleStoreRelease assembleOwnerRelease assembleAssistantRelease assembleBusinessSuiteRelease
+          gradle bundleStoreRelease bundleOwnerRelease bundleAssistantRelease bundleBusinessSuiteRelease
+      - name: Build debug APKs for review
+        if: inputs.release != true
         working-directory: android
         run: gradle assembleStoreDebug assembleOwnerDebug assembleAssistantDebug assembleBusinessSuiteDebug
-      - name: Upload four APKs
+      - name: Upload release APKs and Play Store bundles
+        if: inputs.release == true
         uses: actions/upload-artifact@v4
         with:
-          name: ma-gifts-four-android-apks
+          name: ma-gifts-signed-release-apks-and-aab
+          path: |
+            android/app/build/outputs/apk/store/release/*.apk
+            android/app/build/outputs/apk/owner/release/*.apk
+            android/app/build/outputs/apk/assistant/release/*.apk
+            android/app/build/outputs/apk/businessSuite/release/*.apk
+            android/app/build/outputs/bundle/storeRelease/*.aab
+            android/app/build/outputs/bundle/ownerRelease/*.aab
+            android/app/build/outputs/bundle/assistantRelease/*.aab
+            android/app/build/outputs/bundle/businessSuiteRelease/*.aab
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload debug APKs
+        if: inputs.release != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: ma-gifts-four-android-debug-apks
           path: |
             android/app/build/outputs/apk/store/debug/*.apk
             android/app/build/outputs/apk/owner/debug/*.apk
