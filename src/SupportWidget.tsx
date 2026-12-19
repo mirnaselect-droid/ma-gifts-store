@@ -105,11 +105,11 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
  }
  return <div className={'ma-support-widget ma-mascot-widget'+(position?' is-dragged':'')} dir={isArabic?'rtl':'ltr'} style={position?{left:position.left,top:position.top,right:'auto',bottom:'auto'}:undefined}>
   {open&&<section className="ma-support-panel" aria-label={t('محادثة الدعم','Support chat')}>
-   <header className="ma-support-head"><div className="ma-support-avatar"><Sparkles size={19}/></div><div><b>{t('مساعدة M&A Gifts','M&A Gifts Assistant')}</b><small>{t('مساعدة ذكية · دعم المتجر','AI assistant · Store support')}</small></div><button type="button" onClick={()=>setOpen(false)} aria-label={t('إغلاق','Close')}><X/></button></header>
+   <header className="ma-support-head"><div className="ma-support-avatar"><Sparkles size={19}/></div><div><b>{t('ميوشة المساعد الذكي','Mioosha AI Assistant')}</b><small>{t('مساعدة ذكية · دعم المتجر','AI assistant · Store support')}</small></div><button type="button" onClick={()=>setOpen(false)} aria-label={t('إغلاق','Close')}><X/></button></header>
    <div className="ma-support-messages">
     <div className="ma-support-welcome"><Sparkles size={16}/><span>{t('أهلاً بيكم! أنا هنا علشان أساعدكم في اختيار الهدايا، ومعلومات الطلبات والدفع والشحن.','Welcome! I’m here to help you choose gifts and answer questions about orders, payment, and delivery.')}</span></div>
     {loading&&<div className="ma-support-loading"><LoaderCircle size={16}/> {t('جاري تحميل المحادثة...','Loading conversation...')}</div>}
-    {messages.map(m=><div className={'ma-support-message '+(m.sender_role==='customer'?'mine':m.sender_role==='ai'?'ai':'team')} key={m.id}><small>{m.sender_role==='customer'?t('أنت','You'):m.sender_role==='ai'?t('المساعدة الذكية','AI assistant'):t('فريق الدعم','Support team')}</small><p>{m.body}</p></div>)}
+    {messages.map(m=><div className={'ma-support-message '+(m.sender_role==='customer'?'mine':m.sender_role==='ai'?'ai':'team')} key={m.id}><small>{m.sender_role==='customer'?t('أنت','You'):m.sender_role==='ai'?t('ميوشة المساعد الذكي','Mioosha AI assistant'):t('فريق الدعم','Support team')}</small><p>{m.body}</p></div>)}
     {busy&&<div className="ma-support-thinking"><span/><span/><span/>{t('المساعدة بتجهّز الرد...','Preparing a reply...')}</div>}
     <div ref={endRef}/>
    </div>
@@ -118,8 +118,8 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
    <div className="ma-support-foot">{user?t('محادثتك محفوظة ويمكن لفريقنا الرد هنا.','Your chat is saved; our team can reply here.'):t('تقدروا تتواصلوا مع المساعدة من غير تسجيل. سجّلوا الدخول لحفظ المحادثة ومتابعتها مع فريقنا.','You can chat without signing in. Sign in to save the conversation and follow up with our team.')}{!user&&<button type="button" onClick={onSignIn}>{t('تسجيل الدخول','Sign in')}</button>}{whatsapp&&<a href={'https://wa.me/'+whatsapp.replace(/\D/g,'')} target="_blank" rel="noreferrer"><ExternalLink size={12}/> WhatsApp</a>}</div>
   </section>}
   {greetingVisible&&!open&&<div className="ma-mascot-greeting"><span>{t('أهلاً بيكم في M&A Gifts Store ❤️ نورتونا! وجودكم يسعدنا، وإحنا هنا علشان نساعدكم تختاروا الهدية اللي تليق بكل مناسبة. 🎁','Welcome to M&A Gifts Store ❤️ We’re so happy you’re here. Let us help you find a gift for every special moment. 🎁')}</span><button type="button" onClick={()=>setGreetingVisible(false)} aria-label={t('إغلاق الترحيب','Dismiss welcome')}><X size={13}/></button></div>}
-  <button className="ma-mascot-trigger" type="button" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onClick={handleMascotClick} aria-label={t('افتح المساعدة الذكية لـ M&A Gifts','Open M&A Gifts AI support')} title={t('مساعدة M&A Gifts','M&A Gifts Assistant')}>
-   <img src="/ma-ai-mascot.webp" alt={t('شخصية المساعدة الذكية لمتجر M&A Gifts','M&A Gifts AI assistant mascot')} draggable={false}/>
+  <button className="ma-mascot-trigger" type="button" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onClick={handleMascotClick} aria-label={t('افتح ميوشة المساعد الذكي','Open Mioosha AI Assistant')} title={t('مساعدة M&A Gifts','M&A Gifts Assistant')}>
+   <img src="/ma-ai-mascot.webp" alt={t('ميوشة المساعد الذكي لمتجر M&A Gifts','Mioosha, the M&A Gifts AI assistant')} draggable={false}/>
   </button>
  </div>
 }
