@@ -1,0 +1,21 @@
+{
+  "id": "/m-a-owner",
+  "name": "M&A Owner — لوحة المالكة",
+  "short_name": "M&A Owner",
+  "description": "لوحة الإدارة الخاصة بمالكة M&A Gifts",
+  "start_url": "/owner",
+  "scope": "/owner",
+  "display": "standalone",
+  "background_color": "#310b1d",
+  "theme_color": "#4a1025",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/ma-owner-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
