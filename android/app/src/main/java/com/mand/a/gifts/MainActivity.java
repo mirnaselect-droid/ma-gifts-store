@@ -13,7 +13,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
-    private static final String APP_HOST = "ma-gifts-store-preview.pages.dev";
+    private static final String APP_HOST = "ma-gifts.pages.dev";
     private static final int FILE_CHOOSER_REQUEST = 4107;
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
