@@ -1,0 +1,48 @@
+name: Build M&A Android APKs
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - feat/three-app-suite-foundation
+  push:
+    branches:
+      - feat/four-android-apks
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-android-apks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build four debug APKs
+        working-directory: android
+        run: gradle assembleStoreDebug assembleOwnerDebug assembleAssistantDebug assembleBusinessSuiteDebug
+      - name: Upload four APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ma-gifts-four-android-apks
+          path: |
+            android/app/build/outputs/apk/store/debug/*.apk
+            android/app/build/outputs/apk/owner/debug/*.apk
+            android/app/build/outputs/apk/assistant/debug/*.apk
+            android/app/build/outputs/apk/businessSuite/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
