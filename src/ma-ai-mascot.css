@@ -1,0 +1,26 @@
+/* Draggable 3D M&A Gifts AI mascot and non-modal welcome bubble */
+.ma-mascot-widget{position:fixed;z-index:110;right:14px;bottom:14px;width:100px;height:140px;pointer-events:none;touch-action:none}
+.ma-mascot-widget.is-dragged{right:auto;bottom:auto}
+.ma-mascot-trigger{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:grab;pointer-events:auto;touch-action:none;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 8px 12px #35102045);animation:ma-mascot-float 3.6s ease-in-out infinite}
+.ma-mascot-trigger:active{cursor:grabbing}
+.ma-mascot-trigger img{width:100%;height:100%;object-fit:contain;object-position:center bottom;user-select:none;-webkit-user-drag:none}
+@keyframes ma-mascot-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(-1.2deg)}}
+.ma-mascot-greeting{position:absolute;right:88px;bottom:64px;width:min(280px,calc(100vw - 132px));padding:12px 14px;border:1px solid #d8b986;border-radius:16px 16px 5px 16px;background:linear-gradient(145deg,#fffaf3,#f6e9dc);color:#542238;box-shadow:0 8px 28px #35102024;font-size:12px;line-height:1.8;pointer-events:auto;animation:ma-greeting-in .35s ease-out}
+.ma-mascot-greeting:after{content:"";position:absolute;right:-7px;bottom:13px;width:13px;height:13px;background:#f6e9dc;border-right:1px solid #d8b986;border-bottom:1px solid #d8b986;transform:rotate(-45deg)}
+.ma-mascot-greeting button{position:absolute;top:5px;left:5px;display:grid;place-items:center;width:22px;height:22px;border:0;border-radius:50%;background:#ead8c8;color:#6c3a50;cursor:pointer}
+@keyframes ma-greeting-in{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.ma-mascot-widget .ma-support-panel{position:absolute;right:0;bottom:148px;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 175px));display:flex;flex-direction:column;background:#fffaf5;border:1px solid #e5cfb8;border-radius:20px;box-shadow:0 18px 55px #2d0b1d33;overflow:hidden;color:#451426;pointer-events:auto}
+.ma-mascot-widget .ma-support-head{display:flex;align-items:center;gap:11px;padding:15px;background:#4a1429;color:#fff8ee}
+.ma-mascot-widget .ma-support-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#c29a69;color:#fff}
+.ma-mascot-widget .ma-support-head>div:nth-child(2){flex:1;display:flex;flex-direction:column;gap:3px}.ma-mascot-widget .ma-support-head small{font-size:11px;opacity:.8}.ma-mascot-widget .ma-support-head button{border:0;background:transparent;color:inherit;padding:5px;cursor:pointer}
+.ma-mascot-widget .ma-support-messages{padding:15px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+.ma-mascot-widget .ma-support-welcome{display:flex;gap:8px;align-items:flex-start;background:#f4e8db;border:1px solid #ead8c5;padding:11px;border-radius:13px;font-size:13px;line-height:1.7}
+.ma-mascot-widget .ma-support-message{max-width:88%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.ma-mascot-widget .ma-support-message small{display:block;font-size:10px;opacity:.7;margin-bottom:3px}.ma-mascot-widget .ma-support-message p{margin:0}
+.ma-mascot-widget .ma-support-message.mine{align-self:flex-end;background:#f0dfcf;border-bottom-right-radius:4px}.ma-mascot-widget .ma-support-message.ai,.ma-mascot-widget .ma-support-message.team{align-self:flex-start;background:#fff;border:1px solid #eaded2;border-bottom-left-radius:4px}
+.ma-mascot-widget .ma-support-thinking,.ma-mascot-widget .ma-support-loading{font-size:12px;color:#8b6b57;display:flex;align-items:center;gap:5px}.ma-mascot-widget .ma-support-thinking span{width:5px;height:5px;border-radius:50%;background:#b68d65}
+.ma-mascot-widget .ma-support-compose{display:flex;gap:8px;padding:10px;border-top:1px solid #eaded2;background:#fff}.ma-mascot-widget .ma-support-compose textarea{flex:1;resize:none;border:1px solid #e6d6c8;border-radius:12px;padding:10px;outline:none;min-width:0}
+.ma-mascot-widget .ma-support-compose button{border:0;border-radius:11px;background:#651934;color:#fff;padding:10px 13px;cursor:pointer}.ma-mascot-widget .ma-support-compose button:disabled{opacity:.45}
+.ma-mascot-widget .ma-support-foot{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;font-size:10px;color:#927b69;background:#fff}.ma-mascot-widget .ma-support-foot a{display:flex;align-items:center;gap:4px;color:#651934}.ma-mascot-widget .ma-support-foot>button{border:0;background:transparent;color:#651934;font-weight:700;cursor:pointer}
+.ma-mascot-widget .ma-support-error{padding:7px 13px;color:#9d263c;font-size:11px}
+@media(max-width:560px){.ma-mascot-widget{right:9px;bottom:10px;width:84px;height:122px}.ma-mascot-widget .ma-support-panel{right:0;bottom:128px;width:calc(100vw - 24px);height:min(570px,calc(100dvh - 150px))}.ma-mascot-greeting{right:74px;bottom:55px;width:min(258px,calc(100vw - 112px));font-size:11px;padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.ma-mascot-trigger{animation:none}.ma-mascot-greeting{animation:none}}

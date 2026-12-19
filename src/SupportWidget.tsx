@@ -1,7 +1,8 @@
-// Independent storefront support chat; AI inference is served by a protected Cloudflare Worker binding.
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Headphones, X, Send, Sparkles, UserRound, MessageCircle, ExternalLink, LoaderCircle } from 'lucide-react'
+// Independent storefront support chat with a draggable 3D M&A mascot.
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { X, Send, Sparkles, ExternalLink, LoaderCircle } from 'lucide-react'
 import { supabase } from './lib/supabase'
+import './ma-ai-mascot.css'
 
 type ChatMessage={id:string;sender_role:'customer'|'admin'|'ai';body:string;created_at:string}
 type Props={user:any;isArabic:boolean;onSignIn:()=>void;whatsapp?:string}
@@ -10,15 +11,29 @@ const AI_URL='https://ma-gifts-ai-support.mirna-select.workers.dev'
 export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
  const [open,setOpen]=useState(false),[conversationId,setConversationId]=useState<string|null>(null),[messages,setMessages]=useState<ChatMessage[]>([])
  const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState('')
+ const [greetingVisible,setGreetingVisible]=useState(false)
+ const [position,setPosition]=useState<{left:number;top:number}|null>(null)
+ const dragRef=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number;moved:boolean}|null>(null)
+ const suppressClickRef=useRef(false)
  const endRef=useRef<HTMLDivElement>(null)
  const t=(ar:string,en:string)=>isArabic?ar:en
+
+ useEffect(()=>{
+  const key='ma-gifts-mascot-greeting-seen'
+  if(window.sessionStorage.getItem(key))return
+  window.sessionStorage.setItem(key,'1')
+  const show=window.setTimeout(()=>setGreetingVisible(true),900)
+  const hide=window.setTimeout(()=>setGreetingVisible(false),8500)
+  return()=>{window.clearTimeout(show);window.clearTimeout(hide)}
+ },[])
+
  useEffect(()=>{
   if(!open||!user||!supabase)return
   let alive=true
   setLoading(true)
   supabase.from('support_conversations').select('id,status').eq('user_id',user.id).eq('status','open').order('updated_at',{ascending:false}).limit(1).maybeSingle().then(async({data,error})=>{
    if(!alive)return
-   if(error){setError(t('تعذر تحميل المحادثة. حاولي مرة تانية.','Could not load your conversation. Please try again.'));setLoading(false);return}
+   if(error){setError(t('تعذر تحميل المحادثة. جرّب مرة تانية.','Could not load your conversation. Please try again.'));setLoading(false);return}
    if(data){setConversationId(data.id);const r=await supabase!.from('support_messages').select('id,sender_role,body,created_at').eq('conversation_id',data.id).order('created_at');if(alive){if(!r.error)setMessages(r.data as ChatMessage[]||[]);setLoading(false)}}
    else{setConversationId(null);setMessages([]);setLoading(false)}
   })
@@ -33,6 +48,32 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
   return()=>window.clearInterval(timer)
  },[open,conversationId])
  useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth'})},[messages,busy,open])
+
+ const startDrag=(e:ReactPointerEvent<HTMLButtonElement>)=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return
+  const rect=e.currentTarget.getBoundingClientRect()
+  dragRef.current={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,originX:rect.left,originY:rect.top,moved:false}
+  e.currentTarget.setPointerCapture(e.pointerId)
+ }
+ const moveDrag=(e:ReactPointerEvent<HTMLButtonElement>)=>{
+  const drag=dragRef.current
+  if(!drag||drag.pointerId!==e.pointerId)return
+  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY
+  if(!drag.moved&&Math.hypot(dx,dy)<5)return
+  drag.moved=true
+  suppressClickRef.current=true
+  const width=e.currentTarget.offsetWidth,height=e.currentTarget.offsetHeight
+  setPosition({left:Math.max(6,Math.min(window.innerWidth-width-6,drag.originX+dx)),top:Math.max(6,Math.min(window.innerHeight-height-6,drag.originY+dy))})
+ }
+ const endDrag=(e:ReactPointerEvent<HTMLButtonElement>)=>{
+  if(dragRef.current?.pointerId===e.pointerId)dragRef.current=null
+ }
+ const handleMascotClick=()=>{
+  if(suppressClickRef.current){suppressClickRef.current=false;return}
+  setGreetingVisible(false)
+  setOpen(v=>!v)
+ }
+
  const send=async(e:FormEvent)=>{
   e.preventDefault();const body=draft.trim()
   if(!body||busy)return
@@ -57,27 +98,28 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
     if(!response.ok||!payload.answer)throw new Error(payload.error||'AI unavailable')
     setMessages(old=>[...old,{id:'ai-'+Date.now(),sender_role:'ai',body:payload.answer,created_at:new Date().toISOString()}])
    }catch{
-    setMessages(old=>[...old,{id:'ai-'+Date.now(),sender_role:'ai',body:t('المساعد الذكي مش متاح للحظة دي. جربي تاني بعد شوية.','The AI assistant is temporarily unavailable. Please try again shortly.'),created_at:new Date().toISOString()}])
+    setMessages(old=>[...old,{id:'ai-'+Date.now(),sender_role:'ai',body:t('المساعد الذكي مش متاح للحظة دي. جرّب تاني بعد شوية.','The AI assistant is temporarily unavailable. Please try again shortly.'),created_at:new Date().toISOString()}])
    }
   }catch(err:any){setDraft(body);setError(err?.message||t('حصل خطأ أثناء إرسال الرسالة.','Message could not be sent.'))}
   finally{setBusy(false)}
  }
- return <div className="ma-support-widget" dir={isArabic?'rtl':'ltr'}>
+ return <div className={'ma-support-widget ma-mascot-widget'+(position?' is-dragged':'')} dir={isArabic?'rtl':'ltr'} style={position?{left:position.left,top:position.top,right:'auto',bottom:'auto'}:undefined}>
   {open&&<section className="ma-support-panel" aria-label={t('محادثة الدعم','Support chat')}>
-   <header className="ma-support-head"><div className="ma-support-avatar"><Sparkles size={19}/></div><div><b>{t('مساعد M&A Gifts','M&A Gifts Assistant')}</b><small>{t('مساعد ذكي · الدعم داخل المتجر','AI assistant · Store support')}</small></div><button type="button" onClick={()=>setOpen(false)} aria-label={t('إغلاق','Close')}><X/></button></header>
-   <>
-    <div className="ma-support-messages">
-     <div className="ma-support-welcome"><Sparkles size={16}/><span>{t('أهلًا بيك! أنا المساعد الذكي لـ M&A Gifts. اسأليني عن الهدايا والطلبات والدفع والشحن.','Hi! I’m the M&A Gifts AI assistant. Ask me about gifts, orders, payment, and delivery.')}</span></div>
-     {loading&&<div className="ma-support-loading"><LoaderCircle size={16}/> {t('جاري تحميل المحادثة...','Loading conversation...')}</div>}
-     {messages.map(m=><div className={'ma-support-message '+(m.sender_role==='customer'?'mine':m.sender_role==='ai'?'ai':'team')} key={m.id}><small>{m.sender_role==='customer'?t('أنت','You'):m.sender_role==='ai'?t('المساعد الذكي','AI assistant'):t('فريق الدعم','Support team')}</small><p>{m.body}</p></div>)}
-     {busy&&<div className="ma-support-thinking"><span/><span/><span/>{t('المساعد بيفكر...','Assistant is thinking...')}</div>}
-     <div ref={endRef}/>
-    </div>
-    {error&&<div className="ma-support-error">{error}</div>}
-    <form className="ma-support-compose" onSubmit={send}><textarea rows={1} value={draft} onChange={e=>setDraft(e.target.value)} placeholder={t('اكتبي سؤالك هنا...','Type your message...')} maxLength={1800}/><button type="submit" disabled={busy||!draft.trim()} aria-label={t('إرسال','Send')}>{busy?<LoaderCircle size={18}/>:<Send size={18}/>}</button></form>
-    <div className="ma-support-foot">{user?t('محادثتك محفوظة ويمكن لفريقنا الرد هنا.','Your chat is saved; our team can reply here.'):t('يمكنك تجربة المساعد بدون تسجيل. سجّلي الدخول لحفظ المحادثة ومتابعتها مع فريقنا.','You can chat without signing in. Sign in to save the conversation and follow up with our team.')}{!user&&<button type="button" onClick={onSignIn}>{t('تسجيل الدخول','Sign in')}</button>}{whatsapp&&<a href={'https://wa.me/'+whatsapp.replace(/\D/g,'')} target="_blank" rel="noreferrer"><ExternalLink size={12}/> WhatsApp</a>}</div>
-   </>
+   <header className="ma-support-head"><div className="ma-support-avatar"><Sparkles size={19}/></div><div><b>{t('Maiosha المساعد الذكي','Maiosha AI Assistant')}</b><small>{t('مساعدة ذكية · دعم المتجر','AI assistant · Store support')}</small></div><button type="button" onClick={()=>setOpen(false)} aria-label={t('إغلاق','Close')}><X/></button></header>
+   <div className="ma-support-messages">
+    <div className="ma-support-welcome"><Sparkles size={16}/><span>{t('أهلاً بيكم! أنا هنا علشان أساعدكم في اختيار الهدايا، ومعلومات الطلبات والدفع والشحن.','Welcome! I’m here to help you choose gifts and answer questions about orders, payment, and delivery.')}</span></div>
+    {loading&&<div className="ma-support-loading"><LoaderCircle size={16}/> {t('جاري تحميل المحادثة...','Loading conversation...')}</div>}
+    {messages.map(m=><div className={'ma-support-message '+(m.sender_role==='customer'?'mine':m.sender_role==='ai'?'ai':'team')} key={m.id}><small>{m.sender_role==='customer'?t('أنت','You'):m.sender_role==='ai'?t('Maiosha المساعد الذكي','Maiosha AI assistant'):t('فريق الدعم','Support team')}</small><p>{m.body}</p></div>)}
+    {busy&&<div className="ma-support-thinking"><span/><span/><span/>{t('المساعدة بتجهّز الرد...','Preparing a reply...')}</div>}
+    <div ref={endRef}/>
+   </div>
+   {error&&<div className="ma-support-error">{error}</div>}
+   <form className="ma-support-compose" onSubmit={send}><textarea rows={1} value={draft} onChange={e=>setDraft(e.target.value)} placeholder={t('اكتب سؤالك هنا...','Type your message...')} maxLength={1800}/><button type="submit" disabled={busy||!draft.trim()} aria-label={t('إرسال','Send')}>{busy?<LoaderCircle size={18}/>:<Send size={18}/>}</button></form>
+   <div className="ma-support-foot">{user?t('محادثتك محفوظة ويمكن لفريقنا الرد هنا.','Your chat is saved; our team can reply here.'):t('تقدروا تتواصلوا مع المساعدة من غير تسجيل. سجّلوا الدخول لحفظ المحادثة ومتابعتها مع فريقنا.','You can chat without signing in. Sign in to save the conversation and follow up with our team.')}{!user&&<button type="button" onClick={onSignIn}>{t('تسجيل الدخول','Sign in')}</button>}{whatsapp&&<a href={'https://wa.me/'+whatsapp.replace(/\D/g,'')} target="_blank" rel="noreferrer"><ExternalLink size={12}/> WhatsApp</a>}</div>
   </section>}
-  <button className="support-float" type="button" onClick={()=>setOpen(v=>!v)} aria-label={t('افتح الدعم الذكي','Open AI support')}>{open?<X/>:<Headphones/>}</button>
+  {greetingVisible&&!open&&<div className="ma-mascot-greeting"><span>{t('أهلاً بيكم في M&A Gifts Store ❤️ نورتونا! وجودكم يسعدنا، وإحنا هنا علشان نساعدكم تختاروا الهدية اللي تليق بكل مناسبة. 🎁','Welcome to M&A Gifts Store ❤️ We’re so happy you’re here. Let us help you find a gift for every special moment. 🎁')}</span><button type="button" onClick={()=>setGreetingVisible(false)} aria-label={t('إغلاق الترحيب','Dismiss welcome')}><X size={13}/></button></div>}
+  <button className="ma-mascot-trigger" type="button" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onClick={handleMascotClick} aria-label={t('افتح Maiosha المساعد الذكي','Open Maiosha AI Assistant')} title={t('مساعدة M&A Gifts','M&A Gifts Assistant')}>
+   <img src="/ma-ai-mascot.webp" alt={t('Maiosha المساعد الذكي لمتجر M&A Gifts','Maiosha, the M&A Gifts AI assistant')} draggable={false}/>
+  </button>
  </div>
 }
