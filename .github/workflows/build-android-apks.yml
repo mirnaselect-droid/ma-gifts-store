@@ -2,6 +2,9 @@ name: Build M&A Android APKs
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - feat/three-app-suite-foundation
   push:
     branches:
       - feat/four-android-apks
