@@ -45,6 +45,10 @@ That existing reconciliation document also records that the live `20261209012345
 
 The repository reconciliation notes also state that no exact source was found in the previously checked branches/path history for the missing live migration filenames. This audit does not claim that all possible external backups have been exhausted.
 
+## Additional recovery-source check — 2026-12-20
+
+A repository-wide GitHub Actions artifact listing returned **7 artifacts**. All 7 are named `ma-gifts-four-android-debug-apks` and belong to the `feat/four-android-apks` workflow runs. No database dump, schema export, migration bundle, or SQL recovery artifact is present in the available Actions artifact list. These APK artifacts are unrelated to migration recovery and were not downloaded or modified. This check narrows the available GitHub recovery sources; it does not prove that no external backup exists.
+
 ## Safe reconciliation decision
 
 **Do not apply SQL migrations to production and do not merge a purportedly synchronized migration directory yet.** Recover exact original SQL for each live-only migration from a trusted backup/export/deployment artifact, and compare all four timestamp variants by content and live schema effects. Where source cannot be recovered, preserve the live ledger and document the historical gap rather than fabricating SQL or using migration repair to imply execution.
