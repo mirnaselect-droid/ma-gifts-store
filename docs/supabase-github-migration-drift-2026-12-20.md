@@ -52,7 +52,7 @@ The repository reconciliation notes also state that no exact source was found in
 ## Branch status
 
 Branch: `sync/supabase-migrations-2026-12-20`.
-It contains this audit documentation only relative to `main`; it does not contain a database synchronization fix. No PR merge or production deployment has been performed.
+It contains this audit documentation and a generated live-schema TypeScript snapshot at `supabase/generated/database.types.ts`; it does not contain reconstructed historical migration SQL or a complete migration synchronization fix. No PR merge or production deployment has been performed.
 
 ## Explicitly untouched
 
