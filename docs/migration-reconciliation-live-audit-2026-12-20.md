@@ -58,3 +58,15 @@ Do not:
 3. Create a clearly labelled schema baseline/snapshot from the current live catalog as a new starting point for future environments; do not pretend it is the original migration history.
 4. Keep proposed production repairs outside `supabase/migrations/` until individually approved and tested.
 5. Review and merge this audit branch only after checking the draft PR; this branch is not deployed.
+
+
+## Additional Git history investigation
+A repository-wide commit/path search was run for the four mismatched migration files and the missing historical timestamp variants.
+
+Recovered evidence:
+- The sender-index SQL was committed in `b74936ad6b6e34a3f1bc0c503aca8c6796464454`; its actual index name is `support_messages_sender_id_idx`. The live DB already has this index.
+- The order snapshot/realtime migration has history in commits `e800492b516f050bb81a8322d6e2e171cc02cd91` and `57ddade97b4d5602709ece5be63390898074d10e`. The latter intentionally removes the function replacement to preserve the live RPC. Do not reconstruct it from the earlier, superseded full-function draft.
+- The current `20261124060000_product_quality_pricing.sql` first appears in commit `214f83cd5ae23853026d85f82dea4d0290ddcf88`, whose content is a made-to-order inventory + quality-priced order function. The remote history row `20261124042918_product_quality_pricing` has no matching path or commit under its exact timestamp/name.
+- The remote timestamp path `20261121030836_made_to_order_inventory.sql` and `20261124042918_product_quality_pricing.sql` return no path-specific commits. The available local made-to-order file has a separate history and later commits modifying its function for shipping and quality rules.
+
+Conclusion: some SQL source can be traced to commits, but there is no original blob for every missing remote migration. Copying the current similarly named file under a fabricated historical timestamp would falsely claim it is the exact SQL that ran in production. The unresolved originals cannot be safely transferred to another branch unless the original blobs/backup are found.
