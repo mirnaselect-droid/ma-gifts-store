@@ -49,6 +49,16 @@ The repository reconciliation notes also state that no exact source was found in
 
 A repository-wide GitHub Actions artifact listing returned **7 artifacts**. All 7 are named `ma-gifts-four-android-debug-apks` and belong to the `feat/four-android-apks` workflow runs. No database dump, schema export, migration bundle, or SQL recovery artifact is present in the available Actions artifact list. These APK artifacts are unrelated to migration recovery and were not downloaded or modified. This check narrows the available GitHub recovery sources; it does not prove that no external backup exists.
 
+## Verified live-catalog comparison — 2026-12-20
+
+A fresh read-only comparison returned **27 remote migration records** and **15 SQL files on `main`**. Exact matching by migration version found 8 matching versions and 19 remote records without an exact-version file. Some local files have similar names but different timestamps; they are not treated as equivalent without reviewing their SQL content and intended effects.
+
+The live database catalog was also inspected read-only: public table columns, defaults, constraints, indexes, RLS flags, policies, triggers, and public function definitions. A reusable read-only inventory query was added at `supabase/audit/live-schema-inventory.sql`. This file is deliberately outside `supabase/migrations` and does not change the database.
+
+**No placeholder or empty migration files were created.** Doing so would make the counts look equal while falsely claiming the original schema changes are represented. No production migration was applied and no migration-history rows were deleted or repaired.
+
+The next legitimate reconciliation step is to reconstruct reviewed migration SQL from the live catalog and verified application behavior, clearly marking any reconstructed baseline as such; historical migration sequence cannot be recovered exactly from the final schema alone.
+
 ## Safe reconciliation decision
 
 **Do not apply SQL migrations to production and do not merge a purportedly synchronized migration directory yet.** Recover exact original SQL for each live-only migration from a trusted backup/export/deployment artifact, and compare all four timestamp variants by content and live schema effects. Where source cannot be recovered, preserve the live ledger and document the historical gap rather than fabricating SQL or using migration repair to imply execution.
