@@ -5,7 +5,7 @@
 - GitHub `main`: **15 SQL files** in `supabase/migrations/`.
 - Exact version + name matches: **8**.
 - Same migration name but different timestamp: **4**.
-- Remote history rows with no exact file: **19**.
+- Remote history rows without an exact version+name file: **19** (4 have same-name files with different timestamps; 15 have no same-name file in `main`).
 - This is a migration-history mismatch, not proof that the live schema itself is missing 19 features.
 
 ## Exact matches
@@ -24,12 +24,13 @@
 - Supabase `20261130192424_add_support_messages_sender_index`; GitHub has `20261130190000_add_support_messages_sender_index.sql`. The local file creates the sender index, but verify the live definition and migration intent before renaming.
 - Supabase `20261209012345_preserve_order_snapshots_and_realtime`; GitHub has `20261209030000_preserve_order_snapshots_and_realtime.sql`. The local file describes itself as a forward-only repair; it is not automatically the historical migration.
 
-## Local files without exact remote-history counterparts
+## Additional migration files recovered from another GitHub branch
+The branch `feature/custom-gift-categories-no-economic` contains these 3 SQL files that are absent from `main`:
 - `20261124070000_governorate_shipping_fees.sql`
 - `20261124071000_free_shipping_rules.sql`
 - `20261219230000_add_custom_gift_product_categories.sql`
 
-The last file explicitly says it is staged on a feature branch and not applied to Supabase. These files must not be inserted into the historical record merely to make counts equal.
+The first two have not yet been proven to correspond to any of the 27 live migration-history rows. The last file is a feature-branch change and is not recorded in the live Supabase migration history. Their presence in another branch recovers the source files, but does **not** prove they were applied to production or that they belong in the historical ledger. Keep them out of the historical reconciliation until their SQL contents and live effects are verified.
 
 ## Safe decision
 Do **not** create empty/no-op migration files, rewrite Supabase migration history, or replay guessed SQL against production. The live schema can show the current end state, but cannot reliably recover every historical data transformation or the exact sequence of intermediate states.
