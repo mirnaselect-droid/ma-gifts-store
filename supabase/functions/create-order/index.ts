@@ -137,7 +137,7 @@ Deno.serve(async (req: Request) => {
     if (authError || !userData.user) return json({ error: "AUTH_REQUIRED" }, 401);
 
     const body = await req.json();
-    const customerName = String(body.customer_name ?? "").trim().replace(/\\s+/g, " ");
+    const customerName = String(body.customer_name ?? "").trim().replace(/\s+/g, " ");
     const nameParts = customerName.split(" ").filter(Boolean);
     const nameFiller = ["test user", "fake name", "unknown user", "عميل تجريبي", "اسم تجريبي", "مجهول"];
     const validName = nameParts.length >= 2 && nameParts.length <= 5 &&
