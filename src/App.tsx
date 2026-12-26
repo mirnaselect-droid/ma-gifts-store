@@ -54,7 +54,7 @@ const hasObviousPhonePattern=(value:string)=>{
  if(digits.length<8)return false;
  for(let i=0;i<=digits.length-7;i++){
   const part=digits.slice(i,i+7);
-  if(/^([0-9])\\1{6}$/.test(part))return true;
+  if(/^([0-9])\1{6}$/.test(part))return true;
   let up=true,down=true;
   for(let j=1;j<part.length;j++){const d=Number(part[j])-Number(part[j-1]);if(d!==1)up=false;if(d!==-1)down=false;}
   if(up||down)return true;
