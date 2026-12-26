@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Search, ShoppingBag, UserRound, Truck, Heart, Headphones, Menu, X, ChevronDown, Instagram, Facebook, Music2, MessageCircle, Sparkles, Gift, ShieldCheck, PackageCheck, LogOut } from 'lucide-react'
 import { isSupabaseConfigured, supabase, ownerSupabase } from './lib/supabase'
+import { parsePhoneNumberFromString } from 'libphonenumber-js/max'
 import AdminDashboard from './AdminDashboard'
 import CustomerAccount from './CustomerAccount'
 import PaymentPage from './PaymentPage'
@@ -46,10 +47,14 @@ const copy = {
 } as const
 const normalizeCustomerDigits=(value:string)=>value.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\D/g,'');
 const validCustomerPhone=(value:string,country:string)=>{
- const digits=normalizeCustomerDigits(value);
- const isEgypt=['EG','EGYPT','مصر'].includes(String(country||'').trim().toUpperCase());
- if(isEgypt)return /^(?:01[0125]\d{8}|201[0125]\d{8})$/.test(digits);
- return /^[1-9]\d{7,14}$/.test(digits);
+ const raw=String(value||'').trim().replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+ const region=String(country||'').trim().toUpperCase();
+ if(!raw||!region)return false;
+ const normalized=raw.startsWith('00')?'+'+raw.slice(2):raw;
+ try{
+  const parsed=parsePhoneNumberFromString(normalized,region as any);
+  return !!parsed&&parsed.isValid()&&parsed.country===region;
+ }catch{return false}
 };
 const validCustomerName=(value:string)=>{
  const name=value.trim().replace(/\s+/g,' ');
@@ -272,7 +277,7 @@ function App(){
   if(!cartItems.length){setCheckoutMessage(isArabic?'السلة فارغة. أضيفوا منتجًا أولًا.':'Your cart is empty.');return}
   const fullCity=[shipping.governorate,shipping.city].filter(Boolean).join(' - ').trim()
   if(!validCustomerName(shipping.name)){setCheckoutMessage(isArabic?'اكتبوا الاسم الأول واسم العائلة بحروف صحيحة، من غير أرقام أو أسماء تجريبية.':'Please enter a valid first and last name without numbers or placeholder text.');return}
-  if(!validCustomerPhone(shipping.phone,shipping.country)||!validCustomerPhone(shipping.whatsapp,shipping.country)){setCheckoutMessage(isArabic?'رقم الهاتف وواتساب لازم يكونوا أرقام صحيحة. في مصر الرقم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.':'Enter valid phone and WhatsApp numbers. Egyptian mobile numbers have 11 digits and start with 010, 011, 012 or 015.');return}
+  if(!validCustomerPhone(shipping.phone,shipping.country)||!validCustomerPhone(shipping.whatsapp,shipping.country)){setCheckoutMessage(isArabic?'رقم الهاتف وواتساب لازم يكونوا صحيحين حسب الدولة المختارة، مع مفتاح الدولة عند إدخال رقم دولي.':'Enter valid phone and WhatsApp numbers for the selected country. Include the country code when entering an international number.');return}
   if(shipping.country.trim().length<2){setCheckoutMessage(isArabic?'اكتبوا اسم الدولة بشكل صحيح.':'Please enter a valid country.');return}
   if(!shipping.governorate.trim()||!selectedAreaConfig||selectedAreaConfig.enabled===false||shipping.city.trim().length<2||fullCity.length>120){setCheckoutMessage(isArabic?'يرجى مراجعة اختيار المحافظة وكتابة المدينة أو المركز بشكل صحيح (حرفين على الأقل).':'Please choose a governorate and enter a valid city or district.');return}
   if(!cartCurrencyMatchesCountry){setCheckoutMessage(isArabic?'أسعار المنتجات في السلة غير مضبوطة بعملة الدولة المختارة. اختاروا مصر أو أضيفوا أسعار المنتجات بعملة الدولة أولًا.':'Cart products are not priced in the selected country currency yet. Choose Egypt or add product prices in the destination currency first.');return}
