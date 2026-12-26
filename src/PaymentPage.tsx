@@ -44,7 +44,12 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
     setReceiptName('')
     if (!file) return
     if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { setMessage('ارفعوا صورة بصيغة JPG أو PNG أو WEBP.'); return }
-    if (file.size > 5 * 1024 * 1024) { setMessage('حجم صورة الإيصال لازم يكون 5 ميجابايت أو أقل.'); return }
+    if (file.size < 128 || file.size > 5 * 1024 * 1024) { setMessage('حجم صورة الإيصال لازم يكون مناسبًا وبحد أقصى 5 ميجابايت.'); return }
+    const header = new Uint8Array(await file.slice(0, 12).arrayBuffer())
+    const isJpeg = header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff
+    const isPng = header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4e && header[3] === 0x47 && header[4] === 0x0d && header[5] === 0x0a && header[6] === 0x1a && header[7] === 0x0a
+    const isWebp = String.fromCharCode(...header.slice(0,4)) === 'RIFF' && String.fromCharCode(...header.slice(8,12)) === 'WEBP'
+    if (!isJpeg && !isPng && !isWebp) { setMessage('الملف المرفوع مش صورة سليمة بالصيغة المطلوبة. ارفعوا صورة إيصال أصلية وواضحة.'); return }
     if (!supabase || !order?.id) { setMessage('تعذر الاتصال بالمتجر.'); return }
     setReceiptBusy(true)
     try {
