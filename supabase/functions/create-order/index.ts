@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { parsePhoneNumberFromString } from "npm:libphonenumber-js@1.11.20/max";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -148,16 +149,15 @@ Deno.serve(async (req: Request) => {
       new Set(nameParts.map((part: string) => part.toLocaleLowerCase())).size >= 2;
     if (!validName) return json({ error: "INVALID_CUSTOMER_NAME" }, 400);
     const countryInput = String(body.country ?? "EG").trim().toUpperCase();
-    const phoneDigits = (value: unknown) => String(value ?? "")
+    const rawPhone = String(body.customer_phone ?? "").trim()
       .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
-      .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
-      .replace(/\D/g, "");
-    const phone = phoneDigits(body.customer_phone);
-    const isEgypt = ["EG", "EGYPT", "مصر"].includes(countryInput);
-    const validPhone = isEgypt
-      ? /^(?:01[0125]\d{8}|201[0125]\d{8})$/.test(phone)
-      : /^[1-9]\d{7,14}$/.test(phone);
+      .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
+    const normalizedPhone = rawPhone.startsWith("00") ? "+" + rawPhone.slice(2) : rawPhone;
+    let parsedPhone;
+    try { parsedPhone = parsePhoneNumberFromString(normalizedPhone, countryInput as any); } catch { parsedPhone = undefined; }
+    const validPhone = !!parsedPhone && parsedPhone.isValid() && parsedPhone.country === countryInput;
     if (!validPhone) return json({ error: "INVALID_PHONE" }, 400);
+    const phoneE164 = parsedPhone.number;
     const rawItems = Array.isArray(body.items) ? body.items : [];
     if (rawItems.length === 0 || rawItems.length > 50) return json({ error: "INVALID_CART" }, 400);
 
@@ -191,7 +191,7 @@ Deno.serve(async (req: Request) => {
       p_user_id: userData.user.id,
       p_customer_name: body.customer_name,
       p_customer_email: userData.user.email ?? null,
-      p_customer_phone: body.customer_phone,
+      p_customer_phone: phoneE164,
       p_country: body.country,
       p_city: body.city,
       p_shipping_address: body.shipping_address,
