@@ -98,7 +98,7 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
     if(!response.ok||!payload.answer)throw new Error(payload.error||'AI unavailable')
     setMessages(old=>[...old,{id:'ai-'+Date.now(),sender_role:'ai',body:payload.answer,created_at:new Date().toISOString()}])
    }catch{
-    setMessages(old=>[...old,{id:'ai-'+Date.now(),sender_role:'ai',body:t('المساعد الذكي مش متاح للحظة دي. حاولوا تاني بعد شوية.','The AI assistant is temporarily unavailable. Please try again shortly.'),created_at:new Date().toISOString()}])
+    setMessages(old=>[...old,{id:'ai-'+Date.now(),sender_role:'ai',body:t('معلش، حصل تأخير بسيط في تجهيز الرد. رسالتك وصلت، وفريق M&A Gifts يقدر يساعدك من خلال زر واتساب الموجود تحت المحادثة. ❤️','Sorry, the reply is taking longer than expected. Your message is here, and the M&A Gifts team can help through the WhatsApp link below.'),created_at:new Date().toISOString()}])
    }
   }catch(err:any){setDraft(body);setError(err?.message||t('حصل خطأ أثناء إرسال الرسالة.','Message could not be sent.'))}
   finally{setBusy(false)}
