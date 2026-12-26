@@ -389,7 +389,7 @@ const category=categories.find(item=>item.id===routeProduct.category_id);
 const productContext=[routeProduct.name_ar,routeProduct.name_en,category?.name_ar,category?.name_en].filter(Boolean).join(' ').toLowerCase();
 const beautyContext=/(skin|care|beauty|make.?up|cosmetic|perfume|fragrance|body.?splash|عناية|بشرة|ميك.?أب|مكياج|عطر|برفيوم|بودي|بادي.?سبلاش|شامبو|كريم|لوشن)/i.test(productContext);
 const durableContext=/(fashion|clothing|shoes|footwear|electronics|device|ملابس|أزياء|أحذية|حذاء|إلكترونيات|جهاز|أجهزة|ساعة|شنطة)/i.test(productContext);
-const contextCopy={
+const contextCopy:Record<string,Record<string,{ar:string;en:string}>>={
 beauty:{
 Copy:{ar:'اختيار عملي بسعر مناسب، بمستوى جودة مناسب للفئة دي. التجربة والنتيجة بتختلف حسب نوع المنتج وطريقة الاستخدام، فراجعوا مواصفاته قبل الاختيار.',en:'A practical, accessible option in this product range. Experience and results vary by product and use, so check the listed specifications before choosing.'},
 'High Copy':{ar:'مستوى أعلى من Copy من حيث جودة المنتج والخامات أو التركيبة بحسب نوعه، مع توازن بين الأداء والسعر. التفاصيل بتتحدد حسب مواصفات كل منتج.',en:'A step up from Copy in product quality and materials or formulation, depending on the item, balancing performance and price. Details depend on each product’s specifications.'},
