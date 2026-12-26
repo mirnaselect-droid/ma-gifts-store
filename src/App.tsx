@@ -44,6 +44,21 @@ const copy = {
 'es':{home:'Inicio',products:'Productos',occasions:'Ocasiones',about:'Nuestra historia',contact:'Contacto',login:'Iniciar sesión',track:'Seguir pedido',search:'Encuentra el regalo perfecto...',hero:'Cada regalo cuenta una historia de amor',sub:'Regalos cuidadosamente seleccionados y detalles personales para momentos inolvidables.',shop:'Comprar ahora',categories:'Explorar por categoría',latest:'Regalos para todos los estilos',empty:'Pronto llegarán regalos especiales',emptySub:'Estamos preparando nuestra primera colección con mucho cuidado.',benefit1:'Empaque premium',benefit2:'Pago seguro',benefit3:'Entrega regional',benefit4:'Atención al cliente',custom:'Un regalo a tu manera',customSub:'Elige productos, colores y detalles para crear un regalo personal.',start:'Diseña tu regalo',footer:'Hecho con amor, solo para ti',all:'Todos los regalos'}
 
 } as const
+const normalizeCustomerDigits=(value:string)=>value.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\D/g,'');
+const validCustomerPhone=(value:string,country:string)=>{
+ const digits=normalizeCustomerDigits(value);
+ const isEgypt=['EG','EGYPT','مصر'].includes(String(country||'').trim().toUpperCase());
+ if(isEgypt)return /^(?:20)?1[0125]\d{8}$/.test(digits);
+ return /^[1-9]\d{7,14}$/.test(digits);
+};
+const validCustomerName=(value:string)=>{
+ const name=value.trim().replace(/\s+/g,' ');
+ const parts=name.split(' ');
+ const filler=['test user','fake name','unknown user','عميل تجريبي','اسم تجريبي','مجهول'];
+ return parts.length>=2&&parts.length<=5&&!filler.includes(name.toLowerCase())&&
+  parts.every(part=>part.length>=2&&/^\p{L}[\p{L}\p{M}'’.-]*$/u.test(part))&&
+  new Set(parts.map(part=>part.toLocaleLowerCase())).size>=2;
+};
 function App(){
  const isOwnerRoute=window.location.pathname.replace(/\/+$/,'')==='/owner'
  const isWalletRoute=window.location.pathname.replace(/\/+$/,'')==='/wallets'
@@ -255,8 +270,8 @@ function App(){
   if(!supabase||!session?.user){setCheckoutMessage(isArabic?'سجّلوا الدخول أولًا لإتمام الطلب.':'Please sign in before placing an order.');return}
   if(!cartItems.length){setCheckoutMessage(isArabic?'السلة فارغة. أضيفوا منتجًا أولًا.':'Your cart is empty.');return}
   const fullCity=[shipping.governorate,shipping.city].filter(Boolean).join(' - ').trim()
-  if(shipping.name.trim().length<2){setCheckoutMessage(isArabic?'اكتبوا الاسم بالكامل بشكل صحيح.':'Please enter your full name.');return}
-  if((shipping.whatsapp||shipping.phone).trim().length<6){setCheckoutMessage(isArabic?'يرجى مراجعة رقم الهاتف؛ لازم يكون 6 أرقام على الأقل.':'Please enter a valid phone number.');return}
+  if(!validCustomerName(shipping.name)){setCheckoutMessage(isArabic?'اكتبوا الاسم الأول واسم العائلة بحروف صحيحة، من غير أرقام أو أسماء تجريبية.':'Please enter a valid first and last name without numbers or placeholder text.');return}
+  if(!validCustomerPhone(shipping.phone,shipping.country)||!validCustomerPhone(shipping.whatsapp,shipping.country)){setCheckoutMessage(isArabic?'رقم الهاتف وواتساب لازم يكونوا أرقام صحيحة. في مصر الرقم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.':'Enter valid phone and WhatsApp numbers. Egyptian mobile numbers have 11 digits and start with 010, 011, 012 or 015.');return}
   if(shipping.country.trim().length<2){setCheckoutMessage(isArabic?'اكتبوا اسم الدولة بشكل صحيح.':'Please enter a valid country.');return}
   if(!shipping.governorate.trim()||!selectedAreaConfig||selectedAreaConfig.enabled===false||shipping.city.trim().length<2||fullCity.length>120){setCheckoutMessage(isArabic?'يرجى مراجعة اختيار المحافظة وكتابة المدينة أو المركز بشكل صحيح (حرفين على الأقل).':'Please choose a governorate and enter a valid city or district.');return}
   if(!cartCurrencyMatchesCountry){setCheckoutMessage(isArabic?'أسعار المنتجات في السلة غير مضبوطة بعملة الدولة المختارة. اختاروا مصر أو أضيفوا أسعار المنتجات بعملة الدولة أولًا.':'Cart products are not priced in the selected country currency yet. Choose Egypt or add product prices in the destination currency first.');return}
@@ -288,7 +303,7 @@ function App(){
     if(code==='INVALID_CART_ITEM'&&detail==='INVALID_PRODUCT_ID')throw new Error(isArabic?'اختيار الحجم أو الجودة ده مش مربوط حاليًا بتسعير آمن للطلب الإلكتروني. اختاروا المنتج الأساسي من المتجر.':'This size or quality selection is not yet configured for secure online checkout. Please choose the base product from the shop.');
     if(code==='INVALID_CART_ITEM'&&detail==='INVALID_QUANTITY')throw new Error(isArabic?'يرجى مراجعة كمية المنتج المطلوبة.':'Please check the requested quantity.');
     if(code==='INVALID_ORDER'){
-     const messages:Record<string,string>={INVALID_CUSTOMER_NAME:'اكتبوا الاسم بالكامل بشكل صحيح.',INVALID_PHONE:'يرجى مراجعة رقم الهاتف؛ لازم يكون 6 أرقام على الأقل.',INVALID_COUNTRY:'اكتبوا اسم الدولة بشكل صحيح.',DELIVERY_DATE_TOO_SOON:'اختاروا تاريخًا يراعي مدة التوصيل المتاحة للمنطقة.',DEPOSIT_NOT_ALLOWED_WITHIN_10_DAYS:'الدفع الجزئي متاح فقط لمواعيد الاستلام بعد أكثر من 10 أيام.',INVALID_BALANCE_DUE_DATE:'اختاروا تاريخًا مناسبًا لسداد المبلغ المتبقي قبل موعد الاستلام.',INVALID_DEPOSIT_AMOUNT:'يرجى مراجعة مبلغ الدفعة الأولى.',INVALID_CITY:'اكتبوا المحافظة والمدينة بشكل صحيح.',INVALID_ADDRESS:'اكتبوا العنوان بالتفصيل.',INVALID_PAYMENT_METHOD:'اختاروا طريقة دفع صحيحة.',INVALID_PRODUCT_QUALITY:'اختاروا درجة جودة متاحة لهذا المنتج.',INVALID_SHIPPING_GOVERNORATE:'اختاروا منطقة متاحة من قائمة الدولة لحساب رسوم الشحن.',COUNTRY_CURRENCY_MISMATCH:'المنتجات المختارة مسجلة بعملة مختلفة عن عملة الدولة. يلزم ضبط أسعار المنتجات بعملة هذه الدولة أولًا.',COUNTRY_UNAVAILABLE:'التوصيل لهذه الدولة متوقف حاليًا. اختاروا دولة أخرى أو تواصلوا مع خدمة العملاء.',SHIPPING_NOT_CONFIGURED:'رسوم الشحن غير متاحة حاليًا؛ تواصلوا مع خدمة العملاء.',INVALID_CART:'السلة غير صالحة. حدّثي الصفحة وحاولي مرة أخرى.',INVALID_CART_ITEM:'فيه منتج أو كمية غير صالحة في السلة.',INVALID_QUANTITY:'يرجى مراجعة كمية المنتج المطلوبة.',MIXED_CURRENCIES_NOT_SUPPORTED:'لا يمكن جمع منتجات بعملات مختلفة في طلب واحد.',COUPON_INVALID:'كود الخصم غير صالح أو منتهي.',COUPON_MINIMUM_NOT_MET:'قيمة السلة أقل من الحد الأدنى للكوبون.'}
+     const messages:Record<string,string>={INVALID_CUSTOMER_NAME:'اكتبوا الاسم بالكامل بشكل صحيح.',INVALID_PHONE:'رقم الهاتف غير صحيح. في مصر لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.',INVALID_COUNTRY:'اكتبوا اسم الدولة بشكل صحيح.',DELIVERY_DATE_TOO_SOON:'اختاروا تاريخًا يراعي مدة التوصيل المتاحة للمنطقة.',DEPOSIT_NOT_ALLOWED_WITHIN_10_DAYS:'الدفع الجزئي متاح فقط لمواعيد الاستلام بعد أكثر من 10 أيام.',INVALID_BALANCE_DUE_DATE:'اختاروا تاريخًا مناسبًا لسداد المبلغ المتبقي قبل موعد الاستلام.',INVALID_DEPOSIT_AMOUNT:'يرجى مراجعة مبلغ الدفعة الأولى.',INVALID_CITY:'اكتبوا المحافظة والمدينة بشكل صحيح.',INVALID_ADDRESS:'اكتبوا العنوان بالتفصيل.',INVALID_PAYMENT_METHOD:'اختاروا طريقة دفع صحيحة.',INVALID_PRODUCT_QUALITY:'اختاروا درجة جودة متاحة لهذا المنتج.',INVALID_SHIPPING_GOVERNORATE:'اختاروا منطقة متاحة من قائمة الدولة لحساب رسوم الشحن.',COUNTRY_CURRENCY_MISMATCH:'المنتجات المختارة مسجلة بعملة مختلفة عن عملة الدولة. يلزم ضبط أسعار المنتجات بعملة هذه الدولة أولًا.',COUNTRY_UNAVAILABLE:'التوصيل لهذه الدولة متوقف حاليًا. اختاروا دولة أخرى أو تواصلوا مع خدمة العملاء.',SHIPPING_NOT_CONFIGURED:'رسوم الشحن غير متاحة حاليًا؛ تواصلوا مع خدمة العملاء.',INVALID_CART:'السلة غير صالحة. حدّثي الصفحة وحاولي مرة أخرى.',INVALID_CART_ITEM:'فيه منتج أو كمية غير صالحة في السلة.',INVALID_QUANTITY:'يرجى مراجعة كمية المنتج المطلوبة.',MIXED_CURRENCIES_NOT_SUPPORTED:'لا يمكن جمع منتجات بعملات مختلفة في طلب واحد.',COUPON_INVALID:'كود الخصم غير صالح أو منتهي.',COUPON_MINIMUM_NOT_MET:'قيمة السلة أقل من الحد الأدنى للكوبون.'}
      throw new Error(messages[detail]||'بيانات الطلب غير مكتملة أو غير صحيحة ('+detail+'). يرجى مراجعة بيانات الشحن والمحاولة مرة تانية.')
     }
     if(code==='OUT_OF_STOCK')throw new Error(isArabic?'الكمية المطلوبة غير متاحة حاليًا. يرجى مراجعة المخزون أو تقليل الكمية.':'Requested quantity is not currently available. Please check stock or reduce the quantity.')

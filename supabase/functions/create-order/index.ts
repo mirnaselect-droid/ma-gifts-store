@@ -137,6 +137,25 @@ Deno.serve(async (req: Request) => {
     if (authError || !userData.user) return json({ error: "AUTH_REQUIRED" }, 401);
 
     const body = await req.json();
+    const customerName = String(body.customer_name ?? "").trim().replace(/\\s+/g, " ");
+    const nameParts = customerName.split(" ").filter(Boolean);
+    const nameFiller = ["test user", "fake name", "unknown user", "عميل تجريبي", "اسم تجريبي", "مجهول"];
+    const validName = nameParts.length >= 2 && nameParts.length <= 5 &&
+      !nameFiller.includes(customerName.toLowerCase()) &&
+      nameParts.every((part: string) => part.length >= 2 && /^\\p{L}[\\p{L}\\p{M}'’.-]*$/u.test(part)) &&
+      new Set(nameParts.map((part: string) => part.toLocaleLowerCase())).size >= 2;
+    if (!validName) return json({ error: "INVALID_CUSTOMER_NAME" }, 400);
+    const countryInput = String(body.country ?? "EG").trim().toUpperCase();
+    const phoneDigits = (value: unknown) => String(value ?? "")
+      .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+      .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+      .replace(/\\D/g, "");
+    const phone = phoneDigits(body.customer_phone);
+    const isEgypt = ["EG", "EGYPT", "مصر"].includes(countryInput);
+    const validPhone = isEgypt
+      ? /^(?:20)?1[0125]\\d{8}$/.test(phone)
+      : /^[1-9]\\d{7,14}$/.test(phone);
+    if (!validPhone) return json({ error: "INVALID_PHONE" }, 400);
     const rawItems = Array.isArray(body.items) ? body.items : [];
     if (rawItems.length === 0 || rawItems.length > 50) return json({ error: "INVALID_CART" }, 400);
 
@@ -185,7 +204,14 @@ Deno.serve(async (req: Request) => {
     }
     const createdOrder = Array.isArray(data) ? data[0] : data;
     const testAccountIds = ["ca25b39f-e480-461a-860b-4635ff42197e","10d5a5d4-be1f-4bb3-9882-695d452e7691"];
-    if (testAccountIds.includes(userData.user.id) && createdOrder?.id) {
+    const testAccountEmails = ["magiftsmadewithlovejustforyou@gmail.com", "mirna.select@gmail.com"];
+    const isAuthorizedTestAccount = testAccountIds.includes(userData.user.id) &&
+      testAccountEmails.includes(String(userData.user.email ?? "").toLowerCase()) &&
+      Boolean(userData.user.email_confirmed_at);
+    if ((body.is_test_order === true || body.test_mode === true) && !isAuthorizedTestAccount) {
+      return json({ error: "TEST_ORDERS_OWNER_ONLY" }, 403);
+    }
+    if (isAuthorizedTestAccount && createdOrder?.id) {
       const { error: testFlagError } = await admin.from("orders").update({
         is_test_order: true, status: "pending", payment_status: "unpaid",
         payment_amount_confirmed: 0, payment_amount_submitted: null,
