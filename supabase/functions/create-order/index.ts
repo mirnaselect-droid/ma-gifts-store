@@ -139,9 +139,11 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const customerName = String(body.customer_name ?? "").trim().replace(/\s+/g, " ");
     const nameParts = customerName.split(" ").filter(Boolean);
-    const nameFiller = ["test user", "fake name", "unknown user", "عميل تجريبي", "اسم تجريبي", "مجهول"];
+    const nameFiller = ["test user", "fake name", "unknown user", "عميل تجريبي", "اسم تجريبي", "مجهول", "مجهول شخص", "اسم وهمي"];
+    const nameFillerWords = new Set(["test", "user", "fake", "unknown", "مجهول", "تجريبي", "تجربة", "اختبار", "عميل", "وهمي"]);
     const validName = nameParts.length >= 2 && nameParts.length <= 5 &&
       !nameFiller.includes(customerName.toLowerCase()) &&
+      !nameParts.some((part: string) => nameFillerWords.has(part.toLowerCase()) || /^(.)\1+$/u.test(part)) &&
       nameParts.every((part: string) => part.length >= 2 && /^\p{L}[\p{L}\p{M}'’.-]*$/u.test(part)) &&
       new Set(nameParts.map((part: string) => part.toLocaleLowerCase())).size >= 2;
     if (!validName) return json({ error: "INVALID_CUSTOMER_NAME" }, 400);

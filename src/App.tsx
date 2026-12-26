@@ -54,9 +54,10 @@ const validCustomerPhone=(value:string,country:string)=>{
 const validCustomerName=(value:string)=>{
  const name=value.trim().replace(/\s+/g,' ');
  const parts=name.split(' ');
- const filler=['test user','fake name','unknown user','عميل تجريبي','اسم تجريبي','مجهول'];
+ const filler=['test user','fake name','unknown user','عميل تجريبي','اسم تجريبي','مجهول','مجهول شخص','اسم وهمي'];
+ const fillerWords=new Set(['test','user','fake','unknown','مجهول','تجريبي','تجربة','اختبار','عميل','وهمي']);
  return parts.length>=2&&parts.length<=5&&!filler.includes(name.toLowerCase())&&
-  parts.every(part=>part.length>=2&&/^\p{L}[\p{L}\p{M}'’.-]*$/u.test(part))&&
+  parts.every(part=>part.length>=2&&!fillerWords.has(part.toLowerCase())&&!/^(.)\1+$/u.test(part)&&/^\p{L}[\p{L}\p{M}'’.-]*$/u.test(part))&&
   new Set(parts.map(part=>part.toLocaleLowerCase())).size>=2;
 };
 function App(){
