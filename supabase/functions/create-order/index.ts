@@ -210,10 +210,11 @@ Deno.serve(async (req: Request) => {
     const isAuthorizedTestAccount = testAccountIds.includes(userData.user.id) &&
       testAccountEmails.includes(String(userData.user.email ?? "").toLowerCase()) &&
       Boolean(userData.user.email_confirmed_at);
-    if ((body.is_test_order === true || body.test_mode === true) && !isAuthorizedTestAccount) {
+    const requestedTestOrder = body.is_test_order === true || body.test_mode === true;
+    if (requestedTestOrder && !isAuthorizedTestAccount) {
       return json({ error: "TEST_ORDERS_OWNER_ONLY" }, 403);
     }
-    if (isAuthorizedTestAccount && createdOrder?.id) {
+    if (requestedTestOrder && isAuthorizedTestAccount && createdOrder?.id) {
       const { error: testFlagError } = await admin.from("orders").update({
         is_test_order: true, status: "pending", payment_status: "unpaid",
         payment_amount_confirmed: 0, payment_amount_submitted: null,
