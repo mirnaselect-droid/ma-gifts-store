@@ -149,13 +149,29 @@ Deno.serve(async (req: Request) => {
       new Set(nameParts.map((part: string) => part.toLocaleLowerCase())).size >= 2;
     if (!validName) return json({ error: "INVALID_CUSTOMER_NAME" }, 400);
     const countryInput = String(body.country ?? "EG").trim().toUpperCase();
+const hasObviousPhonePattern = (value: string) => {
+      const digits = value.replace(/\\D/g, "");
+      if (digits.length < 8) return false;
+      for (let i = 0; i <= digits.length - 7; i++) {
+        const part = digits.slice(i, i + 7);
+        if (/^([0-9])\\1{6}$/.test(part)) return true;
+        let ascending = true, descending = true;
+        for (let j = 1; j < part.length; j++) {
+          const diff = Number(part[j]) - Number(part[j - 1]);
+          if (diff !== 1) ascending = false;
+          if (diff !== -1) descending = false;
+        }
+        if (ascending || descending) return true;
+      }
+      return false;
+    };
     const rawPhone = String(body.customer_phone ?? "").trim()
       .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
       .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
     const normalizedPhone = rawPhone.startsWith("00") ? "+" + rawPhone.slice(2) : rawPhone;
     let parsedPhone;
     try { parsedPhone = parsePhoneNumberFromString(normalizedPhone, countryInput as any); } catch { parsedPhone = undefined; }
-    const validPhone = !!parsedPhone && parsedPhone.isValid() && parsedPhone.country === countryInput;
+    const validPhone = !!parsedPhone && parsedPhone.isValid() && parsedPhone.country === countryInput && !hasObviousPhonePattern(parsedPhone.number);
     if (!validPhone) return json({ error: "INVALID_PHONE" }, 400);
     const phoneE164 = parsedPhone.number;
     const rawItems = Array.isArray(body.items) ? body.items : [];
