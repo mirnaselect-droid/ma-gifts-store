@@ -150,11 +150,11 @@ Deno.serve(async (req: Request) => {
     if (!validName) return json({ error: "INVALID_CUSTOMER_NAME" }, 400);
     const countryInput = String(body.country ?? "EG").trim().toUpperCase();
 const hasObviousPhonePattern = (value: string) => {
-      const digits = value.replace(/\\D/g, "");
+      const digits = value.replace(/\D/g, "");
       if (digits.length < 8) return false;
       for (let i = 0; i <= digits.length - 7; i++) {
         const part = digits.slice(i, i + 7);
-        if (/^([0-9])\\1{6}$/.test(part)) return true;
+        if (/^([0-9])\1{6}$/.test(part)) return true;
         let ascending = true, descending = true;
         for (let j = 1; j < part.length; j++) {
           const diff = Number(part[j]) - Number(part[j - 1]);
