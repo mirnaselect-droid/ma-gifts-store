@@ -93,9 +93,17 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
    }
    setMessages(next)
    try{
-    const response=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:next.slice(-8).map(x=>({role:x.sender_role==='customer'?'user':'assistant',content:x.body}))})})
-    const payload=await response.json()
-    if(!response.ok||!payload.answer)throw new Error(payload.error||'AI unavailable')
+    const requestBody=JSON.stringify({messages:next.slice(-8).map(x=>({role:x.sender_role==='customer'?'user':'assistant',content:x.body}))})
+    let payload:any=null,lastError:any=null
+    for(let attempt=0;attempt<2;attempt++){
+     try{
+      const response=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:requestBody})
+      const data=await response.json()
+      if(!response.ok||!data.answer)throw new Error(data.detail||data.error||'AI unavailable')
+      payload=data;break
+     }catch(err){lastError=err;if(attempt===0)await new Promise(resolve=>window.setTimeout(resolve,700))}
+    }
+    if(!payload?.answer)throw lastError||new Error('AI unavailable')
     setMessages(old=>[...old,{id:'ai-'+Date.now(),sender_role:'ai',body:payload.answer,created_at:new Date().toISOString()}])
    }catch{
     setMessages(old=>[...old,{id:'ai-'+Date.now(),sender_role:'ai',body:t('معلش، حصل تأخير بسيط في تجهيز الرد. رسالتك وصلت، وفريق M&A Gifts يقدر يساعدك من خلال زر واتساب الموجود تحت المحادثة. ❤️','Sorry, the reply is taking longer than expected. Your message is here, and the M&A Gifts team can help through the WhatsApp link below.'),created_at:new Date().toISOString()}])
