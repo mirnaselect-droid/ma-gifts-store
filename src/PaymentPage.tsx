@@ -85,6 +85,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
           RECEIPT_NOT_FOUND: 'صورة الإيصال مش موجودة. ارفعوها مرة تانية.',
           PAYMENT_AMOUNT_MISMATCH: 'يرجى مراجعة مبلغ التحويل؛ لازم يكون أكبر من صفر ومايزيدش عن المبلغ المتبقي على الطلب.',
           INVALID_RECEIPT: 'بيانات صورة الإيصال غير صحيحة. ارفعوا الصورة مرة تانية.',
+          INVALID_RECEIPT_IMAGE: 'ملف الإيصال مش صورة سليمة أو اتغيرت صيغته. ارفعوا صورة أصلية وواضحة بصيغة JPG أو PNG أو WEBP.',
         }
         throw new Error(messages[detail] || 'تعذر تسجيل تأكيدك. حاولي مرة أخرى.')
       }
