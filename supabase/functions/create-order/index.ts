@@ -176,6 +176,16 @@ Deno.serve(async (req: Request) => {
     );
     if (hasInvalidQuantity) return json({ error: "INVALID_CART_ITEM", detail: "INVALID_QUANTITY" }, 400);
 
+    const testAccountIds = ["ca25b39f-e480-461a-860b-4635ff42197e","10d5a5d4-be1f-4bb3-9882-695d452e7691"];
+    const testAccountEmails = ["magiftsmadewithlovejustforyou@gmail.com", "mirna.select@gmail.com"];
+    const isAuthorizedTestAccount = testAccountIds.includes(userData.user.id) &&
+      testAccountEmails.includes(String(userData.user.email ?? "").toLowerCase()) &&
+      Boolean(userData.user.email_confirmed_at);
+    const requestedTestOrder = body.is_test_order === true || body.test_mode === true;
+    if (requestedTestOrder && !isAuthorizedTestAccount) {
+      return json({ error: "TEST_ORDERS_OWNER_ONLY" }, 403);
+    }
+
     const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data, error } = await admin.rpc("create_customer_order_with_coupon_secure", {
       p_user_id: userData.user.id,
@@ -205,15 +215,6 @@ Deno.serve(async (req: Request) => {
       return json({ error: "ORDER_CREATION_FAILED" }, 500);
     }
     const createdOrder = Array.isArray(data) ? data[0] : data;
-    const testAccountIds = ["ca25b39f-e480-461a-860b-4635ff42197e","10d5a5d4-be1f-4bb3-9882-695d452e7691"];
-    const testAccountEmails = ["magiftsmadewithlovejustforyou@gmail.com", "mirna.select@gmail.com"];
-    const isAuthorizedTestAccount = testAccountIds.includes(userData.user.id) &&
-      testAccountEmails.includes(String(userData.user.email ?? "").toLowerCase()) &&
-      Boolean(userData.user.email_confirmed_at);
-    const requestedTestOrder = body.is_test_order === true || body.test_mode === true;
-    if (requestedTestOrder && !isAuthorizedTestAccount) {
-      return json({ error: "TEST_ORDERS_OWNER_ONLY" }, 403);
-    }
     if (requestedTestOrder && isAuthorizedTestAccount && createdOrder?.id) {
       const { error: testFlagError } = await admin.from("orders").update({
         is_test_order: true, status: "pending", payment_status: "unpaid",
