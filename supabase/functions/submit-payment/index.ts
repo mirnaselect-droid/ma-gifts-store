@@ -9,68 +9,79 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: corsHeaders });
 
-const MAKE_WEBHOOK_URL = "https://hook.eu1.make.com/m12bef0viy0m5i0duarc7ot8lqxfudya";
-async function notifyMake(eventType: string, orderId: string | null, fallback: unknown = null) {
-  const apiKey = Deno.env.get("MAKE_WEBHOOK_API_KEY");
-  if (!apiKey) {
-    console.warn("Make notification skipped: MAKE_WEBHOOK_API_KEY is not configured");
-    return;
-  }
+const asPhone = (value: unknown): string => {
+  const digits = String(value ?? "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("00")) return digits.slice(2);
+  if (digits.startsWith("0")) return "20" + digits.slice(1);
+  return digits;
+};
+
+async function notifyWhatsApp(eventType: string, orderId: string, fallback: unknown = null) {
   try {
+    const token = Deno.env.get("META_WHATSAPP_ACCESS_TOKEN");
+    const phoneNumberId = Deno.env.get("META_WHATSAPP_PHONE_NUMBER_ID") ?? "862685676923787";
+    const apiVersion = Deno.env.get("META_GRAPH_API_VERSION") ?? "v27.0";
+    if (!token) {
+      console.warn("WhatsApp Cloud API skipped: META_WHATSAPP_ACCESS_TOKEN is not configured");
+      return;
+    }
     const url = Deno.env.get("SUPABASE_URL");
     const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
     const serviceKey = secretKeys.default;
-    let order: unknown = fallback;
-    if (url && serviceKey && orderId) {
-      const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { data } = await admin.from("orders").select("*, order_items(*)").eq("id", orderId).maybeSingle();
-      if (data) order = data;
+    if (!url || !serviceKey) {
+      console.error("WhatsApp notification skipped: Supabase admin client unavailable");
+      return;
     }
-    const orderRecord = (order && typeof order === "object" ? order : {}) as Record<string, unknown>;
-    const paymentStatus = String(orderRecord.payment_status ?? "pending");
-    const paymentStatusLabelAr = paymentStatus === "paid"
-      ? "تم تأكيد الدفع"
-      : paymentStatus === "pending"
-        ? "إثبات الدفع قيد المراجعة"
-        : paymentStatus === "partially_paid"
-          ? "تم تسجيل دفعة جزئية وباقي مبلغ مستحق"
-          : "في انتظار الدفع";
-    const expectedArrival = orderRecord.estimated_delivery_date ?? orderRecord.delivery_scheduled_date ?? null;
-    const customerNotification = {
-      recipient_phone: orderRecord.customer_phone ?? null,
-      customer_name: orderRecord.customer_name ?? null,
-      order_number: orderRecord.order_number ?? null,
-      total: orderRecord.total ?? null,
-      currency: orderRecord.currency ?? "EGP",
-      payment_status: paymentStatus,
-      payment_status_ar: paymentStatusLabelAr,
-      expected_arrival_date: expectedArrival,
-      contact_whatsapp: "+201288089942",
-      message_rule: "Send only from the M&A Gifts business WhatsApp number. Never use the owner's personal number for customer communication.",
-    };
-    const ownerNotification = {
-      recipient_phone: "+201210597683",
-      order_number: orderRecord.order_number ?? null,
-      customer_name: orderRecord.customer_name ?? null,
-      total: orderRecord.total ?? null,
-      currency: orderRecord.currency ?? "EGP",
-      payment_status: paymentStatus,
-      is_test_order: orderRecord.is_test_order === true,
-      message_rule: "Internal notification only. Never contact customers from this number.",
-    };
-    const response = await fetch(MAKE_WEBHOOK_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-make-apikey": apiKey },
-      body: JSON.stringify({ event_type: eventType, order_id: orderId, order, customer_notification: customerNotification, owner_notification: ownerNotification, emitted_at: new Date().toISOString() }),
-    });
-    if (!response.ok) {
-      console.error("Make notification failed:", response.status, await response.text());
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: order, error: orderError } = await admin.from("orders").select("id,order_number,customer_name,customer_phone,total,currency,payment_method,payment_status,payment_amount_submitted,payment_submitted_at,payment_receipt_uploaded_at,is_test_order").eq("id", orderId).maybeSingle();
+    if (orderError || !order) {
+      console.error("WhatsApp payment notification: order lookup failed");
+      return;
+    }
+    if (order.is_test_order === true) {
+      console.info("WhatsApp notification skipped for test order");
+      return;
+    }
+    const { data: settingsRow } = await admin.from("store_settings").select("value").eq("key", "owner_notifications").maybeSingle();
+    const settings = (settingsRow?.value ?? {}) as Record<string, unknown>;
+    const personalPhone = asPhone(settings.owner_private_phone ?? settings.personal_whatsapp);
+    const recipients = personalPhone ? [personalPhone] : [];
+    if (!recipients.length) {
+      console.error("WhatsApp payment notification skipped: no owner recipients configured");
+      return;
+    }
+    const amount = Number(order.payment_amount_submitted ?? 0);
+    const when = String(order.payment_submitted_at ?? order.payment_receipt_uploaded_at ?? new Date().toISOString());
+    const status = "إثبات الدفع قيد المراجعة";
+    const params = [
+      String(order.order_number ?? orderId),
+      String(order.customer_name ?? ""),
+      String(order.customer_phone ?? ""),
+      amount.toLocaleString("en-US") + " جنيه",
+      when,
+      status,
+    ];
+    for (const to of recipients) {
+      const response = await fetch(`https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`, {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messaging_product: "whatsapp",
+          recipient_type: "individual",
+          to,
+          type: "template",
+          template: { name: "ma_payment_proof", language: { code: "ar" }, components: [{ type: "body", parameters: params.map(text => ({ type: "text", text })) }] },
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) console.error("Meta WhatsApp payment notification failed", response.status, JSON.stringify(result));
+      else console.info("Meta WhatsApp payment notification accepted", { recipient: to.slice(-4), message_id: result?.messages?.[0]?.id ?? null });
     }
   } catch (error) {
-    console.error("Make notification error:", error);
+    console.error("Meta WhatsApp payment notification error:", error);
   }
 }
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
@@ -177,7 +188,6 @@ Deno.serve(async (req: Request) => {
       console.error("Payment confirmation update failed:", updateError.message);
       return json({ error: "PAYMENT_SUBMISSION_FAILED" }, 500);
     }
-    await notifyMake("payment_submitted", orderId, { order_id: orderId, payment_status: "pending", is_test_order: isOwnerTestOrder, payment_method: method, payment_amount_submitted: submittedAmount, payment_reference: reference || null, payment_receipt_path: receiptPath });
     return json({ success: true, payment_status: "pending", receipt_received: true });
   } catch (error) {
     console.error("Payment confirmation error:", error);

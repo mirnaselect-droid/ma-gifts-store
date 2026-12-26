@@ -33,7 +33,7 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
   setLoading(true)
   supabase.from('support_conversations').select('id,status').eq('user_id',user.id).eq('status','open').order('updated_at',{ascending:false}).limit(1).maybeSingle().then(async({data,error})=>{
    if(!alive)return
-   if(error){setError(t('تعذر تحميل المحادثة. جرّب مرة تانية.','Could not load your conversation. Please try again.'));setLoading(false);return}
+   if(error){setError(t('تعذر تحميل المحادثة. حاولوا مرة تانية.','Could not load your conversation. Please try again.'));setLoading(false);return}
    if(data){setConversationId(data.id);const r=await supabase!.from('support_messages').select('id,sender_role,body,created_at').eq('conversation_id',data.id).order('created_at');if(alive){if(!r.error)setMessages(r.data as ChatMessage[]||[]);setLoading(false)}}
    else{setConversationId(null);setMessages([]);setLoading(false)}
   })
@@ -98,7 +98,7 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
     if(!response.ok||!payload.answer)throw new Error(payload.error||'AI unavailable')
     setMessages(old=>[...old,{id:'ai-'+Date.now(),sender_role:'ai',body:payload.answer,created_at:new Date().toISOString()}])
    }catch{
-    setMessages(old=>[...old,{id:'ai-'+Date.now(),sender_role:'ai',body:t('المساعد الذكي مش متاح للحظة دي. جرّب تاني بعد شوية.','The AI assistant is temporarily unavailable. Please try again shortly.'),created_at:new Date().toISOString()}])
+    setMessages(old=>[...old,{id:'ai-'+Date.now(),sender_role:'ai',body:t('المساعد الذكي مش متاح للحظة دي. حاولوا تاني بعد شوية.','The AI assistant is temporarily unavailable. Please try again shortly.'),created_at:new Date().toISOString()}])
    }
   }catch(err:any){setDraft(body);setError(err?.message||t('حصل خطأ أثناء إرسال الرسالة.','Message could not be sent.'))}
   finally{setBusy(false)}
