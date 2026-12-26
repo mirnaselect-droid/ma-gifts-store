@@ -48,7 +48,7 @@ const normalizeCustomerDigits=(value:string)=>value.replace(/[٠-٩]/g,d=>String
 const validCustomerPhone=(value:string,country:string)=>{
  const digits=normalizeCustomerDigits(value);
  const isEgypt=['EG','EGYPT','مصر'].includes(String(country||'').trim().toUpperCase());
- if(isEgypt)return /^(?:20)?1[0125]\d{8}$/.test(digits);
+ if(isEgypt)return /^(?:01[0125]\d{8}|201[0125]\d{8})$/.test(digits);
  return /^[1-9]\d{7,14}$/.test(digits);
 };
 const validCustomerName=(value:string)=>{

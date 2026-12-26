@@ -216,10 +216,10 @@ export default function AdminDashboard({onClose,email}:Props){
  }
  const remove=async(table:'products'|'categories',id:string)=>{if(!supabase||!confirm('متأكدة من حذف هذا العنصر؟'))return;const r=await supabase.from(table).delete().eq('id',id);setMessage(r.error?'تعذر الحذف: '+r.error.message:'تم الحذف');load()}
  const updateOrder=async(id:string,status:string)=>{if(!supabase)return;const current=orders.find(o=>o.id===id);if(status==='processing'&&current?.payment_status!=='paid'){setMessage('لا يمكن بدء تجهيز الهدية قبل سداد واعتماد كامل قيمة الطلب.');return}
- if(status==='confirmed'&&current?.customer_phone){
-  const digits=current.customer_phone.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\\D/g,'');
+ if(status==='confirmed'&&current?.customer_phone&&current.is_test_order!==true){
+  const digits=current.customer_phone.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\D/g,'');
   const whatsappNumber=digits.startsWith('0')?'20'+digits.slice(1):digits;
-  if(/^[1-9]\\d{7,14}$/.test(whatsappNumber)){
+  if(/^[1-9]\d{7,14}$/.test(whatsappNumber)){
    const message='مرحبًا '+current.customer_name+'، معك فريق M&A Gifts. تم تأكيد طلبك رقم '+current.order_number+'. يسعدنا خدمتك ♥️';
    window.open('https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
   }else{setMessage('رقم واتساب المسجل غير صالح؛ راجعي رقم العميل.');}

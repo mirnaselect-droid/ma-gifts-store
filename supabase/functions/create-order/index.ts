@@ -142,19 +142,19 @@ Deno.serve(async (req: Request) => {
     const nameFiller = ["test user", "fake name", "unknown user", "عميل تجريبي", "اسم تجريبي", "مجهول"];
     const validName = nameParts.length >= 2 && nameParts.length <= 5 &&
       !nameFiller.includes(customerName.toLowerCase()) &&
-      nameParts.every((part: string) => part.length >= 2 && /^\\p{L}[\\p{L}\\p{M}'’.-]*$/u.test(part)) &&
+      nameParts.every((part: string) => part.length >= 2 && /^\p{L}[\p{L}\p{M}'’.-]*$/u.test(part)) &&
       new Set(nameParts.map((part: string) => part.toLocaleLowerCase())).size >= 2;
     if (!validName) return json({ error: "INVALID_CUSTOMER_NAME" }, 400);
     const countryInput = String(body.country ?? "EG").trim().toUpperCase();
     const phoneDigits = (value: unknown) => String(value ?? "")
       .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
       .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
-      .replace(/\\D/g, "");
+      .replace(/\D/g, "");
     const phone = phoneDigits(body.customer_phone);
     const isEgypt = ["EG", "EGYPT", "مصر"].includes(countryInput);
     const validPhone = isEgypt
-      ? /^(?:20)?1[0125]\\d{8}$/.test(phone)
-      : /^[1-9]\\d{7,14}$/.test(phone);
+      ? /^(?:01[0125]\d{8}|201[0125]\d{8})$/.test(phone)
+      : /^[1-9]\d{7,14}$/.test(phone);
     if (!validPhone) return json({ error: "INVALID_PHONE" }, 400);
     const rawItems = Array.isArray(body.items) ? body.items : [];
     if (rawItems.length === 0 || rawItems.length > 50) return json({ error: "INVALID_CART" }, 400);
