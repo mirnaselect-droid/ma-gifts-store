@@ -293,8 +293,9 @@ function App(){
    if(authMode==='signup'){
     const {data:created,error:createError}=await supabase.functions.invoke('customer-signup',{body:{email:authEmail.trim().toLowerCase(),password:authPassword,first_name:authName.trim(),country_code:authCountry}})
     if(createError||!created?.ok){
+     const httpStatus=(createError as any)?.context?.status??(createError as any)?.status
      const code=created?.error||createError?.message||'SIGNUP_FAILED'
-     if(String(code).toLowerCase().includes('already')||code==='ACCOUNT_EXISTS'||code==='email_exists'){
+     if(httpStatus===409||String(code).toLowerCase().includes('already')||code==='ACCOUNT_EXISTS'||code==='email_exists'||String(code).toLowerCase().includes('email_exists')){
       setAuthMode('signin');setAuthMessage(ui(locale,"الحساب ده موجود بالفعل. سجّلوا الدخول بكلمة المرور.","This account already exists. Please sign in with your password."))
      }else throw new Error(code==='WEAK_PASSWORD'?'كلمة المرور لازم تكون 8 أحرف على الأقل.':code==='INVALID_EMAIL'?'راجعوا البريد الإلكتروني وحاولوا تاني.':'تعذر إنشاء الحساب حاليًا. حاولوا مرة تانية.')
      return
