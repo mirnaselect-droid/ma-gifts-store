@@ -161,9 +161,21 @@ const appRemainingTranslations:Record<string,Record<string,string>>={
 'ko':{'اكتبوا كود الخصم.':'할인 코드를 입력하세요.','اختيار الحجم أو الجودة ده مش مربوط حاليًا بتسعير آمن للطلب الإلكتروني. اختاروا المنتج الأساسي من المتجر.':'이 사이즈 또는 품질 옵션은 안전한 온라인 결제가 아직 설정되지 않았습니다. 스토어에서 기본 상품을 선택하세요.','سجّلوا الدخول لمتابعة الحساب والطلبات':'계정과 주문을 관리하려면 로그인하세요'}
 };
 
+
+const miscUiTranslations:Record<string,Record<string,string>>={
+'en':{'تأكيد التحويل':'Transfer confirmation','محادثة الدعم':'Support chat','إغلاق الترحيب':'Dismiss welcome message','Maiosha المساعد الذكي لمتجر M&A Gifts':'Maiosha, the M&A Gifts AI assistant'},
+'it':{'تأكيد التحويل':'Conferma del bonifico','محادثة الدعم':'Chat di assistenza','إغلاق الترحيب':'Chiudi il messaggio di benvenuto','Maiosha المساعد الذكي لمتجر M&A Gifts':'Maiosha, assistente AI di M&A Gifts'},
+'fr':{'تأكيد التحويل':'Confirmation du virement','محادثة الدعم':'Chat assistance','إغلاق الترحيب':'Fermer le message de bienvenue','Maiosha المساعد الذكي لمتجر M&A Gifts':'Maiosha, assistant IA de M&A Gifts'},
+'de':{'تأكيد التحويل':'Überweisungsbestätigung','محادثة الدعم':'Support-Chat','إغلاق الترحيب':'Willkommensnachricht schließen','Maiosha المساعد الذكي لمتجر M&A Gifts':'Maiosha, der KI-Assistent von M&A Gifts'},
+'es':{'تأكيد التحويل':'Confirmación de transferencia','محادثة الدعم':'Chat de soporte','إغلاق الترحيب':'Cerrar mensaje de bienvenida','Maiosha المساعد الذكي لمتجر M&A Gifts':'Maiosha, asistente de IA de M&A Gifts'},
+'tr':{'تأكيد التحويل':'Transfer onayı','محادثة الدعم':'Destek sohbeti','إغلاق الترحيب':'Karşılama mesajını kapat','Maiosha المساعد الذكي لمتجر M&A Gifts':'Maiosha, M&A Gifts yapay zekâ asistanı'},
+'zh-CN':{'تأكيد التحويل':'转账确认','محادثة الدعم':'客服聊天','إغلاق الترحيب':'关闭欢迎消息','Maiosha المساعد الذكي لمتجر M&A Gifts':'Maiosha，M&A Gifts 智能助手'},
+'ko':{'تأكيد التحويل':'송금 확인','محادثة الدعم':'고객 지원 채팅','إغلاق الترحيب':'환영 메시지 닫기','Maiosha المساعد الذكي لمتجر M&A Gifts':'Maiosha, M&A Gifts AI 도우미'}
+};
+
 export function ui(locale:string, arabic:string, englishFallback?:string){
  if(locale.startsWith('ar'))return arabic;
  const normalized=String(locale||'').toLowerCase();
  const lang=normalized.startsWith('it')?'it':normalized.startsWith('fr')?'fr':normalized.startsWith('de')?'de':normalized.startsWith('es')?'es':normalized.startsWith('tr')?'tr':normalized.startsWith('zh')?'zh-CN':normalized.startsWith('ko')?'ko':'en';
- return dictionaries[lang]?.[arabic]||extraTranslations[lang]?.[arabic]||commonTranslations[lang]?.[arabic]||supportTranslations[lang]?.[arabic]||supportLocaleTranslations[lang]?.[arabic]||accountTranslations[lang]?.[arabic]||paymentTranslations[lang]?.[arabic]||paymentDetailTranslations[lang]?.[arabic]||storefrontCoreTranslations[lang]?.[arabic]||appFlowTranslations[lang]?.[arabic]||qualityTranslations[lang]?.[arabic]||categoryTranslations[lang]?.[arabic]||appStaticTranslations[lang]?.[arabic]||appRemainingTranslations[lang]?.[arabic]||dictionaries.en[arabic]||extraTranslations.en[arabic]||commonTranslations.en?.[arabic]||supportTranslations.en[arabic]||englishFallback||arabic;
+ return dictionaries[lang]?.[arabic]||extraTranslations[lang]?.[arabic]||commonTranslations[lang]?.[arabic]||supportTranslations[lang]?.[arabic]||supportLocaleTranslations[lang]?.[arabic]||accountTranslations[lang]?.[arabic]||paymentTranslations[lang]?.[arabic]||paymentDetailTranslations[lang]?.[arabic]||storefrontCoreTranslations[lang]?.[arabic]||appFlowTranslations[lang]?.[arabic]||qualityTranslations[lang]?.[arabic]||categoryTranslations[lang]?.[arabic]||appStaticTranslations[lang]?.[arabic]||appRemainingTranslations[lang]?.[arabic]||miscUiTranslations[lang]?.[arabic]||dictionaries.en[arabic]||extraTranslations.en[arabic]||commonTranslations.en?.[arabic]||supportTranslations.en[arabic]||englishFallback||arabic;
 }
