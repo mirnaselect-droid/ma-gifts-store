@@ -3,7 +3,7 @@ create table if not exists public.owner_order_translations (
   source_text text not null,
   translated_text text not null,
   source_language text,
-  provider text not null default 'openai',
+  provider text not null default 'cloudflare-workers-ai',
   model text,
   translated_at timestamptz not null default now(),
   created_by uuid not null
