@@ -260,6 +260,8 @@ const hasObviousPhonePattern = (value: string) => {
       console.error("Order creation rejected:", message);
       if (message.includes("OUT_OF_STOCK")) return json({ error: "OUT_OF_STOCK" }, 409);
       if (message.includes("PRODUCT_UNAVAILABLE")) return json({ error: "PRODUCT_UNAVAILABLE" }, 409);
+      if (message.includes("FX_RATE_UNAVAILABLE")) return json({ error: "FX_RATE_UNAVAILABLE" }, 503);
+      if (message.includes("COUNTRY_CURRENCY_UNAVAILABLE")) return json({ error: "COUNTRY_CURRENCY_UNAVAILABLE" }, 400);
       if (message.includes("DELIVERY_DATE_TOO_SOON") || message.includes("DEPOSIT_NOT_ALLOWED") || message.includes("INVALID_BALANCE_DUE_DATE") || message.includes("INVALID_DEPOSIT_AMOUNT")) return json({ error: message.split(":")[0] }, 400);
       if (message.includes("INVALID_") || message.includes("MIXED_CURRENCIES") || message.includes("COUNTRY_CURRENCY_MISMATCH") || message.includes("COUNTRY_UNAVAILABLE") || message.includes("COUPON_")) return json({ error: "INVALID_ORDER", detail: message }, 400);
       return json({ error: "ORDER_CREATION_FAILED" }, 500);
