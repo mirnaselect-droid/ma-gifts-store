@@ -1,0 +1,5 @@
+-- Recovered from feature/custom-gift-categories-no-economic.
+-- NOT present in Supabase migration history; archive only, do not apply as a historical migration.
+-- Original source preserved for review.
+insert into public.store_settings(key,value,updated_at) values ('shipping','{"configured":true,"currency":"EGP","min_fee":65,"max_fee":200,"method":"governorate_fixed","fees":{"القاهرة":65,"الجيزة":65,"القليوبية":80,"الإسكندرية":90,"البحيرة":95,"الدقهلية":95,"الشرقية":95,"الغربية":95,"المنوفية":95,"كفر الشيخ":100,"دمياط":100,"بورسعيد":100,"الإسماعيلية":100,"السويس":100,"الفيوم":115,"بني سويف":115,"المنيا":130,"أسيوط":140,"سوهاج":150,"قنا":160,"الأقصر":160,"أسوان":170,"البحر الأحمر":170,"مطروح":180,"شمال سيناء":190,"جنوب سيناء":190,"الوادي الجديد":200},"message":"رسوم الشحن حسب المحافظة وتظهر قبل تأكيد الطلب."}'::jsonb,now()) on conflict(key) do update set value=excluded.value,updated_at=now();
+-- The original source also replaces create_customer_order_secure; see the originating feature branch before any future use.
