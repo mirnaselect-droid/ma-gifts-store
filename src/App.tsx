@@ -494,6 +494,7 @@ const qualityDescription=isArabic?(beautyContext?(contextCopy.beauty[q]?.ar||qua
   </section></div>}
   
   {accountOpen&&session?.user&&<CustomerAccount user={session.user} onClose={()=>setAccountOpen(false)} onSignOut={()=>{setAccountOpen(false);signOut()}}/>}
+  {!isOwnerRoute&&<button type="button" className="floating-cart-shortcut" onClick={()=>setCartOpen(true)} aria-label={isArabic?'افتحوا سلة المشتريات':'Open shopping bag'} title={isArabic?'سلة المشتريات':'Shopping bag'}><ShoppingBag/><b>{cartCount}</b></button>}
   {!isOwnerRoute&&<SupportWidget user={session?.user} isArabic={isArabic} onSignIn={()=>{setAuthMode('signin');setAuthOpen(true)}} whatsapp={storeConfig.contact?.whatsapp}/>}
  </div>
 }
