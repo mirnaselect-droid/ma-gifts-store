@@ -5,10 +5,10 @@ import { supabase } from './lib/supabase'
 import './ma-ai-mascot.css'
 
 type ChatMessage={id:string;sender_role:'customer'|'admin'|'ai';body:string;created_at:string}
-type Props={user:any;isArabic:boolean;onSignIn:()=>void;whatsapp?:string}
+type Props={user:any;isArabic:boolean;locale:string;onSignIn:()=>void;whatsapp?:string}
 const AI_URL='https://ma-gifts-ai-support.mirna-select.workers.dev'
 
-export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
+export default function SupportWidget({user,isArabic,locale,onSignIn,whatsapp}:Props){
  const [open,setOpen]=useState(false),[conversationId,setConversationId]=useState<string|null>(null),[messages,setMessages]=useState<ChatMessage[]>([])
  const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState('')
  const [greetingVisible,setGreetingVisible]=useState(false)
@@ -17,6 +17,7 @@ export default function SupportWidget({user,isArabic,onSignIn,whatsapp}:Props){
  const suppressClickRef=useRef(false)
  const endRef=useRef<HTMLDivElement>(null)
  const t=(ar:string,en:string)=>isArabic?ar:en
+ const direction=locale.startsWith('ar')?'rtl':'ltr'
 
  useEffect(()=>{
   const key='ma-gifts-mascot-greeting-seen'
