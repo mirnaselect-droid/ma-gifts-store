@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { parsePhoneNumberFromString } from "npm:libphonenumber-js@1.11.20/max";
+import countryToCurrency from "npm:country-to-currency@3.0.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -206,6 +207,36 @@ const hasObviousPhonePattern = (value: string) => {
     }
 
     const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const currencyMap = countryToCurrency as Record<string, string>;
+    const targetCurrency = String(currencyMap[countryInput] ?? "").toUpperCase();
+    if (!/^[A-Z]{3}$/.test(targetCurrency)) return json({ error: "COUNTRY_CURRENCY_UNAVAILABLE" }, 400);
+    const nowIso = new Date().toISOString();
+    const { error: countryCurrencyError } = await admin.from("country_currency_map").upsert({
+      country_code: countryInput, currency_code: targetCurrency, updated_at: nowIso,
+    }, { onConflict: "country_code" });
+    if (countryCurrencyError) {
+      console.error("Country currency map update failed:", countryCurrencyError.message);
+      return json({ error: "CURRENCY_CONFIGURATION_FAILED" }, 503);
+    }
+    let rates: Record<string, number> | null = null;
+    try {
+      const fxResponse = await fetch("https://open.er-api.com/v6/latest/EGP");
+      if (fxResponse.ok) {
+        const fxPayload = await fxResponse.json();
+        if (fxPayload?.result === "success" && fxPayload?.rates && typeof fxPayload.rates === "object") rates = { EGP: 1, ...fxPayload.rates };
+      }
+    } catch (fxError) { console.warn("Live FX refresh failed; checking cached rates:", fxError); }
+    if (rates) {
+      const rows = Object.entries(rates).filter(([code, rate]) => /^[A-Z]{3}$/.test(code) && Number.isFinite(Number(rate)) && Number(rate) > 0)
+        .map(([quote_currency, rate]) => ({ base_currency: "EGP", quote_currency, rate: Number(rate), updated_at: nowIso }));
+      const { error: rateWriteError } = await admin.from("currency_exchange_rates").upsert(rows, { onConflict: "base_currency,quote_currency" });
+      if (rateWriteError) { console.error("FX rate persistence failed:", rateWriteError.message); return json({ error: "FX_RATE_PERSIST_FAILED" }, 503); }
+    } else {
+      const { data: cachedRate, error: cachedRateError } = await admin.from("currency_exchange_rates")
+        .select("rate,updated_at").eq("base_currency", "EGP").eq("quote_currency", targetCurrency)
+        .gte("updated_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()).maybeSingle();
+      if (cachedRateError || !cachedRate) return json({ error: "FX_RATE_UNAVAILABLE" }, 503);
+    }
     const { data, error } = await admin.rpc("create_customer_order_with_coupon_secure", {
       p_user_id: userData.user.id,
       p_customer_name: body.customer_name,
