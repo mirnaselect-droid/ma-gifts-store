@@ -111,7 +111,7 @@ $function$
   v_currency:=v_fee_currency;
  else
   -- International shipping is quoted by the owner after order creation and collected by the courier on delivery.
-  v_shipping_fee:=0; v_min_days:=3; v_max_days:=7; v_fee_currency:=null; v_currency:=null;
+  v_shipping_fee:=0; v_min_days:=3; v_max_days:=7; v_fee_currency:=null; v_currency:=nullif(upper(v_country_config->>'currency'),'');
  end if;
  insert into public.orders(user_id,status,customer_name,customer_email,customer_phone,country_code,city,shipping_address,notes,subtotal,shipping_fee,total,currency,payment_method,payment_status,delivery_min_days,delivery_max_days,estimated_delivery_date)
  values(p_user_id,'pending',trim(p_customer_name),nullif(trim(p_customer_email),''),trim(p_customer_phone),v_country_code,trim(p_city),trim(p_shipping_address),nullif(left(coalesce(p_notes,''),1000),''),0,v_shipping_fee,v_shipping_fee,v_currency,p_payment_method,'unpaid',v_min_days,v_max_days,current_date+v_max_days)
