@@ -376,9 +376,21 @@ const contextualQualityTranslations:Record<string,Record<string,string>>={
 "💎 كواليتي غير أصلية ممتازة، بخامات عالية ومواصفات وأداء قريبين جدًا من الأصلي بحسب طبيعة المنتج. اختيار للي بيدوروا على مستوى مميز وتشابه كبير، مع توضيح إنه غير أصلي.":'💎 제품에 따라 정품에 가까운 사양과 성능을 제공하는 고급 소재의 우수한 비정품 품질 카테고리입니다.'}
 };
 
+
+const qualityLabelTranslations:Record<string,Record<string,string>>={
+'en':{'كوبي':'Copy','هاي كوبي':'High Copy','ميرور':'Mirror','أوريجينال':'Original'},
+'it':{'كوبي':'Copy','هاي كوبي':'High Copy','ميرور':'Mirror','أوريجينال':'Originale'},
+'fr':{'كوبي':'Copie','هاي كوبي':'Copie supérieure','ميرور':'Mirror','أوريجينال':'Original'},
+'de':{'كوبي':'Kopie','هاي كوبي':'Hochwertige Kopie','ميرور':'Mirror','أوريجينال':'Original'},
+'es':{'كوبي':'Copia','هاي كوبي':'Copia de alta calidad','ميرور':'Mirror','أوريجينال':'Original'},
+'tr':{'كوبي':'Kopya','هاي كوبي':'Yüksek kaliteli kopya','ميرور':'Mirror','أوريجينال':'Orijinal'},
+'zh-CN':{'كوبي':'仿制款','هاي كوبي':'高品质仿制款','ميرور':'Mirror','أوريجينال':'正品'},
+'ko':{'كوبي':'카피 제품','هاي كوبي':'고급 카피 제품','ميرور':'미러','أوريجينال':'정품'}
+};
+
 export function ui(locale:string, arabic:string, englishFallback?:string){
  if(locale.startsWith('ar'))return arabic;
  const normalized=String(locale||'').toLowerCase();
  const lang=normalized.startsWith('it')?'it':normalized.startsWith('fr')?'fr':normalized.startsWith('de')?'de':normalized.startsWith('es')?'es':normalized.startsWith('tr')?'tr':normalized.startsWith('zh')?'zh-CN':normalized.startsWith('ko')?'ko':'en';
- return dictionaries[lang]?.[arabic]||extraTranslations[lang]?.[arabic]||commonTranslations[lang]?.[arabic]||supportTranslations[lang]?.[arabic]||supportLocaleTranslations[lang]?.[arabic]||supportErrorTranslations[lang]?.[arabic]||accountTranslations[lang]?.[arabic]||paymentTranslations[lang]?.[arabic]||paymentDetailTranslations[lang]?.[arabic]||storefrontCoreTranslations[lang]?.[arabic]||appFlowTranslations[lang]?.[arabic]||qualityTranslations[lang]?.[arabic]||categoryTranslations[lang]?.[arabic]||categoryMoreTranslations[lang]?.[arabic]||appStaticTranslations[lang]?.[arabic]||appRemainingTranslations[lang]?.[arabic]||miscUiTranslations[lang]?.[arabic]||contentTranslations[lang]?.[arabic]||productContentTranslations[lang]?.[arabic]||contextualQualityTranslations[lang]?.[arabic]||runtimeUiTranslations[lang]?.[arabic]||dictionaries.en[arabic]||extraTranslations.en[arabic]||commonTranslations.en?.[arabic]||supportTranslations.en[arabic]||englishFallback||arabic;
+ return dictionaries[lang]?.[arabic]||extraTranslations[lang]?.[arabic]||commonTranslations[lang]?.[arabic]||supportTranslations[lang]?.[arabic]||supportLocaleTranslations[lang]?.[arabic]||supportErrorTranslations[lang]?.[arabic]||accountTranslations[lang]?.[arabic]||paymentTranslations[lang]?.[arabic]||paymentDetailTranslations[lang]?.[arabic]||storefrontCoreTranslations[lang]?.[arabic]||appFlowTranslations[lang]?.[arabic]||qualityTranslations[lang]?.[arabic]||categoryTranslations[lang]?.[arabic]||categoryMoreTranslations[lang]?.[arabic]||appStaticTranslations[lang]?.[arabic]||appRemainingTranslations[lang]?.[arabic]||miscUiTranslations[lang]?.[arabic]||contentTranslations[lang]?.[arabic]||productContentTranslations[lang]?.[arabic]||contextualQualityTranslations[lang]?.[arabic]||qualityLabelTranslations[lang]?.[arabic]||runtimeUiTranslations[lang]?.[arabic]||dictionaries.en[arabic]||extraTranslations.en[arabic]||commonTranslations.en?.[arabic]||supportTranslations.en[arabic]||englishFallback||arabic;
 }
