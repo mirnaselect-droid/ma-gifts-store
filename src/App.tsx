@@ -6,6 +6,7 @@ import AdminDashboard from './AdminDashboard'
 import CustomerAccount from './CustomerAccount'
 import PaymentPage from './PaymentPage'
 import SupportWidget from './SupportWidget'
+import { ui } from './locale'
 
 type Category = { id:string; slug:string; name_ar:string; name_en:string; image_url:string|null; parent_id?:string|null }
 type Product = { id:string; category_id:string|null; slug:string; name_ar:string; name_en:string; description_ar:string|null; description_en:string|null; images:string[]; price:number; currency:string; is_featured:boolean; translations?:any; selected_quality?:string; display_min?:number; display_max?:number }
