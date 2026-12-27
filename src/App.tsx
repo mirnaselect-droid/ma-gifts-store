@@ -280,11 +280,11 @@ function App(){
     if(loginError||!loginData.session)throw loginError||new Error('SIGN_IN_AFTER_SIGNUP_FAILED')
     const {error:profileError}=await supabase.from('profiles').upsert({id:loginData.user.id,first_name:authName.trim()},{onConflict:'id'})
     if(profileError)console.error('Profile creation deferred:',profileError.message)
-    setSession(loginData.session);setAuthPassword('');setAuthMessage('')
+    setSession(loginData.session);setAuthPassword('');setAuthMessage('');setAuthOpen(false)
    }else{
     const {data,error}=await supabase.auth.signInWithPassword({email:authEmail.trim().toLowerCase(),password:authPassword})
     if(error)throw error
-    setSession(data.session);setAuthPassword('');setAuthMessage('')
+    setSession(data.session);setAuthPassword('');setAuthMessage('');setAuthOpen(false)
    }
   }catch(err){setAuthMessage(err instanceof Error?err.message:(isArabic?'حصل خطأ، حاولوا مرة تانية.':'Something went wrong. Please try again.'))}
   finally{setAuthBusy(false)}
