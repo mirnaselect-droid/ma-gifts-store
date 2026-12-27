@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Search, ShoppingBag, UserRound, Truck, Heart, Headphones, Menu, X, ChevronDown, Instagram, Facebook, Music2, MessageCircle, Sparkles, Gift, ShieldCheck, PackageCheck, LogOut } from 'lucide-react'
 import { isSupabaseConfigured, supabase, ownerSupabase } from './lib/supabase'
 import { parsePhoneNumberFromString, getCountryCallingCode } from 'libphonenumber-js/max'
@@ -93,6 +93,9 @@ function App(){
  const [shippingConfig,setShippingConfig]=useState<any>({configured:false,fees:{}})
  const [cartItems,setCartItems]=useState<{product:Product;quantity:number}[]>([])
  const [cartOpen,setCartOpen]=useState(false)
+ const [floatingCartPosition,setFloatingCartPosition]=useState<{x:number;y:number}|null>(null)
+ const floatingCartDrag=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number;moved:boolean}|null>(null)
+ const suppressFloatingCartClick=useRef(false)
  const [checkoutOpen,setCheckoutOpen]=useState(false)
  const [paymentOrder,setPaymentOrder]=useState<any>(null)
  const [checkoutMessage,setCheckoutMessage]=useState('')
@@ -495,7 +498,7 @@ const qualityDescription=isArabic?(beautyContext?(contextCopy.beauty[q]?.ar||qua
   </section></div>}
   
   {accountOpen&&session?.user&&<CustomerAccount user={session.user} onClose={()=>setAccountOpen(false)} onSignOut={()=>{setAccountOpen(false);signOut()}}/>}
-  {!isOwnerRoute&&<button type="button" className="floating-cart-shortcut" onClick={()=>setCartOpen(true)} aria-label={isArabic?'افتحوا سلة المشتريات':'Open shopping bag'} title={isArabic?'سلة المشتريات':'Shopping bag'}><ShoppingBag/><b>{cartCount}</b></button>}
+  {!isOwnerRoute&&<button type="button" className="floating-cart-shortcut" style={floatingCartPosition?{left:floatingCartPosition.x,top:floatingCartPosition.y,right:'auto',bottom:'auto'}:undefined} onPointerDown={e=>{const rect=e.currentTarget.getBoundingClientRect();floatingCartDrag.current={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,originX:rect.left,originY:rect.top,moved:false};e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={e=>{const drag=floatingCartDrag.current;if(!drag||drag.pointerId!==e.pointerId)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(drag.moved){const rect=e.currentTarget.getBoundingClientRect();setFloatingCartPosition({x:Math.max(0,Math.min(window.innerWidth-rect.width,drag.originX+dx)),y:Math.max(0,Math.min(window.innerHeight-rect.height,drag.originY+dy))})}}} onPointerUp={e=>{if(floatingCartDrag.current?.pointerId===e.pointerId){suppressFloatingCartClick.current=floatingCartDrag.current.moved;floatingCartDrag.current=null}}} onPointerCancel={()=>{floatingCartDrag.current=null}} onClick={()=>{if(suppressFloatingCartClick.current){suppressFloatingCartClick.current=false;return}setCartOpen(true)}} aria-label={isArabic?'افتحوا سلة المشتريات':'Open shopping bag'} title={isArabic?'اسحبوا لتحريكها أو اضغطوا لفتح السلة':'Drag to move or tap to open your bag'}><ShoppingBag/><b>{cartCount}</b></button>}
   {!isOwnerRoute&&<SupportWidget user={session?.user} isArabic={isArabic} onSignIn={()=>{setAuthMode('signin');setAuthOpen(true)}} whatsapp={storeConfig.contact?.whatsapp}/>}
  </div>
 }
