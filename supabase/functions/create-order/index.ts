@@ -208,7 +208,7 @@ const hasObviousPhonePattern = (value: string) => {
       p_customer_name: body.customer_name,
       p_customer_email: userData.user.email ?? null,
       p_customer_phone: phoneE164,
-      p_country: body.country,
+      p_country: countryInput,
       p_city: body.city,
       p_shipping_address: body.shipping_address,
       p_notes: body.notes ?? "",
