@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { X, Send, Sparkles, ExternalLink, LoaderCircle } from 'lucide-react'
 import { supabase } from './lib/supabase'
+import { ui } from './locale'
 import './ma-ai-mascot.css'
 
 type ChatMessage={id:string;sender_role:'customer'|'admin'|'ai';body:string;created_at:string}
@@ -16,7 +17,7 @@ export default function SupportWidget({user,isArabic,locale,onSignIn,whatsapp}:P
  const dragRef=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number;moved:boolean}|null>(null)
  const suppressClickRef=useRef(false)
  const endRef=useRef<HTMLDivElement>(null)
- const t=(ar:string,en:string)=>isArabic?ar:en
+ const t=(ar:string,en:string)=>ui(locale,ar)
  const direction=locale.startsWith('ar')?'rtl':'ltr'
 
  useEffect(()=>{
