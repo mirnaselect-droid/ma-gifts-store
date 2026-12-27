@@ -95,7 +95,7 @@ export default function SupportWidget({user,isArabic,locale,onSignIn,whatsapp}:P
    }
    setMessages(next)
    try{
-    const requestBody=JSON.stringify({messages:next.slice(-8).map(x=>({role:x.sender_role==='customer'?'user':'assistant',content:x.body}))})
+    const languageInstruction=locale.startsWith('ar-EG')?'Reply in natural Egyptian Arabic.':locale.startsWith('ar-SA')?'Reply in natural Saudi Arabic.':locale.startsWith('ar-AE')?'Reply in natural UAE Arabic.':locale.startsWith('ar-KW')?'Reply in natural Kuwaiti Arabic.':locale.startsWith('ar-LY')?'Reply in natural Libyan Arabic.':`Reply only in the language selected by the customer (locale: ${locale}).`;const requestBody=JSON.stringify({messages:[{role:'system',content:`You are Maiosha, the M&A Gifts store assistant. ${languageInstruction} Keep the reply clear, helpful, and consistent with the selected language.`},...next.slice(-8).map(x=>({role:x.sender_role==='customer'?'user':'assistant',content:x.body}))]})
     let payload:any=null,lastError:any=null
     for(let attempt=0;attempt<2;attempt++){
      try{
