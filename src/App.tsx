@@ -301,9 +301,9 @@ function App(){
     }
     const {data:loginData,error:loginError}=await supabase.auth.signInWithPassword({email:authEmail.trim().toLowerCase(),password:authPassword})
     if(loginError||!loginData.session)throw loginError||new Error('SIGN_IN_AFTER_SIGNUP_FAILED')
-    const {error:profileError}=await supabase.from('profiles').upsert({id:loginData.user.id,first_name:authName.trim(),country_code:authCountry},{onConflict:'id'})
+    const preferredLocale=(({EG:'ar-EG',SA:'ar-SA',AE:'ar-AE',KW:'ar-KW',LY:'ar-LY',TR:'tr'} as Record<string,string>)[authCountry]||'en');const {error:profileError}=await supabase.from('profiles').upsert({id:loginData.user.id,first_name:authName.trim(),country_code:authCountry,preferred_locale:preferredLocale},{onConflict:'id'})
     if(profileError)console.error('Profile creation deferred:',profileError.message)
-    setSession(loginData.session);setAuthPassword('');setAuthMessage('');setAuthOpen(false)
+    setSession(loginData.session);setShipping(prev=>({...prev,country:authCountry,governorate:'',city:''}));setLocale(preferredLocale);setAuthPassword('');setAuthMessage('');setAuthOpen(false)
    }else{
     const {data,error}=await supabase.auth.signInWithPassword({email:authEmail.trim().toLowerCase(),password:authPassword})
     if(error)throw error
