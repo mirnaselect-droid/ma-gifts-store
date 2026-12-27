@@ -113,7 +113,7 @@ export default function SupportWidget({user,isArabic,locale,onSignIn,whatsapp}:P
   }catch(err:any){setDraft(body);setError(err?.message||t('حصل خطأ أثناء إرسال الرسالة.','Message could not be sent.'))}
   finally{setBusy(false)}
  }
- return <div className={'ma-support-widget ma-mascot-widget'+(position?' is-dragged':'')} dir={isArabic?'rtl':'ltr'} style={position?{left:position.left,top:position.top,right:'auto',bottom:'auto'}:undefined}>
+ return <div className={'ma-support-widget ma-mascot-widget'+(position?' is-dragged':'')} dir={direction} style={position?{left:position.left,top:position.top,right:'auto',bottom:'auto'}:undefined}>
   {open&&<section className="ma-support-panel" aria-label={t('محادثة الدعم','Support chat')}>
    <header className="ma-support-head"><div className="ma-support-avatar"><img src="/ma-ai-mascot.webp" alt="Maiosha" /></div><div><b>{t('Maiosha المساعد الذكي','Maiosha AI Assistant')}</b><small>{t('مساعدة ذكية · دعم المتجر','AI assistant · Store support')}</small></div><button type="button" onClick={()=>setOpen(false)} aria-label={t('إغلاق','Close')}><X/></button></header>
    <div className="ma-support-messages">
