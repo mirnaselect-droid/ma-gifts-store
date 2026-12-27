@@ -45,9 +45,9 @@ const commonTranslations:Record<string,Record<string,string>>={
 'zh-CN':{'غير مفعّل':'未启用','تحويل مباشر للحساب':'直接转账至账户','بيانات الحساب البنكي لم تكتمل بعد':'银行账户信息尚未填写完整。','قريبًا — قيد التفعيل من خلال وسيلة دفع آمنة':'即将推出 — 正通过安全支付方式启用。','السياسات والأسئلة الشائعة':'政策与常见问题','الخطوة 2 · الدفع':'第 2 步 · 付款','حسابك بأمان':'您的账户安全无忧'},
 'ko':{'غير مفعّل':'사용할 수 없음','تحويل مباشر للحساب':'계좌로 직접 송금','بيانات الحساب البنكي لم تكتمل بعد':'은행 계좌 정보가 아직 완전하지 않습니다.','قريبًا — قيد التفعيل من خلال وسيلة دفع آمنة':'곧 제공 — 안전한 결제 수단을 통해 활성화 중입니다.','السياسات والأسئلة الشائعة':'정책 및 자주 묻는 질문','الخطوة 2 · الدفع':'2단계 · 결제','حسابك بأمان':'계정이 안전하게 보호됩니다'}
 };
-export function ui(locale:string, arabic:string){
+export function ui(locale:string, arabic:string, englishFallback?:string){
  if(locale.startsWith('ar'))return arabic;
  const normalized=String(locale||'').toLowerCase();
  const lang=normalized.startsWith('it')?'it':normalized.startsWith('fr')?'fr':normalized.startsWith('de')?'de':normalized.startsWith('es')?'es':normalized.startsWith('tr')?'tr':normalized.startsWith('zh')?'zh-CN':normalized.startsWith('ko')?'ko':'en';
- return dictionaries[lang]?.[arabic]||extraTranslations[lang]?.[arabic]||commonTranslations[lang]?.[arabic]||supportTranslations[lang]?.[arabic]||dictionaries.en[arabic]||extraTranslations.en[arabic]||commonTranslations.en?.[arabic]||supportTranslations.en[arabic]||arabic;
+ return dictionaries[lang]?.[arabic]||extraTranslations[lang]?.[arabic]||commonTranslations[lang]?.[arabic]||supportTranslations[lang]?.[arabic]||dictionaries.en[arabic]||extraTranslations.en[arabic]||commonTranslations.en?.[arabic]||supportTranslations.en[arabic]||englishFallback||arabic;
 }
