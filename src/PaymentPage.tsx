@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, CheckCircle2, Copy, ExternalLink, Landmark, CreditCard, MessageCircle, Smartphone, Wallet } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
-type Props = { order: any; settings: any; onComplete: () => void; onBack: () => void }
+type Props = { locale:string; order: any; settings: any; onComplete: () => void; onBack: () => void }
 type Method = 'instapay' | 'orange_cash' | 'bank_transfer'
 
-export default function PaymentPage({ order, settings, onComplete, onBack }: Props) {
+export default function PaymentPage({ locale, order, settings, onComplete, onBack }: Props) {
   const [method, setMethod] = useState<Method | ''>('')
   const [paymentAmount, setPaymentAmount] = useState(String(order?.deposit_required && Number(order?.deposit_amount) > 0 ? order.deposit_amount : order?.total || ''))
   const [busy, setBusy] = useState(false)
@@ -94,7 +94,7 @@ export default function PaymentPage({ order, settings, onComplete, onBack }: Pro
       setMessage(err instanceof Error ? err.message : 'حصل خطأ أثناء تسجيل التأكيد.')
     } finally { setBusy(false) }
   }
-  return <div className="ma-payment-page" dir="rtl">
+  return <div className="ma-payment-page" dir={locale.startsWith("ar")?"rtl":"ltr"}>
     <header className="ma-payment-header"><a href="/" onClick={e => { e.preventDefault(); onBack() }}>M&amp;A Gifts ♡</a><span>Made with Love</span></header>
     <main className="ma-payment-content">
       <div className="ma-payment-intro"><span>STEP 2 · PAYMENT</span><h1>اختاروا طريقة الدفع</h1><p>حوّلوا المبلغ مباشرة إلى حساب أو محفظة المتجر. بعد التحويل، ارفعوا صورة الإيصال هنا. هيتسجل الإيصال مع رقم الطلب وتفاصيله في لوحة الإدارة لمراجعته قبل اعتماد الدفع.</p></div>
