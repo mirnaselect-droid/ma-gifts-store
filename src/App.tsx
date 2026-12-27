@@ -7,6 +7,7 @@ import CustomerAccount from './CustomerAccount'
 import PaymentPage from './PaymentPage'
 import SupportWidget from './SupportWidget'
 import { ui } from './locale'
+import countryToCurrency from 'country-to-currency'
 
 type Category = { id:string; slug:string; name_ar:string; name_en:string; image_url:string|null; parent_id?:string|null }
 type Product = { id:string; category_id:string|null; slug:string; name_ar:string; name_en:string; description_ar:string|null; description_en:string|null; images:string[]; price:number; currency:string; is_featured:boolean; translations?:any; selected_quality?:string; display_min?:number; display_max?:number }
@@ -86,6 +87,8 @@ function App(){
  const isOwnerRoute=window.location.pathname.replace(/\/+$/,'')==='/owner'
  const isWalletRoute=window.location.pathname.replace(/\/+$/,'')==='/wallets'
  const [locale,setLocale]=useState(()=>localStorage.getItem('ma-gifts-locale')||'ar-EG')
+ const [fxRates,setFxRates]=useState<Record<string,number>>({EGP:1})
+ useEffect(()=>{let active=true;fetch('https://open.er-api.com/v6/latest/EGP').then(r=>r.ok?r.json():Promise.reject(new Error('FX unavailable'))).then(data=>{if(active&&data?.result==='success'&&data?.rates)setFxRates({EGP:1,...data.rates})}).catch(()=>{});return()=>{active=false}},[])
  const [enabledLocales,setEnabledLocales]=useState<string[]>(localeNames.map(([code])=>code))
  const [categories,setCategories]=useState<Category[]>(fallbackCategories)
  const [products,setProducts]=useState<Product[]>([])
@@ -225,7 +228,7 @@ function App(){
  const categoryLabel=(name:string)=>name.replace(/بوكسات|بوكس/gi,'هدايا').replace(/Gift Boxes|Gift Box/gi,'Gifts').replace(/Boxes|Box/gi,'Gifts')
  const productLabel=(name:string)=>name.replace(/بوكسات|بوكس/gi,'هدية').replace(/Gift Boxes|Gift Box/gi,'Gift').replace(/Boxes|Box/gi,'Gift')
  const money=(n:number,c:string)=>new Intl.NumberFormat(locale,{style:'currency',currency:c||currency,maximumFractionDigits:0}).format(n)
- const currentStoreCurrency=String(shippingConfig.countries?.[shipping.country]?.areas?.[shipping.governorate]?.currency||shippingConfig.countries?.[shipping.country]?.currency||cartItems[0]?.product.currency||'EGP').toUpperCase()
+ const currentStoreCurrency=String(shippingConfig.countries?.[shipping.country]?.areas?.[shipping.governorate]?.currency||shippingConfig.countries?.[shipping.country]?.currency||countryToCurrency[shipping.country as keyof typeof countryToCurrency]||'EGP').toUpperCase()
  const getPriceRange=(product:Product,quality:string|null=null,targetCurrency=currentStoreCurrency):{min:number;max:number}|null=>{
   const options=product.translations?.quality_options||{}
   const selected=quality?options[quality]:null
@@ -242,7 +245,16 @@ function App(){
   const firstOption=Object.values(options).find((v:any)=>v?.enabled) as any
   const firstForeign=firstOption?.currency_prices?.[targetCurrency]
   if(firstForeign&&Number(firstForeign.min)>0&&Number(firstForeign.max)>=Number(firstForeign.min))return {min:Number(firstForeign.min),max:Number(firstForeign.max)}
-  if(String(product.currency||'EGP').toUpperCase()===targetCurrency&&Number(product.price)>0)return {min:Number(product.price),max:Number(product.price)}
+  const sourceCurrency=String(product.currency||'EGP').toUpperCase()
+  const baseAmount=Number(selected?.min??product.price)
+  const baseMax=Number(selected?.max??product.price)
+  if(sourceCurrency===targetCurrency&&baseAmount>0&&baseMax>=baseAmount)return {min:baseAmount,max:baseMax}
+  const sourceRate=fxRates[sourceCurrency],targetRate=fxRates[targetCurrency]
+  if(baseAmount>0&&baseMax>=baseAmount&&sourceRate>0&&targetRate>0){
+   const convertedMin=baseAmount/sourceRate*targetRate
+   const convertedMax=baseMax/sourceRate*targetRate
+   return {min:convertedMin,max:convertedMax}
+  }
   return null
  }
  const getProductPrice=(product:Product,quality:string|null=null)=>getPriceRange(product,quality)?.min??0
