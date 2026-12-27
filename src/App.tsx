@@ -136,7 +136,7 @@ function App(){
  const [authName,setAuthName]=useState('')
  const [authEmail,setAuthEmail]=useState('')
  const [authPassword,setAuthPassword]=useState('')
- const [authCountry,setAuthCountry]=useState('EG')
+ const [authCountry,setAuthCountry]=useState('')
  const [authMessage,setAuthMessage]=useState('')
  const [authBusy,setAuthBusy]=useState(false)
  const isArabic=locale.startsWith('ar')
@@ -508,6 +508,7 @@ const qualityDescription=ui(locale,beautyContext?(contextCopy.beauty[q]?.ar||qua
    <p>{ui(locale,"أهلًا بيكم في M&A Gifts","Welcome to M&A Gifts")}</p>
    <form onSubmit={submitAuth}>
     {authMode==='signup'&&<label>{ui(locale,"الاسم","Name")}<input required value={authName} onChange={e=>setAuthName(e.target.value)} autoComplete="name"/></label>}
+    {authMode==='signup'&&<label>{ui(locale,"الدولة","Country")}<select required value={authCountry} onChange={e=>setAuthCountry(e.target.value)} autoComplete="country-name"><option value="">{ui(locale,"اختاروا الدولة","Choose your country")}</option>{supportedCountries.map(([code,country]:any)=><option key={code} value={code}>{localizedValue(country,'name',country.name_ar,country.name_en)} ({country.currency})</option>)}</select></label>}
     <label>{ui(locale,"البريد الإلكتروني","Email")}<input required type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} autoComplete="email"/></label>
     <label>{ui(locale,"كلمة المرور","Password")}<input required minLength={6} type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} autoComplete={authMode==='signin'?'current-password':'new-password'}/></label>
     {authMessage&&<p className="auth-message" role="status">{authMessage}</p>}
