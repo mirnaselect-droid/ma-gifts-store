@@ -126,9 +126,21 @@ const qualityTranslations:Record<string,Record<string,string>>={
 'ko':{'🎁 كوبي اختيار مناسب للي بيدوروا على سعر اقتصادي مع كواليتي كويسة. بنختار أفضل مستوى متاح في الفئة دي، علشان تستمتعوا بالمنتج بسعر أخف.':'🎁 Copy는 합리적인 가격에 좋은 품질을 원하는 분들을 위한 실용적인 선택입니다. 해당 범위에서 가장 좋은 제품을 선택합니다.','✨ هاي كوبي بتقدم مستوى أعلى من الكوبي، باختيار خامات وجودة أفضل واهتمام أكبر بأداء المنتج. مناسبة للي عايزين يرفعوا مستوى اختيارهم مع الحفاظ على فرق سعر معقول.':'✨ High Copy는 Copy보다 더 나은 소재와 품질을 제공하며, 합리적인 가격 차이로 한 단계 높은 선택을 원하는 분께 적합합니다.','💎 ميرور بتقدم مستوى كواليتي مميز، بخامات عالية المستوى واهتمام واضح بالتفاصيل، علشان تقترب من الأوريجينال في التصميم والمواصفات وتجربة الاستخدام. وبتجمع بين الجودة الممتازة والثبات والأداء المميز، بما يتناسب مع طبيعة كل منتج. اختيار راقٍ للي بيقدّروا التفاصيل ويدوروا على تجربة قريبة جدًا من الأصلي وقيمة تستحق الاختيار. وهي فئة Mirror مستقلة، مش إنتاج البراند الأصلي نفسه.':'💎 Mirror는 고급 소재와 세심한 디테일을 갖춘 독립적인 프리미엄 품질 카테고리입니다. 제품에 따라 정품에 가까운 사용 경험을 목표로 하지만 원래 브랜드가 제조한 제품은 아닙니다.','👑 الأوريجينال هو المنتج المعتمد من البراند نفسه أو من وكيله الرسمي، بجودته ومواصفاته الأصلية وتفاصيله المعتمدة. اختيار للي بيدوروا على المنتج من مصدره الرسمي بكل ما يميّزه، مع إمكانية التحقق من أصالته، علشان تختاروا وأنتم مطمّنين.':'👑 Original은 브랜드 자체 또는 공식 유통업체에서 제공하는 정품으로, 정품 사양과 확인 가능한 출처를 갖춘 제품입니다.'}
 };
 
+
+const categoryTranslations:Record<string,Record<string,string>>={
+'en':{'هدايا نسائية':'Gifts for Her','هدايا رجالية':'Gifts for Him'},
+'it':{'هدايا نسائية':'Regali per lei','هدايا رجالية':'Regali per lui'},
+'fr':{'هدايا نسائية':'Cadeaux pour elle','هدايا رجالية':'Cadeaux pour lui'},
+'de':{'هدايا نسائية':'Geschenke für sie','هدايا رجالية':'Geschenke für ihn'},
+'es':{'هدايا نسائية':'Regalos para ella','هدايا رجالية':'Regalos para él'},
+'tr':{'هدايا نسائية':'Kadınlar için hediyeler','هدايا رجالية':'Erkekler için hediyeler'},
+'zh-CN':{'هدايا نسائية':'女士礼物','هدايا رجالية':'男士礼物'},
+'ko':{'هدايا نسائية':'여성을 위한 선물','هدايا رجالية':'남성을 위한 선물'}
+};
+
 export function ui(locale:string, arabic:string, englishFallback?:string){
  if(locale.startsWith('ar'))return arabic;
  const normalized=String(locale||'').toLowerCase();
  const lang=normalized.startsWith('it')?'it':normalized.startsWith('fr')?'fr':normalized.startsWith('de')?'de':normalized.startsWith('es')?'es':normalized.startsWith('tr')?'tr':normalized.startsWith('zh')?'zh-CN':normalized.startsWith('ko')?'ko':'en';
- return dictionaries[lang]?.[arabic]||extraTranslations[lang]?.[arabic]||commonTranslations[lang]?.[arabic]||supportTranslations[lang]?.[arabic]||supportLocaleTranslations[lang]?.[arabic]||accountTranslations[lang]?.[arabic]||paymentTranslations[lang]?.[arabic]||paymentDetailTranslations[lang]?.[arabic]||storefrontCoreTranslations[lang]?.[arabic]||appFlowTranslations[lang]?.[arabic]||qualityTranslations[lang]?.[arabic]||dictionaries.en[arabic]||extraTranslations.en[arabic]||commonTranslations.en?.[arabic]||supportTranslations.en[arabic]||englishFallback||arabic;
+ return dictionaries[lang]?.[arabic]||extraTranslations[lang]?.[arabic]||commonTranslations[lang]?.[arabic]||supportTranslations[lang]?.[arabic]||supportLocaleTranslations[lang]?.[arabic]||accountTranslations[lang]?.[arabic]||paymentTranslations[lang]?.[arabic]||paymentDetailTranslations[lang]?.[arabic]||storefrontCoreTranslations[lang]?.[arabic]||appFlowTranslations[lang]?.[arabic]||qualityTranslations[lang]?.[arabic]||categoryTranslations[lang]?.[arabic]||dictionaries.en[arabic]||extraTranslations.en[arabic]||commonTranslations.en?.[arabic]||supportTranslations.en[arabic]||englishFallback||arabic;
 }
