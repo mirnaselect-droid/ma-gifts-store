@@ -151,7 +151,10 @@ Deno.serve(async (req: Request) => {
     const countryInput = String(body.country ?? "EG").trim().toUpperCase();
 const hasObviousPhonePattern = (value: string) => {
       const digits = value.replace(/\D/g, "");
-      if (digits.length < 8) return false;
+      if (digits.length < 8) return true;
+      if (/^(\d)\1+$/.test(digits)) return true;
+      if (/^(?:0123456789|1234567890|9876543210|0987654321)$/.test(digits)) return true;
+      if (/(?:12345678|23456789|34567890|87654321|76543210|65432109)/.test(digits)) return true;
       for (let i = 0; i <= digits.length - 7; i++) {
         const part = digits.slice(i, i + 7);
         if (/^([0-9])\1{6}$/.test(part)) return true;
