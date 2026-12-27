@@ -138,7 +138,10 @@ Deno.serve(async (req: Request) => {
       : 0;
     const submittedAmount = Number(body.payment_amount);
     const ownerTestAccountIds = ["ca25b39f-e480-461a-860b-4635ff42197e","10d5a5d4-be1f-4bb3-9882-695d452e7691"];
-    const isOwnerTestOrder = ownerTestAccountIds.includes(userData.user.id) && order.is_test_order === true;
+    const ownerTestEmails = ["magiftsmadewithlovejustforyou@gmail.com", "mirna.select@gmail.com"];
+    const isOwnerTestOrder = ownerTestAccountIds.includes(userData.user.id) &&
+      ownerTestEmails.includes(String(userData.user.email ?? "").toLowerCase()) &&
+      Boolean(userData.user.email_confirmed_at) && order.is_test_order === true;
     const amountIsValid = isOwnerTestOrder
       ? Number.isFinite(submittedAmount) && submittedAmount > 0 && submittedAmount <= Number(order.total || 0) + 0.01
       : Number.isFinite(submittedAmount) && submittedAmount > 0 && submittedAmount <= outstandingAmount + 0.01 &&

@@ -11,6 +11,8 @@ on:
       - "package-lock.json"
       - "tsconfig*.json"
       - "vite.config.*"
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
       - ".github/workflows/preview-build.yml"
   pull_request:
     branches:
