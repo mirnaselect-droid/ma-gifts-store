@@ -26,7 +26,26 @@ begin
  select value into v_shipping_config from public.store_settings where key='shipping';
  if coalesce((v_shipping_config->>'configured')::boolean,false) is not true then raise exception 'SHIPPING_NOT_CONFIGURED'; end if;
  v_country_code:=case
-  when upper(trim(p_country)) ~ '^[A-Z]{2}
+  when upper(trim(p_country)) ~ '^[A-Z]{2}$' then upper(trim(p_country))
+  when upper(trim(p_country))='مصر' then 'EG'
+  else null end;
+ if v_country_code is null then raise exception 'INVALID_COUNTRY'; end if;
+ v_countries:=v_shipping_config->'countries'; v_country_config:=v_countries->v_country_code;
+ if v_country_code='EG' then
+  if v_country_config is null or coalesce((v_country_config->>'enabled')::boolean,true) is false then raise exception 'COUNTRY_UNAVAILABLE'; end if;
+  v_area:=btrim(split_part(p_city,' - ',1)); v_city:=btrim(split_part(p_city,' - ',2)); v_area_config:=v_country_config->'areas'->v_area;
+  if v_area_config is null or coalesce((v_area_config->>'enabled')::boolean,true) is false then raise exception 'INVALID_SHIPPING_GOVERNORATE'; end if;
+  v_shipping_fee:=case when v_area='الإسكندرية' and v_city in ('العجمي','العامرية','المعمورة','أبو قير','برج العرب') then 90 when v_area='مطروح' and v_city='الساحل الشمالي' then 150 when v_area in ('القاهرة','الجيزة') and v_city in ('التجمع الخامس','القاهرة الجديدة','الشروق','بدر','العبور','حلوان','15 مايو','السلام','المرج','أكتوبر','6 أكتوبر','الشيخ زايد','حدائق أكتوبر','أطفيح','أوسيم','منشأة القناطر','البدرشين') then 150 else nullif(v_area_config->>'fee','')::numeric end;
+  v_fee_currency:=upper(coalesce(v_area_config->>'currency',v_country_config->>'currency'));
+  v_min_days:=greatest(0,least(60,coalesce((v_area_config->>'min_days')::integer,3)));
+  v_max_days:=greatest(v_min_days,least(90,coalesce((v_area_config->>'max_days')::integer,7)));
+  if v_shipping_fee is null or v_shipping_fee<0 or v_fee_currency is null then raise exception 'INVALID_SHIPPING_GOVERNORATE'; end if;
+  v_currency:=v_fee_currency;
+ else
+  -- International shipping is quoted by the owner after order creation and collected by the courier on delivery.
+  v_shipping_fee:=0; v_min_days:=3; v_max_days:=7; v_fee_currency:=null;
+  v_currency:=nullif(upper(v_country_config->>'currency'),'');
+ end if;
  insert into public.orders(user_id,status,customer_name,customer_email,customer_phone,country_code,city,shipping_address,notes,subtotal,shipping_fee,total,currency,payment_method,payment_status,delivery_min_days,delivery_max_days,estimated_delivery_date)
  values(p_user_id,'pending',trim(p_customer_name),nullif(trim(p_customer_email),''),trim(p_customer_phone),v_country_code,trim(p_city),trim(p_shipping_address),nullif(left(coalesce(p_notes,''),1000),''),0,v_shipping_fee,v_shipping_fee,coalesce(v_currency,'EGP'),p_payment_method,'unpaid',v_min_days,v_max_days,current_date+v_max_days)
  returning id,order_number into v_order_id,v_order_number;
