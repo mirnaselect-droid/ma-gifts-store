@@ -22,7 +22,7 @@ export default function PaymentPage({ locale, order, settings, onComplete, onBac
       { id: 'orange_cash', title: ui(locale,'المحافظ الإلكترونية'), numbers: wallets.orange_cash_numbers?.length ? wallets.orange_cash_numbers : [wallets.orange_cash].filter(Boolean) },
     ]
     return all
-  }, [wallets])
+  }, [wallets, locale])
   const instapayReady = payments.instapay_enabled !== false && !!(payments.instapay_handle || payments.instapay_url || payments.instapay_handles?.length)
   const bankReady = !!payments.bank_account_number
   const selectedWallet = walletMethods.find(x => x.id === method)
