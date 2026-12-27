@@ -203,6 +203,32 @@ const hasObviousPhonePattern = (value: string) => {
     }
 
     const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    if (countryInput !== "EG") {
+      try {
+        const fxResponse = await fetch("https://open.er-api.com/v6/latest/EGP", { signal: AbortSignal.timeout(7000) });
+        const fxData = await fxResponse.json().catch(() => ({}));
+        if (fxResponse.ok && fxData?.result === "success" && fxData?.base_code === "EGP" && fxData?.rates) {
+          const rateRows = Object.entries(fxData.rates)
+            .filter(([currency, rate]) => /^[A-Z]{3}$/.test(currency) && Number.isFinite(Number(rate)) && Number(rate) > 0)
+            .map(([currency, rate]) => ({
+              base_currency: "EGP",
+              quote_currency: currency,
+              rate: Number(rate),
+              updated_at: new Date().toISOString(),
+            }));
+          if (rateRows.length) {
+            const { error: fxSaveError } = await admin
+              .from("currency_exchange_rates")
+              .upsert(rateRows, { onConflict: "base_currency,quote_currency" });
+            if (fxSaveError) console.error("FX refresh could not be saved; existing rates will be used", fxSaveError.message);
+          }
+        } else {
+          console.warn("FX refresh unavailable; existing stored rates will be used");
+        }
+      } catch (fxError) {
+        console.warn("FX refresh failed; existing stored rates will be used", fxError instanceof Error ? fxError.message : "unknown");
+      }
+    }
     const { data, error } = await admin.rpc("create_customer_order_with_coupon_secure", {
       p_user_id: userData.user.id,
       p_customer_name: body.customer_name,
