@@ -93,7 +93,7 @@ function App(){
  const [shippingConfig,setShippingConfig]=useState<any>({configured:false,fees:{}})
  const [cartItems,setCartItems]=useState<{product:Product;quantity:number}[]>([])
  const [cartOpen,setCartOpen]=useState(false)
- const [floatingCartPosition,setFloatingCartPosition]=useState<{x:number;y:number}>(()=>{try{const saved=localStorage.getItem('ma-floating-cart-position');if(saved){const p=JSON.parse(saved);if(Number.isFinite(p.x)&&Number.isFinite(p.y))return p}}catch{}return {x:14,y:Math.max(120,Math.round((typeof window!=='undefined'?window.innerHeight:800)*0.38)}})
+ const [floatingCartPosition,setFloatingCartPosition]=useState<{x:number;y:number}>(()=>{try{const saved=localStorage.getItem('ma-floating-cart-position');if(saved){const p=JSON.parse(saved);if(Number.isFinite(p.x)&&Number.isFinite(p.y))return p}}catch{}return {x:14,y:Math.max(120,Math.round((typeof window!=='undefined'?window.innerHeight:800)*0.38))}})
  const floatingCartDrag=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number;moved:boolean}|null>(null)
  const suppressFloatingCartClick=useRef(false)
  const [checkoutOpen,setCheckoutOpen]=useState(false)
