@@ -311,9 +311,21 @@ const supportErrorTranslations:Record<string,Record<string,string>>={
 'ko':{'تعذر تحميل المحادثة. حاولوا مرة تانية.':'대화를 불러올 수 없습니다. 다시 시도해 주세요.','خدمة المحادثة غير متاحة حاليًا.':'현재 채팅 서비스를 이용할 수 없습니다.','معلش، حصل تأخير بسيط في تجهيز الرد. رسالتك وصلت، وفريق M&A Gifts يقدر يساعدك من خلال زر واتساب الموجود تحت المحادثة. ❤️':'답변 준비가 예상보다 오래 걸리고 있습니다. 메시지는 접수되었으며 아래 WhatsApp 링크를 통해 M&A Gifts 팀이 도와드릴 수 있습니다. ❤️','حصل خطأ أثناء إرسال الرسالة.':'메시지를 보낼 수 없습니다.'}
 };
 
+
+const runtimeUiTranslations:Record<string,Record<string,string>>={
+'en':{'خيارات الدفع':'PAYMENT OPTIONS','واتساب':'WhatsApp','بيانات المتجر المباشرة':'Live store data','جاري الاتصال…':'Connecting…','وضع المعاينة':'Preview mode'},
+'it':{'خيارات الدفع':'OPZIONI DI PAGAMENTO','واتساب':'WhatsApp','بيانات المتجر المباشرة':'Dati del negozio in tempo reale','جاري الاتصال…':'Connessione…','وضع المعاينة':'Modalità anteprima'},
+'fr':{'خيارات الدفع':'OPTIONS DE PAIEMENT','واتساب':'WhatsApp','بيانات المتجر المباشرة':'Données de la boutique en direct','جاري الاتصال…':'Connexion…','وضع المعاينة':'Mode aperçu'},
+'de':{'خيارات الدفع':'ZAHLUNGSOPTIONEN','واتساب':'WhatsApp','بيانات المتجر المباشرة':'Live-Shopdaten','جاري الاتصال…':'Verbindung wird hergestellt…','وضع المعاينة':'Vorschaumodus'},
+'es':{'خيارات الدفع':'OPCIONES DE PAGO','واتساب':'WhatsApp','بيانات المتجر المباشرة':'Datos de la tienda en directo','جاري الاتصال…':'Conectando…','وضع المعاينة':'Modo de vista previa'},
+'tr':{'خيارات الدفع':'ÖDEME SEÇENEKLERİ','واتساب':'WhatsApp','بيانات المتجر المباشرة':'Canlı mağaza verileri','جاري الاتصال…':'Bağlanıyor…','وضع المعاينة':'Önizleme modu'},
+'zh-CN':{'خيارات الدفع':'付款选项','واتساب':'WhatsApp','بيانات المتجر المباشرة':'商店实时数据','جاري الاتصال…':'正在连接…','وضع المعاينة':'预览模式'},
+'ko':{'خيارات الدفع':'결제 옵션','واتساب':'WhatsApp','بيانات المتجر المباشرة':'실시간 스토어 데이터','جاري الاتصال…':'연결 중…','وضع المعاينة':'미리보기 모드'}
+};
+
 export function ui(locale:string, arabic:string, englishFallback?:string){
  if(locale.startsWith('ar'))return arabic;
  const normalized=String(locale||'').toLowerCase();
  const lang=normalized.startsWith('it')?'it':normalized.startsWith('fr')?'fr':normalized.startsWith('de')?'de':normalized.startsWith('es')?'es':normalized.startsWith('tr')?'tr':normalized.startsWith('zh')?'zh-CN':normalized.startsWith('ko')?'ko':'en';
- return dictionaries[lang]?.[arabic]||extraTranslations[lang]?.[arabic]||commonTranslations[lang]?.[arabic]||supportTranslations[lang]?.[arabic]||supportLocaleTranslations[lang]?.[arabic]||supportErrorTranslations[lang]?.[arabic]||accountTranslations[lang]?.[arabic]||paymentTranslations[lang]?.[arabic]||paymentDetailTranslations[lang]?.[arabic]||storefrontCoreTranslations[lang]?.[arabic]||appFlowTranslations[lang]?.[arabic]||qualityTranslations[lang]?.[arabic]||categoryTranslations[lang]?.[arabic]||categoryMoreTranslations[lang]?.[arabic]||appStaticTranslations[lang]?.[arabic]||appRemainingTranslations[lang]?.[arabic]||miscUiTranslations[lang]?.[arabic]||contentTranslations[lang]?.[arabic]||productContentTranslations[lang]?.[arabic]||dictionaries.en[arabic]||extraTranslations.en[arabic]||commonTranslations.en?.[arabic]||supportTranslations.en[arabic]||englishFallback||arabic;
+ return dictionaries[lang]?.[arabic]||extraTranslations[lang]?.[arabic]||commonTranslations[lang]?.[arabic]||supportTranslations[lang]?.[arabic]||supportLocaleTranslations[lang]?.[arabic]||supportErrorTranslations[lang]?.[arabic]||accountTranslations[lang]?.[arabic]||paymentTranslations[lang]?.[arabic]||paymentDetailTranslations[lang]?.[arabic]||storefrontCoreTranslations[lang]?.[arabic]||appFlowTranslations[lang]?.[arabic]||qualityTranslations[lang]?.[arabic]||categoryTranslations[lang]?.[arabic]||categoryMoreTranslations[lang]?.[arabic]||appStaticTranslations[lang]?.[arabic]||appRemainingTranslations[lang]?.[arabic]||miscUiTranslations[lang]?.[arabic]||contentTranslations[lang]?.[arabic]||productContentTranslations[lang]?.[arabic]||runtimeUiTranslations[lang]?.[arabic]||dictionaries.en[arabic]||extraTranslations.en[arabic]||commonTranslations.en?.[arabic]||supportTranslations.en[arabic]||englishFallback||arabic;
 }
