@@ -1,11 +1,11 @@
 import { useEffect,useState,type FormEvent } from 'react'
 import { X,UserRound,MapPin,PackageCheck,Save,Plus,Trash2,LogOut,RefreshCw } from 'lucide-react'
 import { supabase } from './lib/supabase'
-type Props={user:any;onClose:()=>void;onSignOut:()=>void}
+type Props={locale:string;user:any;onClose:()=>void;onSignOut:()=>void}
 type Address={id:string;label:string;recipient_name:string;phone:string;country_code:string;city:string;region:string|null;address_line:string;postal_code:string|null;is_default:boolean}
 type Order={id:string;order_number:string;status:string;total:number;subtotal?:number;shipping_fee?:number;currency:string;payment_method?:string;payment_status:string;payment_reference?:string|null;payment_submitted_at?:string|null;created_at:string}
 type OrderItem={id:string;order_id:string;product_name:string;product_image:string|null;unit_price:number;quantity:number;line_total:number}
-export default function CustomerAccount({user,onClose,onSignOut}:Props){
+export default function CustomerAccount({locale,user,onClose,onSignOut}:Props){
  const [tab,setTab]=useState<'profile'|'orders'|'addresses'>('profile'),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[notice,setNotice]=useState('')
  const [profile,setProfile]=useState<any>({first_name:user.user_metadata?.first_name||'',last_name:'',phone:'',phone_country_code:'+20',country_code:'EG',gender:'',preferred_locale:'ar-EG'})
  const [addresses,setAddresses]=useState<Address[]>([]),[orders,setOrders]=useState<Order[]>([]),[orderItems,setOrderItems]=useState<Record<string,OrderItem[]>>({}),[expandedOrder,setExpandedOrder]=useState<string|null>(null),[addressForm,setAddressForm]=useState(false)
@@ -32,7 +32,7 @@ export default function CustomerAccount({user,onClose,onSignOut}:Props){
  const status=(s:string)=>({pending:'قيد المراجعة',confirmed:'تم التأكيد',processing:'قيد التجهيز',shipped:'تم الشحن',delivered:'تم التسليم',cancelled:'ملغي'} as any)[s]||s
  const paymentStatus=(s:string)=>({unpaid:'غير مدفوع',pending:'بانتظار تأكيد الدفع',paid:'تم تأكيد الدفع',refunded:'تم رد المبلغ'} as any)[s]||s
  const paymentMethod=(s?:string)=>({instapay:'InstaPay',vodafone_cash:'Vodafone Cash',orange_cash:'Orange Cash',etisalat_cash:'Etisalat Cash',we_pay:'WE Pay',bank_transfer:'تحويل بنكي',bank_cards:'بطاقة بنكية',pending_selection:'لم تُحدد بعد',card:'بطاقة بنكية'} as any)[s||'']||s||'غير محدد'
- return <div className="ma-account-backdrop" onClick={onClose}><section className="ma-account" dir="rtl" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}>
+ return <div className="ma-account-backdrop" onClick={onClose}><section className="ma-account" dir={locale.startsWith("ar")?"rtl":"ltr"} role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}>
   <header className="ma-account-head"><div className="ma-account-identity"><span className="ma-account-avatar"><UserRound/></span><span><b>{fullName}</b><small>{user.email}</small></span></div><button onClick={onClose} aria-label="إغلاق"><X/></button></header>
   <nav className="ma-account-tabs"><button className={tab==='profile'?'active':''} onClick={()=>setTab('profile')}><UserRound/>بياناتك</button><button className={tab==='orders'?'active':''} onClick={()=>setTab('orders')}><PackageCheck/>طلباتي</button><button className={tab==='addresses'?'active':''} onClick={()=>setTab('addresses')}><MapPin/>عناويني</button></nav>
   {notice&&<div className="ma-account-notice">{notice}</div>}
