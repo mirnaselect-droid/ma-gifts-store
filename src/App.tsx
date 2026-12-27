@@ -237,7 +237,11 @@ function App(){
   if(selected?.enabled){
    const foreign=selected.currency_prices?.[targetCurrency]
    if(foreign&&Number(foreign.min)>0&&Number(foreign.max)>=Number(foreign.min))return {min:Number(foreign.min),max:Number(foreign.max)}
-   if(String(product.currency||'EGP').toUpperCase()===targetCurrency&&Number(selected.min)>0&&Number(selected.max)>=Number(selected.min))return {min:Number(selected.min),max:Number(selected.max)}
+   const sourceCurrency=String(product.currency||'EGP').toUpperCase()
+   const baseMin=Number(selected.min),baseMax=Number(selected.max)
+   if(sourceCurrency===targetCurrency&&baseMin>0&&baseMax>=baseMin)return {min:baseMin,max:baseMax}
+   const sourceRate=fxRates[sourceCurrency],targetRate=fxRates[targetCurrency]
+   if(baseMin>0&&baseMax>=baseMin&&sourceRate>0&&targetRate>0)return {min:baseMin/sourceRate*targetRate,max:baseMax/sourceRate*targetRate}
    return null
   }
   const base=product.translations?.currency_prices?.[targetCurrency]
