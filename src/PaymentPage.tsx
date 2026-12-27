@@ -69,8 +69,8 @@ export default function PaymentPage({ locale, order, settings, onComplete, onBac
   }
   const handleComplete = async () => {
     setMessage('')
-    if (!supabase || !order?.id) { setMessage('{ui(locale,"تعذر الاتصال بالمتجر.")} حاولي مرة أخرى.'); return }
-    if (!method) { setMessage('اختاروا {ui(locale,"طريقة الدفع")} أولًا.'); return }
+    if (!supabase || !order?.id) { setMessage(ui(locale,'تعذر الاتصال بالمتجر. حاولي مرة أخرى.')); return }
+    if (!method) { setMessage(ui(locale,'اختاروا طريقة الدفع أولًا.')); return }
     if (!receiptPath) { setMessage(ui(locale,"ارفعوا صورة إيصال التحويل قبل إرسال إثبات الدفع.")); return }
     setBusy(true)
     try {
@@ -79,7 +79,7 @@ export default function PaymentPage({ locale, order, settings, onComplete, onBac
         let detail = ''
         try { const response = (error as any).context as Response | undefined; if (response) detail = String((await response.clone().json())?.error || '') } catch {}
         const messages: Record<string, string> = {
-          PAYMENT_METHOD_UNAVAILABLE: '{ui(locale,"طريقة الدفع")} دي لسه بيانات الاستلام الخاصة بيها مش مكتملة.',
+          PAYMENT_METHOD_UNAVAILABLE: ui(locale,'طريقة الدفع دي لسه بيانات الاستلام الخاصة بيها مش مكتملة.'),
           ORDER_NOT_FOUND: ui(locale,"مش قادرين نربط الطلب بالحساب. سجّلوا الدخول بالحساب اللي اتعمل منه الطلب."),
           PAYMENT_ALREADY_CLOSED: ui(locale,"حالة الدفع للطلب ده اتقفلت بالفعل."),
           ORDER_CANCELLED: ui(locale,"الطلب ده ملغي بالفعل. تواصلوا مع المتجر للمساعدة."),
@@ -98,15 +98,15 @@ export default function PaymentPage({ locale, order, settings, onComplete, onBac
   return <div className="ma-payment-page" dir={locale.startsWith("ar")?"rtl":"ltr"}>
     <header className="ma-payment-header"><a href="/" onClick={e => { e.preventDefault(); onBack() }}>M&amp;A Gifts ♡</a><span>Made with Love</span></header>
     <main className="ma-payment-content">
-      <div className="ma-payment-intro"><span>STEP 2 · PAYMENT</span><h1>{ui(locale,'اختاروا {ui(locale,"طريقة الدفع")}')}</h1><p>{ui(locale,"حوّلوا المبلغ مباشرة إلى حساب أو محفظة المتجر. بعد التحويل، ارفعوا صورة الإيصال هنا. هيتسجل الإيصال مع رقم الطلب وتفاصيله في لوحة الإدارة لمراجعته قبل اعتماد الدفع.")}</p></div>
+      <div className="ma-payment-intro"><span>STEP 2 · PAYMENT</span><h1>{ui(locale,'اختاروا طريقة الدفع')}</h1><p>{ui(locale,"حوّلوا المبلغ مباشرة إلى حساب أو محفظة المتجر. بعد التحويل، ارفعوا صورة الإيصال هنا. هيتسجل الإيصال مع رقم الطلب وتفاصيله في لوحة الإدارة لمراجعته قبل اعتماد الدفع.")}</p></div>
       <section className="ma-payment-summary"><div><small>{ui(locale,'رقم الطلب')}</small><strong>{order?.order_number || '—'}</strong></div><div><small>{ui(locale,'المبلغ المطلوب تحويله')}</small><strong>{amount} {order?.currency || 'EGP'}</strong></div></section>
       <section className="ma-payment-form">
         <h2>{ui(locale,"طريقة التحويل")}</h2>
         <div className="ma-payment-options">
           {instapayReady ? <button type="button" className={method === 'instapay' ? 'selected' : ''} onClick={() => setMethod('instapay')}><Smartphone/><span><b>InstaPay</b><small>{ui(locale,"رابط مباشر لحساب المتجر")}</small></span><i >{method === 'instapay' ? '✓' : ''}</i></button> : <div className="ma-payment-disabled"><Smartphone/><span><b>InstaPay</b><small>{ui(locale,"بيانات الاستلام غير مكتملة")}</small></span><i>{ui(locale,"غير متاح")}</i></div>}
-          {walletMethods.map(w => w.numbers.length ? <button type="button" key={w.id} className={method === w.id ? 'selected' : ''} onClick={() => setMethod(w.id)}><Wallet/><span><b>{w.title}</b><small>{ui(locale,"تحويل مباشر لأي محفظة مصرية")}</small></span><i>{method === w.id ? '✓' : ''}</i></button> : <div className="ma-payment-disabled" key={w.id}><Wallet/><span><b>{w.title}</b><small>{ui(locale,"أضيفوا رقم المحفظة من لوحة التحكم")}</small></span><i>غير مفعّل</i></div>)}
-          {bankReady ? <button type="button" className={method === 'bank_transfer' ? 'selected' : ''} onClick={() => setMethod('bank_transfer')}><Landmark/><span><b>{ui(locale,'تحويل بنكي')}</b><small>تحويل مباشر للحساب</small></span><i>{method === 'bank_transfer' ? '✓' : ''}</i></button> : <div className="ma-payment-disabled"><Landmark/><span><b>{ui(locale,'تحويل بنكي')}</b><small>بيانات الحساب البنكي لم تكتمل بعد</small></span><i>غير مفعّل</i></div>}
-          <div className="ma-payment-disabled" aria-disabled="true"><CreditCard/><span><b>{ui(locale,'بطاقة بنكية')}</b><small>قريبًا — قيد التفعيل من خلال وسيلة دفع آمنة</small></span><i>{ui(locale,'قريبًا')}</i></div>
+          {walletMethods.map(w => w.numbers.length ? <button type="button" key={w.id} className={method === w.id ? 'selected' : ''} onClick={() => setMethod(w.id)}><Wallet/><span><b>{w.title}</b><small>{ui(locale,"تحويل مباشر لأي محفظة مصرية")}</small></span><i>{method === w.id ? '✓' : ''}</i></button> : <div className="ma-payment-disabled" key={w.id}><Wallet/><span><b>{w.title}</b><small>{ui(locale,"أضيفوا رقم المحفظة من لوحة التحكم")}</small></span><i>{ui(locale,'غير مفعّل')}</i></div>)}
+          {bankReady ? <button type="button" className={method === 'bank_transfer' ? 'selected' : ''} onClick={() => setMethod('bank_transfer')}><Landmark/><span><b>{ui(locale,'تحويل بنكي')}</b><small>{ui(locale,'تحويل مباشر للحساب')}</small></span><i>{method === 'bank_transfer' ? '✓' : ''}</i></button> : <div className="ma-payment-disabled"><Landmark/><span><b>{ui(locale,'تحويل بنكي')}</b><small>{ui(locale,'بيانات الحساب البنكي لم تكتمل بعد')}</small></span><i>غير مفعّل</i></div>}
+          <div className="ma-payment-disabled" aria-disabled="true"><CreditCard/><span><b>{ui(locale,'بطاقة بنكية')}</b><small>{ui(locale,'قريبًا — قيد التفعيل من خلال وسيلة دفع آمنة')}</small></span><i>{ui(locale,'قريبًا')}</i></div>
         </div>
         {method && <section className="ma-payment-destination">
           <h3>{ui(locale,"حوّلوا المبلغ ده")}</h3>
@@ -126,10 +126,10 @@ export default function PaymentPage({ locale, order, settings, onComplete, onBac
           {businessWhatsapp && <a className="ma-payment-open-link" href={'https://wa.me/'+businessWhatsapp+'?text='+encodeURIComponent('مرحبًا فريق M&A Gifts ❤️، تم إنشاء طلب جديد وأرغب في إرسال إثبات التحويل.\\nرقم الطلب: '+(order?.order_number||'')+'\\nالاسم: '+(order?.customer_name||'')+'\\nرقم العميل: '+(order?.customer_phone||'')+'\\nالمحافظة/المدينة: '+(order?.city||'')+'\\nالعنوان: '+(order?.shipping_address||'')+'\\nالمبلغ: '+amount+' '+(order?.currency||'EGP')+'\\n'+ui(locale,"طريقة التحويل")+': '+({instapay:'InstaPay',orange_cash:'المحافظ الإلكترونية',bank_transfer:'تحويل بنكي'} as Record<string,string>)[method]+'. سأرفق صورة الإيصال هنا للمراجعة.')} target="_blank" rel="noreferrer"><MessageCircle size={16}/> {ui(locale,"إرسال تفاصيل الطلب إلى واتساب")}</a>}
         </section>}
         {message && <p className="ma-payment-message" role="alert">{message}</p>}
-        <button className="ma-payment-submit" disabled={busy || receiptBusy || !method || !receiptPath} onClick={handleComplete}>{busy ? ui(locale,"جاري تسجيل التأكيد…") : 'إرسال إثبات التحويل'}</button>
+        <button className="ma-payment-submit" disabled={busy || receiptBusy || !method || !receiptPath} onClick={handleComplete}>{busy ? ui(locale,"جاري تسجيل التأكيد…") : ui(locale,'إرسال إثبات التحويل')}</button>
         <p className="ma-payment-note">{ui(locale,"إرسال الإيصال بيسجل طلب مراجعة التحويل فقط، ومش معناه اعتماد الدفع أو خصم أي مبلغ من حسابك. تأكيد الدفع النهائي بيتم بعد مراجعة وصول المبلغ للمتجر.")}</p>
       </section>
-      <p className="ma-payment-footnote"><CheckCircle2/> {ui(locale,"تم رفع صورة الإيصال وربطها برقم الطلب. الدفع يظل قيد المراجعة لحد ما نتأكد من وصول المبلغ.")}</p><p className="ma-payment-footnote" role="note">سياسة الطلبات: لا يتوفر الاستبدال أو الاسترجاع الاختياري بعد تأكيد وتجهيز الطلب، مع الحفاظ الكامل على أي حقوق قانونية إلزامية لا يجوز التنازل عنها. يرجى مراجعة <a href="/policies">السياسات والأسئلة الشائعة</a> قبل إتمام الدفع.</p>
+      <p className="ma-payment-footnote"><CheckCircle2/> {ui(locale,"تم رفع صورة الإيصال وربطها برقم الطلب. الدفع يظل قيد المراجعة لحد ما نتأكد من وصول المبلغ.")}</p><p className="ma-payment-footnote" role="note">{ui(locale,'سياسة الطلبات: لا يتوفر الاستبدال أو الاسترجاع الاختياري بعد تأكيد وتجهيز الطلب، مع الحفاظ الكامل على أي حقوق قانونية إلزامية لا يجوز التنازل عنها. يرجى مراجعة السياسات والأسئلة الشائعة قبل إتمام الدفع.')} <a href="/policies">{ui(locale,'السياسات والأسئلة الشائعة')}</a></p>
       <button className="ma-payment-back" onClick={onBack}><ArrowLeft/>{ui(locale,'الرجوع للمتجر')}</button>
     </main>
     <footer>M&amp;A Gifts · Made with Love, Just for You ♡</footer>
