@@ -264,23 +264,29 @@ function App(){
 
  const submitAuth=async(e:FormEvent)=>{
   e.preventDefault()
-  if(!supabase){setAuthMessage(isArabic?'الاتصال بقاعدة البيانات غير جاهز.':'Store connection is not configured.');return}
+  if(!supabase){setAuthMessage(isArabic?'الاتصال بالمتجر غير متاح حاليًا.':'Store connection is unavailable.');return}
   setAuthBusy(true);setAuthMessage('')
   try{
    if(authMode==='signup'){
-    const {data,error}=await supabase.auth.signUp({email:authEmail.trim(),password:authPassword,options:{data:{first_name:authName.trim()}}})
-    if(error)throw error
-    if(data.user && data.session){
-     const {error:profileError}=await supabase.from('profiles').upsert({id:data.user.id,first_name:authName.trim()},{onConflict:'id'})
-     if(profileError)throw profileError
-     setSession(data.session);setAuthPassword('');setAuthMessage('');setAuthOpen(false)
-    }else setAuthMessage(isArabic?'إعداد تأكيد البريد الإلكتروني في إعدادات المتجر ما زال مفعّلًا.':'Email confirmation is still enabled in the project authentication settings.')
+    const {data:created,error:createError}=await supabase.functions.invoke('customer-signup',{body:{email:authEmail.trim().toLowerCase(),password:authPassword,first_name:authName.trim()}})
+    if(createError||!created?.ok){
+     const code=created?.error||createError?.message||'SIGNUP_FAILED'
+     if(String(code).toLowerCase().includes('already')||code==='ACCOUNT_EXISTS'||code==='email_exists'){
+      setAuthMode('signin');setAuthMessage(isArabic?'الحساب ده موجود بالفعل. سجّلوا الدخول بكلمة المرور.':'This account already exists. Please sign in with your password.')
+     }else throw new Error(code==='WEAK_PASSWORD'?'كلمة المرور لازم تكون 8 أحرف على الأقل.':code==='INVALID_EMAIL'?'راجعوا البريد الإلكتروني وحاولوا تاني.':'تعذر إنشاء الحساب حاليًا. حاولوا مرة تانية.')
+     return
+    }
+    const {data:loginData,error:loginError}=await supabase.auth.signInWithPassword({email:authEmail.trim().toLowerCase(),password:authPassword})
+    if(loginError||!loginData.session)throw loginError||new Error('SIGN_IN_AFTER_SIGNUP_FAILED')
+    const {error:profileError}=await supabase.from('profiles').upsert({id:loginData.user.id,first_name:authName.trim()},{onConflict:'id'})
+    if(profileError)console.error('Profile creation deferred:',profileError.message)
+    setSession(loginData.session);setAuthPassword('');setAuthMessage('')
    }else{
-    const {error}=await supabase.auth.signInWithPassword({email:authEmail.trim(),password:authPassword})
+    const {data,error}=await supabase.auth.signInWithPassword({email:authEmail.trim().toLowerCase(),password:authPassword})
     if(error)throw error
-    setAuthOpen(false);setAuthPassword('');setAuthMessage('')
+    setSession(data.session);setAuthPassword('');setAuthMessage('')
    }
-  }catch(err){setAuthMessage(err instanceof Error?err.message:(isArabic?'حصل خطأ، حاولي مرة تانية.':'Something went wrong. Please try again.'))}
+  }catch(err){setAuthMessage(err instanceof Error?err.message:(isArabic?'حصل خطأ، حاولوا مرة تانية.':'Something went wrong. Please try again.'))}
   finally{setAuthBusy(false)}
  }
  const signOut=async()=>{if(supabase)await supabase.auth.signOut();setIsAdmin(false);setAuthOpen(false)}
