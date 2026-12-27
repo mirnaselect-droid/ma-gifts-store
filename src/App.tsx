@@ -227,7 +227,7 @@ function App(){
  const routePageTitle=currentPath==='/about'?(ui(locale,"من نحن","Our Story")):currentPath==='/contact'?(ui(locale,"تواصلوا معنا","Contact Us")):currentPath==='/track'?(ui(locale,"تتبّع طلبك","Track Your Order")):currentPath==='/policies'?(ui(locale,"السياسات والأسئلة الشائعة","Policies & FAQs")):currentPath==='/custom-gift'?(ui(locale,"صمموا هديتكم","Create Your Gift")):(ui(locale,"المنتجات","Shop"))
  const categoryLabel=(name:string)=>name.replace(/بوكسات|بوكس/gi,'هدايا').replace(/Gift Boxes|Gift Box/gi,'Gifts').replace(/Boxes|Box/gi,'Gifts')
  const productLabel=(name:string)=>name.replace(/بوكسات|بوكس/gi,'هدية').replace(/Gift Boxes|Gift Box/gi,'Gift').replace(/Boxes|Box/gi,'Gift')
- const money=(n:number,c:string)=>new Intl.NumberFormat(locale,{style:'currency',currency:c||currency,maximumFractionDigits:0}).format(n)
+ const money=(n:number,c:string)=>{const code=(c||currency).toUpperCase();const zeroDecimal=['BIF','CLP','DJF','GNF','ISK','JPY','KMF','KRW','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF'];const threeDecimal=['BHD','IQD','JOD','KWD','LYD','OMR','TND'];const digits=zeroDecimal.includes(code)?0:threeDecimal.includes(code)?3:2;return new Intl.NumberFormat(locale,{style:'currency',currency:code,minimumFractionDigits:0,maximumFractionDigits:digits}).format(n)}
  const currentStoreCurrency=String(shippingConfig.countries?.[shipping.country]?.areas?.[shipping.governorate]?.currency||shippingConfig.countries?.[shipping.country]?.currency||countryToCurrency[shipping.country as keyof typeof countryToCurrency]||'EGP').toUpperCase()
  const getPriceRange=(product:Product,quality:string|null=null,targetCurrency=currentStoreCurrency):{min:number;max:number}|null=>{
   const options=product.translations?.quality_options||{}
@@ -338,7 +338,8 @@ function App(){
     customer_name:shipping.name.trim(),customer_phone:(shipping.whatsapp||shipping.phone).trim(),
     country:shipping.country.trim(),city:[shipping.governorate,shipping.city].filter(Boolean).join(' - '),
     shipping_address:shipping.address.trim(),notes:shipping.notes.trim(),payment_method:'pending_selection',coupon_code:couponDiscount>0?couponCode.trim():null,delivery_date:deliveryDate,use_deposit:useDeposit&&partialAllowed,balance_due_date:useDeposit?balanceDueDate:null,deposit_amount:useDeposit?Number(depositAmount):null,
-    items:cartItems.map(item=>{const selected=item.product.selected_quality;const option=selected?item.product.translations?.quality_options?.[selected]:null;return {product_id:String(item.product.id),quantity:Number(item.quantity),quality:selected&&option?.enabled?selected:null}})
+    items:cartItems.map(item=>{const selected=item.product.selected_quality;const option=selected?item.product.translations?.quality_options?.[selected]:null;return {product_id:String(item.product.id),quantity:Number(item.quantity),quality:selected&&option?.enabled?selected:null}}),
+    is_test_order:['magiftsmadewithlovejustforyou@gmail.com','mirna.select@gmail.com'].includes(String(session.user.email||'').toLowerCase())
    }})
    if(error){
     let code='',detail=''
