@@ -1,0 +1,2 @@
+comment on function public.validate_store_coupon(text,text,numeric) is
+'Intentional authenticated client RPC used by the storefront coupon preview. SECURITY DEFINER is required because coupon rows are not customer-readable; the function requires auth.uid(), returns only validity/code/discount/currency, performs no writes, and final coupon validation and usage counting occur again inside the service-role-only order creation RPC.';
