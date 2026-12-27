@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
         delivery_scheduled_date: order.delivery_scheduled_date, deposit_required: order.deposit_required,
         deposit_amount: order.deposit_amount, balance_due_date: order.balance_due_date,
         balance_due_amount: order.balance_due_amount, payment_reference: order.payment_reference,
-        tracking_note: order.tracking_note, created_at: order.created_at
+        tracking_note: order.tracking_note, shipped_at: order.shipped_at, delivery_window_start: order.delivery_window_start, delivery_window_end: order.delivery_window_end, payment_amount_submitted: order.payment_amount_submitted, payment_amount_confirmed: order.payment_amount_confirmed, payment_receipt_uploaded_at: order.payment_receipt_uploaded_at, coupon_code: order.coupon_code, created_at: order.created_at
       },
       items: (items ?? []).map((item: Record<string, any>) => ({
         product_name: item.product_name, quantity: item.quantity,
@@ -126,7 +126,7 @@ Deno.serve(async (req: Request) => {
             },
             { role: "user", content: sourceText },
           ],
-          max_tokens: 1200,
+          max_tokens: 3000,
           temperature: 0.1,
         }),
       },
