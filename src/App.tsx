@@ -228,7 +228,7 @@ function App(){
  const categoryLabel=(name:string)=>name.replace(/بوكسات|بوكس/gi,'هدايا').replace(/Gift Boxes|Gift Box/gi,'Gifts').replace(/Boxes|Box/gi,'Gifts')
  const productLabel=(name:string)=>name.replace(/بوكسات|بوكس/gi,'هدية').replace(/Gift Boxes|Gift Box/gi,'Gift').replace(/Boxes|Box/gi,'Gift')
  const money=(n:number,c:string)=>{const code=(c||currency).toUpperCase();const zeroDecimal=['BIF','CLP','DJF','GNF','ISK','JPY','KMF','KRW','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF'];const threeDecimal=['BHD','IQD','JOD','KWD','LYD','OMR','TND'];const digits=zeroDecimal.includes(code)?0:threeDecimal.includes(code)?3:2;return new Intl.NumberFormat(locale,{style:'currency',currency:code,minimumFractionDigits:0,maximumFractionDigits:digits}).format(n)}
- const currentStoreCurrency=String(shippingConfig.countries?.[shipping.country]?.areas?.[shipping.governorate]?.currency||shippingConfig.countries?.[shipping.country]?.currency||countryToCurrency[shipping.country as keyof typeof countryToCurrency]||'EGP').toUpperCase()
+ const currentStoreCurrency=String(shippingConfig.countries?.[shipping.country]?.areas?.[shipping.governorate]?.currency||countryToCurrency[shipping.country as keyof typeof countryToCurrency]||shippingConfig.countries?.[shipping.country]?.currency||'EGP').toUpperCase()
  const getPriceRange=(product:Product,quality:string|null=null,targetCurrency=currentStoreCurrency):{min:number;max:number}|null=>{
   const options=product.translations?.quality_options||{}
   const selected=quality?options[quality]:null
@@ -278,7 +278,7 @@ function App(){
  const cityShippingFee=shipping.country==='EG'&&shipping.governorate==='الإسكندرية'&&outerAlex.includes(cityName)?90:shipping.country==='EG'&&shipping.governorate==='القاهرة'&&outerCairo.includes(cityName)?150:shipping.country==='EG'&&shipping.governorate==='الجيزة'&&outerGiza.includes(cityName)?150:shipping.country==='EG'&&shipping.governorate==='مطروح'&&cityName==='الساحل الشمالي'?150:null
  const isInternational=shipping.country!=='EG'
  const currentShippingFee=isInternational?0:(isFreeShippingOrder?0:Number(cityShippingFee??selectedAreaConfig?.fee??shippingConfig.fees?.[shipping.governorate]??0))
- const currentShippingCurrency=selectedAreaConfig?.currency||selectedCountryConfig?.currency||currentStoreCurrency
+ const currentShippingCurrency=shipping.country==='EG'?(selectedAreaConfig?.currency||selectedCountryConfig?.currency||currentStoreCurrency):currentStoreCurrency
  const cartCurrencyMatchesCountry=cartItems.length>0&&cartItems.every(item=>!!getPriceRange(item.product,item.product.selected_quality,String(currentShippingCurrency).toUpperCase()))
  const supportedCountries=getCountries().map(code=>[code,shippingConfig.countries?.[code]||{currency:currentStoreCurrency,enabled:true}]).filter(([code,country]:any)=>country?.enabled!==false)
  const countryDisplayName=(code:string,country:any)=>country?.name_ar||country?.name_en||new Intl.DisplayNames([locale.startsWith('ar')?'ar':'en'],{type:'region'}).of(code)||code
