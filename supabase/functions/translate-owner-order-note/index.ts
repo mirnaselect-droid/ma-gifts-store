@@ -136,18 +136,47 @@ Deno.serve(async (req: Request) => {
       console.error("Cloudflare Workers AI translation failed", response.status);
       return json({ error: "TRANSLATION_PROVIDER_FAILED" }, 502);
     }
-    const content = result?.result?.response ?? result?.result?.choices?.[0]?.message?.content;
-    let parsed: Record<string, unknown>;
-    try {
-      const raw = String(content ?? "").trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
-      parsed = JSON.parse(raw);
-    } catch {
-      console.error("Cloudflare Workers AI returned a non-JSON translation");
+    const modelContent = result?.result?.response ?? result?.result?.choices?.[0]?.message?.content;
+    const parseTranslationPayload = (value: unknown, depth = 0): Record<string, unknown> | null => {
+      if (depth > 6 || value == null) return null;
+      if (typeof value === "object" && !Array.isArray(value)) {
+        const object = value as Record<string, unknown>;
+        if (typeof object.translated_text === "string") return object;
+        for (const key of ["response", "output_text", "content", "message", "result"]) {
+          if (object[key] != null) {
+            const parsed = parseTranslationPayload(object[key], depth + 1);
+            if (parsed) return parsed;
+          }
+        }
+        return null;
+      }
+      if (typeof value !== "string") return null;
+      const raw = value.trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        return parseTranslationPayload(parsed, depth + 1);
+      } catch {
+        const firstBrace = raw.indexOf("{");
+        const lastBrace = raw.lastIndexOf("}");
+        if (firstBrace >= 0 && lastBrace > firstBrace) {
+          try {
+            const parsed: unknown = JSON.parse(raw.slice(firstBrace, lastBrace + 1));
+            return parseTranslationPayload(parsed, depth + 1);
+          } catch {
+            return null;
+          }
+        }
+        return null;
+      }
+    };
+    const parsed = parseTranslationPayload(modelContent);
+    if (!parsed) {
+      console.error("Cloudflare Workers AI returned an unsupported translation payload");
       return json({ error: "INVALID_TRANSLATION_RESPONSE" }, 502);
     }
-    const translatedText = String(parsed.translated_text ?? "").trim();
-    const sourceLanguage = String(parsed.source_language ?? "Unknown").trim().slice(0, 80);
-    if (!translatedText) return json({ error: "EMPTY_TRANSLATION" }, 502);
+    const translatedText = typeof parsed.translated_text === "string" ? parsed.translated_text.trim() : "";
+    const sourceLanguage = typeof parsed.source_language === "string" ? parsed.source_language.trim().slice(0, 80) : "Unknown";
+    if (!translatedText || translatedText === "[object Object]") return json({ error: "EMPTY_TRANSLATION" }, 502);
 
     const row = {
       order_id: orderId,
