@@ -87,7 +87,7 @@ function App(){
  const isWalletRoute=window.location.pathname.replace(/\/+$/,'')==='/wallets'
  const [locale,setLocale]=useState(()=>localStorage.getItem('ma-gifts-locale')||'ar-EG')
  const [fxRates,setFxRates]=useState<Record<string,number>>({EGP:1})
- useEffect(()=>{let active=true;fetch('https://open.er-api.com/v6/latest/EGP').then(r=>r.ok?r.json():Promise.reject(new Error('FX unavailable'))).then(data=>{if(active&&data?.result==='success'&&data?.rates)setFxRates({EGP:1,...data.rates})}).catch(()=>{});return()=>{active=false}},[])
+ useEffect(()=>{let active=true;fetch('https://open.er-api.com/v6/latest/EGP').then(r=>r.ok?r.json():Promise.reject(new Error('FX unavailable'))).then(data=>{if(!active||data?.result!=='success'||data?.base_code!=='EGP'||!data?.rates||typeof data.rates!=='object')return;const next:Record<string,number>={EGP:1};for(const [rawCode,rawRate] of Object.entries(data.rates)){const code=String(rawCode).toUpperCase(),rate=Number(rawRate);if(!/^[A-Z]{3}$/.test(code)||!Number.isFinite(rate)||rate<=0)continue;if(['SAR','AED','KWD','LYD'].includes(code)&&rate>=1)continue;next[code]=rate}setFxRates(next)}).catch(()=>{});return()=>{active=false}},[])
  const [enabledLocales,setEnabledLocales]=useState<string[]>(localeNames.map(([code])=>code))
  const [categories,setCategories]=useState<Category[]>(fallbackCategories)
  const [products,setProducts]=useState<Product[]>([])
@@ -240,8 +240,12 @@ function App(){
   // All owner-entered product prices are EGP. Foreign prices are always calculated from EGP base values.
   const targetRate=Number(fxRates[targetCurrency])
   if(targetCurrency==='EGP')return {min:baseMin,max:baseMax}
-  if(!(targetRate>0))return null
-  return {min:baseMin*targetRate,max:baseMax*targetRate}
+  if(!Number.isFinite(targetRate)||targetRate<=0)return null
+  // These currencies are worth less than one unit per EGP; reject reversed or malformed provider rates instead of displaying inflated prices.
+  if(['SAR','AED','KWD','LYD'].includes(targetCurrency)&&targetRate>=1)return null
+  const convertedMin=baseMin*targetRate,convertedMax=baseMax*targetRate
+  if(!Number.isFinite(convertedMin)||!Number.isFinite(convertedMax)||convertedMin<=0||convertedMax<convertedMin)return null
+  return {min:convertedMin,max:convertedMax}
  }
  const getProductPrice=(product:Product,quality:string|null=null)=>getPriceRange(product,quality)?.min??0
  const cartSubtotal=cartItems.reduce((sum,item)=>sum+getProductPrice(item.product,item.product.selected_quality)*item.quantity,0)
