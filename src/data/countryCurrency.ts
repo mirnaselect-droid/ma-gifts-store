@@ -10,7 +10,6 @@ const countryToCurrency: Record<string, string> = {
   AI: 'XCD',
   AL: 'ALL',
   AM: 'AMD',
-  AN: 'ANG',
   AO: 'AOA',
   AQ: 'USD',
   AR: 'ARS',
