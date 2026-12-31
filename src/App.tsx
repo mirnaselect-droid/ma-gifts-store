@@ -314,9 +314,11 @@ function App(){
   if(shipping.address.trim().length<5){setCheckoutMessage(ui(locale,"اكتبوا العنوان بالتفصيل، 5 أحرف على الأقل.","Please enter a more detailed address."));return}
   if(!deliveryDate){setCheckoutMessage(ui(locale,"اختاروا تاريخ الاستلام المطلوب.","Please choose your requested delivery date."));return}
   const todayLocal=new Date();todayLocal.setHours(0,0,0,0);const selectedDelivery=new Date(deliveryDate+'T12:00:00');const daysToDelivery=Math.floor((selectedDelivery.getTime()-todayLocal.getTime())/86400000)
-  const partialAllowed=daysToDelivery>10
-  if(useDeposit&&!partialAllowed){setCheckoutMessage(ui(locale,"الدفع الجزئي متاح فقط إذا كان موعد الاستلام بعد أكثر من 10 أيام.","Partial payment is available only when delivery is more than 10 days away."));return}
-  if(useDeposit&&(!Number(depositAmount)||Number(depositAmount)<=0||Number(depositAmount)>=Math.max(0,cartSubtotal+currentShippingFee-couponDiscount)||!balanceDueDate||balanceDueDate>=deliveryDate||balanceDueDate<new Date().toISOString().slice(0,10))){setCheckoutMessage(ui(locale,"يرجى مراجعة مبلغ الدفعة وتاريخ سداد المتبقي.","Please check the deposit amount and remaining-balance date."));return}
+  const partialAllowed=shipping.country==='EG'&&daysToDelivery>10
+  if(useDeposit&&!partialAllowed){setCheckoutMessage(ui(locale,"الدفع الجزئي متاح داخل مصر فقط، إذا كان موعد الاستلام بعد أكثر من 10 أيام.","Partial payment is available in Egypt only, when delivery is more than 10 days away."));return}
+  const latestBalanceDue=new Date(selectedDelivery);latestBalanceDue.setDate(latestBalanceDue.getDate()-5)
+  const latestBalanceDueDate=[latestBalanceDue.getFullYear(),String(latestBalanceDue.getMonth()+1).padStart(2,'0'),String(latestBalanceDue.getDate()).padStart(2,'0')].join('-')
+  if(useDeposit&&(!Number(depositAmount)||Number(depositAmount)<=0||Number(depositAmount)>=Math.max(0,cartSubtotal+currentShippingFee-couponDiscount)||!balanceDueDate||balanceDueDate>latestBalanceDueDate||balanceDueDate<new Date().toISOString().slice(0,10))){setCheckoutMessage(ui(locale,"يرجى مراجعة مبلغ الدفعة وتاريخ سداد المتبقي؛ لازم يكون قبل موعد الاستلام بخمسة أيام على الأقل.","Check the deposit amount and balance due date; the remaining balance must be paid at least five days before delivery."));return}
   setCheckoutBusy(true)
   try{
    const {data,error}=await supabase.functions.invoke('create-order',{body:{
