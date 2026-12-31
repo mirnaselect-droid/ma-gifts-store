@@ -228,7 +228,7 @@ function App(){
  const categoryLabel=(name:string)=>name.replace(/بوكسات|بوكس/gi,'هدايا').replace(/Gift Boxes|Gift Box/gi,'Gifts').replace(/Boxes|Box/gi,'Gifts')
  const productLabel=(name:string)=>name.replace(/بوكسات|بوكس/gi,'هدية').replace(/Gift Boxes|Gift Box/gi,'Gift').replace(/Boxes|Box/gi,'Gift')
  const money=(n:number,c:string)=>{const code=(c||currency).toUpperCase();const zeroDecimal=['BIF','CLP','DJF','GNF','ISK','JPY','KMF','KRW','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF'];const threeDecimal=['BHD','IQD','JOD','KWD','LYD','OMR','TND'];const digits=zeroDecimal.includes(code)?0:threeDecimal.includes(code)?3:2;const safeAmount=Number.isFinite(Number(n))?Number(n):0;const language=String(locale||'en').split('-')[0]||'en';const region=String(shipping.country||'EG').toUpperCase();let numberLocale=locale;try{numberLocale=new Intl.Locale(language,{region}).toString()}catch{}return new Intl.NumberFormat(numberLocale,{style:'currency',currency:code,currencyDisplay:'symbol',minimumFractionDigits:0,maximumFractionDigits:digits,useGrouping:true}).format(safeAmount)}
- const currentStoreCurrency=String(shippingConfig.countries?.[shipping.country]?.areas?.[shipping.governorate]?.currency||shippingConfig.countries?.[shipping.country]?.currency||'EGP').toUpperCase()
+ const currentStoreCurrency=String(shippingConfig.countries?.[shipping.country]?.areas?.[shipping.governorate]?.currency||shippingConfig.countries?.[shipping.country]?.currency||(shipping.country==='EG'?'EGP':'' )).toUpperCase()
  const getPriceRange=(product:Product,quality:string|null=null,targetCurrency=currentStoreCurrency):{min:number;max:number}|null=>{
   const options=product.translations?.quality_options||{}
   const selected=quality?options[quality]:null
