@@ -20,13 +20,13 @@ const normalizeOrderTranslationText=(value:unknown,depth=0):string=>{
   return trimmed
  }
  if(typeof value==='number'||typeof value==='boolean')return String(value)
- if(Array.isArray(value))return value.map(item=>normalizeOrderTranslationText(item,depth+1)).filter(Boolean).join('\\n')
+ if(Array.isArray(value))return value.map(item=>normalizeOrderTranslationText(item,depth+1)).filter(Boolean).join('\n')
  if(typeof value==='object'){
   const obj=value as Record<string,unknown>
   for(const key of ['translated_text','translation','text','response','output_text','content','message']){
    if(obj[key]!=null){const found=normalizeOrderTranslationText(obj[key],depth+1);if(found)return found}
   }
-  return Object.entries(obj).map(([key,item])=>{const found=normalizeOrderTranslationText(item,depth+1);return found?key.replace(/[_-]+/g,' ')+': '+found:''}).filter(Boolean).join('\\n')
+  return Object.entries(obj).map(([key,item])=>{const found=normalizeOrderTranslationText(item,depth+1);return found?key.replace(/[_-]+/g,' ')+': '+found:''}).filter(Boolean).join('\n')
  }
  return ''
 }
