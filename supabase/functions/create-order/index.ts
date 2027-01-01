@@ -10,107 +10,6 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: corsHeaders });
 
-const asPhone = (value: unknown): string => {
-  const digits = String(value ?? "").replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.startsWith("00")) return digits.slice(2);
-  if (digits.startsWith("0")) return "20" + digits.slice(1);
-  return digits;
-};
-
-async function notifyWhatsApp(eventType: string, orderId: string | null, fallback: unknown = null) {
-  try {
-    const token = Deno.env.get("META_WHATSAPP_ACCESS_TOKEN");
-    const phoneNumberId = Deno.env.get("META_WHATSAPP_PHONE_NUMBER_ID") ?? "862685676923787";
-    const apiVersion = Deno.env.get("META_GRAPH_API_VERSION") ?? "v27.0";
-    if (!token) {
-      console.warn("WhatsApp Cloud API skipped: META_WHATSAPP_ACCESS_TOKEN is not configured");
-      return;
-    }
-    const url = Deno.env.get("SUPABASE_URL");
-    const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
-    const serviceKey = secretKeys.default;
-    let order: unknown = fallback;
-    let admin: ReturnType<typeof createClient> | null = null;
-    if (url && serviceKey) {
-      admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-      if (orderId) {
-        const { data } = await admin.from("orders").select("*, order_items(*)").eq("id", orderId).maybeSingle();
-        if (data) order = data;
-      }
-    }
-    const o = (order && typeof order === "object" ? order : {}) as Record<string, any>;
-    if (o.is_test_order === true) {
-      console.info("WhatsApp notification skipped for test order");
-      return;
-    }
-    if (!admin) {
-      console.error("WhatsApp notification skipped: Supabase admin client unavailable");
-      return;
-    }
-    const { data: settingsRow } = await admin.from("store_settings").select("value").eq("key", "owner_notifications").maybeSingle();
-    const settings = (settingsRow?.value ?? {}) as Record<string, unknown>;
-    const businessPhone = asPhone(settings.business_whatsapp);
-    const personalPhone = asPhone(settings.owner_private_phone ?? settings.personal_whatsapp);
-    const { data: storefrontRow } = await admin.from("store_settings").select("value").eq("key", "storefront").maybeSingle();
-    const storefront = (storefrontRow?.value ?? {}) as Record<string, any>;
-    const items = Array.isArray(o.order_items) ? o.order_items : [];
-    const itemsText = items.map((item: Record<string, unknown>) =>
-      String(item.product_name ?? item.name ?? "منتج") + " × " + String(item.quantity ?? 1) +
-      (item.quality ? " — " + String(item.quality) : "")
-    ).join("، ") || "لا توجد تفاصيل متاحة";
-    const total = Number(o.total ?? 0);
-    const shipping = Number(o.shipping_fee ?? 0);
-    const paid = Number(o.payment_amount_confirmed ?? o.payment_amount_submitted ?? 0);
-    const balance = Math.max(0, Number(o.balance_due_amount ?? total - paid));
-    const currency = String(o.currency ?? "جنيه");
-    const methodNames: Record<string,string> = { instapay: "InstaPay", orange_cash: "Orange Cash", vodafone_cash: "Vodafone Cash", etisalat_cash: "Etisalat Cash", we_pay: "WE Pay", bank_transfer: "تحويل بنكي" };
-    const paymentNames: Record<string,string> = { paid: "مدفوع بالكامل", partially_paid: "مدفوع جزئيًا", pending: "قيد المراجعة", unpaid: "غير مدفوع", failed: "فشل الدفع", refunded: "مسترد" };
-    const params = [
-      String(o.order_number ?? orderId ?? ""),
-      String(o.customer_name ?? ""),
-      String(o.customer_phone ?? ""),
-      String(o.city ?? o.governorate ?? ""),
-      String(o.shipping_address ?? ""),
-      itemsText,
-      total.toLocaleString("en-US") + " " + currency,
-      shipping.toLocaleString("en-US") + " " + currency,
-      paid.toLocaleString("en-US") + " " + currency,
-      balance.toLocaleString("en-US") + " " + currency,
-      methodNames[String(o.payment_method ?? "")] ?? String(o.payment_method ?? "لم يحدد"),
-      paymentNames[String(o.payment_status ?? "unpaid")] ?? String(o.payment_status ?? "غير محدد"),
-      String(o.notes ?? "لا توجد ملاحظات"),
-    ];
-    const recipients = personalPhone ? [personalPhone] : [];
-    if (!recipients.length) {
-      console.error("WhatsApp notification skipped: no owner recipients configured");
-      return;
-    }
-    const templateName = eventType === "order_created" ? "ma_new_order_store_v2" : "";
-    if (!templateName) {
-      console.warn("WhatsApp template not configured for event:", eventType);
-      return;
-    }
-    for (const to of recipients) {
-      const response = await fetch(`https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`, {
-        method: "POST",
-        headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          recipient_type: "individual",
-          to,
-          type: "template",
-          template: { name: templateName, language: { code: "ar" }, components: [{ type: "body", parameters: params.map(text => ({ type: "text", text })) }] },
-        }),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) console.error("Meta WhatsApp order notification failed", response.status, JSON.stringify(result));
-      else console.info("Meta WhatsApp order notification accepted", { recipient: to.slice(-4), message_id: result?.messages?.[0]?.id ?? null });
-    }
-  } catch (error) {
-    console.error("Meta WhatsApp order notification error:", error);
-  }
-}
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
@@ -260,6 +159,7 @@ const hasObviousPhonePattern = (value: string) => {
       console.error("Order creation rejected:", message);
       if (message.includes("OUT_OF_STOCK")) return json({ error: "OUT_OF_STOCK" }, 409);
       if (message.includes("PRODUCT_UNAVAILABLE")) return json({ error: "PRODUCT_UNAVAILABLE" }, 409);
+      if (message.includes("FX_RATE_UNAVAILABLE")) return json({ error: "FX_RATE_UNAVAILABLE" }, 503);
       if (message.includes("DELIVERY_DATE_TOO_SOON") || message.includes("DEPOSIT_NOT_ALLOWED") || message.includes("INVALID_BALANCE_DUE_DATE") || message.includes("INVALID_DEPOSIT_AMOUNT")) return json({ error: message.split(":")[0] }, 400);
       if (message.includes("INVALID_") || message.includes("MIXED_CURRENCIES") || message.includes("COUNTRY_CURRENCY_MISMATCH") || message.includes("COUNTRY_UNAVAILABLE") || message.includes("COUPON_")) return json({ error: "INVALID_ORDER", detail: message }, 400);
       return json({ error: "ORDER_CREATION_FAILED" }, 500);
