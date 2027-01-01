@@ -152,7 +152,7 @@ Deno.serve(async (req: Request) => {
     if (body.use_deposit === true && countryInput === "EG") {
       const deliveryDateValue = String(body.delivery_date ?? "");
       const balanceDueDateValue = String(body.balance_due_date ?? "");
-      const validDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && Number.isFinite(Date.parse(value + "T00:00:00Z"));
+      const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value + "T00:00:00Z"));
       if (!validDate(deliveryDateValue) || !validDate(balanceDueDateValue) || Date.parse(balanceDueDateValue + "T00:00:00Z") > Date.parse(deliveryDateValue + "T00:00:00Z") - 5 * 86400000) {
         return json({ error: "INVALID_BALANCE_DUE_DATE" }, 400);
       }
