@@ -341,6 +341,7 @@ function App(){
     }
     if(code==='OUT_OF_STOCK')throw new Error(ui(locale,"الكمية المطلوبة غير متاحة حاليًا. يرجى مراجعة المخزون أو تقليل الكمية.","Requested quantity is not currently available. Please check stock or reduce the quantity."))
     if(code==='PRODUCT_UNAVAILABLE')throw new Error(ui(locale,"أحد المنتجات لم يعد متاحًا. حدّثي السلة وحاولي مرة أخرى.","A product is no longer available. Refresh your cart and try again."))
+    if(code==='FX_RATE_UNAVAILABLE')throw new Error(ui(locale,"سعر تحويل العملة غير متاح حاليًا. ما سجلناش الطلب؛ حاولي بعد شوية.","The exchange rate is temporarily unavailable. No order was placed; please try again shortly."));
     if(code==='AUTH_REQUIRED')throw new Error(ui(locale,"انتهت جلسة الدخول. سجّلوا الدخول مرة تانية.","Your session expired. Please sign in again."))
     throw new Error(ui(locale,"تعذر تسجيل الطلب حاليًا. حاولي مرة أخرى بعد قليل.","We could not place the order right now. Please try again."))
    }
