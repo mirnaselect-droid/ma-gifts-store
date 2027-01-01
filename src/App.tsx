@@ -87,7 +87,7 @@ function App(){
  const isWalletRoute=window.location.pathname.replace(/\/+$/,'')==='/wallets'
  const [locale,setLocale]=useState(()=>localStorage.getItem('ma-gifts-locale')||'ar-EG')
  const [fxRates,setFxRates]=useState<Record<string,number>>({EGP:1})
- useEffect(()=>{let active=true;fetch('https://open.er-api.com/v6/latest/EGP').then(r=>r.ok?r.json():Promise.reject(new Error('FX unavailable'))).then(data=>{if(active&&data?.result==='success'&&data?.rates)setFxRates({EGP:1,...data.rates})}).catch(()=>{});return()=>{active=false}},[])
+ useEffect(()=>{let active=true;fetch('https://open.er-api.com/v6/latest/EGP').then(r=>r.ok?r.json():Promise.reject(new Error('FX unavailable'))).then(data=>{if(!active||data?.result!=='success'||data?.base_code!=='EGP'||!data?.rates||typeof data.rates!=='object')return;const validRates=Object.fromEntries(Object.entries(data.rates).filter(([code,rate])=>/^[A-Z]{3}$/.test(code)&&Number.isFinite(Number(rate))&&Number(rate)>0).map(([code,rate])=>[code,Number(rate)]));setFxRates({...validRates,EGP:1})}).catch(()=>{});return()=>{active=false}},[])
  const [enabledLocales,setEnabledLocales]=useState<string[]>(localeNames.map(([code])=>code))
  const [categories,setCategories]=useState<Category[]>(fallbackCategories)
  const [products,setProducts]=useState<Product[]>([])
